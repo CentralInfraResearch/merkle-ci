@@ -1,0 +1,14 @@
+{
+  "id": "CIR-01",
+  "title": "Test Evidence Validity",
+  "schema_version": "0.1.0",
+  "stage": "proposal",
+  "source_organization": "CentralInfraCore",
+  "prior_art_search_seeds": [
+    "ReMT",
+    "Ekstazi",
+    "regression test selection",
+    "Bazel"
+  ],
+  "methodology": "False reuse, unnecessary reruns, closure cost, independent baseline; reproduce on external projects."
+}

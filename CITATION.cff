@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "Cite a specific archived release when available; this repository is a draft."
+title: "Test Evidence Validity"
+authors:
+  - family-names: "Sinkó"
+    given-names: "Gábor Zoltán"
+version: "0.1.0-draft"
+repository-code: "https://github.com/CentralInfraResearch/merkle-ci"
