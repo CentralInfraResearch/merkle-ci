@@ -68,3 +68,58 @@ This assumes a reviewed workflow and checker. PR code can change either.
 | 05 | tests/test_dependency.py including test_missing_files_and_tampering and test_cli_fails_closed. The synthetic Git fixture substitutes a test-only pin. |
 | 06 | Each draft PR links the baseline and reports the four digests. Actions records final revision and execution results. |
 | 07 | Review the diff against the registered base. Acceptance remains with SGZ. |
+
+## CASE-002-FIX-001 targeted replay
+
+The original 16 topic tests accepted both checker mutations. With the two
+additional tests the unmodified checker passes all 18. Each mutant now fails
+exactly its corresponding assertion (expected ValueError not raised).
+
+- F001 keeps the source read but replaces the comparison with an always-false
+  predicate for bytes. Only the upstream working file changes. The topic,
+  its lock and the pinned blob still match.
+- F002 removes Git replacement suppression. A temporary Git repository
+  maps the pinned blob to a replacement matching both working files and
+  the revised lock. Ordinary Git must first show the replacement. The
+  checker must still reject the discrepancy with the original pinned blob.
+
+Run from a clean topic root on Linux with Git replacement processing enabled
+by default. The following replay touches only temporary copies. Run the
+unmodified suite first. These are two local checker probes, separate from
+the canonical 18 Core mutations in Actions. The same replay also checks the
+historical 16-test result when run in the parent revision.
+
+```sh
+python3 -IB -m unittest discover -s tests -v
+python3 -IB - <<'PY'
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+edits = {
+    "F001": ("read(source, name) != blob", "(read(source, name) is None)",
+             "test_upstream_worktree_only"),
+    "F002": ('"--no-replace-objects", ', '', "test_git_blob_replacement"),
+}
+for finding, (old, new, test) in edits.items():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp) / "topic"
+        shutil.copytree(".", root, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+        checker = root / "tools/check_core.py"
+        code = checker.read_text()
+        assert code.count(old) == 1
+        checker.write_text(code.replace(old, new))
+        result = subprocess.run(
+            [sys.executable, "-IB", "-m", "unittest", "discover", "-s", "tests", "-v"],
+            cwd=root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        print(finding, result.stdout)
+        if test in (root / "tests/test_dependency.py").read_text():
+            assert result.returncode == 1 and f"FAIL: {test} " in result.stdout
+            assert "ValueError not raised" in result.stdout
+            assert "FAILED (failures=1)" in result.stdout
+        else:
+            assert result.returncode == 0 and "Ran 16 tests" in result.stdout
+PY
+```

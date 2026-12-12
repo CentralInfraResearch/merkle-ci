@@ -163,3 +163,48 @@ class DependencyTests(unittest.TestCase):
             (source / self.name).unlink()
             with self.assertRaisesRegex(ValueError, "missing"):
                 core.check(self.root, source)
+
+    def pinned_fixture(self):
+        source = self.root.parent / "upstream"
+        shutil.copytree(self.root, source)
+        core.git(source, "init", "-q")
+        core.git(source, "add", ".")
+        core.git(source, "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                 "-c", "commit.gpgSign=false", "-c", "core.hooksPath=/dev/null",
+                 "commit", "-qm", "synthetic upstream")
+        pin = core.git(source, "rev-parse", "HEAD").decode().strip()
+        self.lock["commit"] = pin
+        self.save()
+        override = patch.object(core, "PIN", pin)
+        override.start()
+        self.addCleanup(override.stop)
+        core.check(self.root, source)
+        return source
+
+    def test_upstream_worktree_only(self):
+        source = self.pinned_fixture()
+        original = (self.root / self.name).read_bytes()
+        (source / self.name).write_bytes(original + b"# worktree only\n")
+        core.check(self.root)
+        self.assertEqual(core.git(source, "cat-file", "blob", f"{core.PIN}:{self.name}"),
+                         original)
+        with self.assertRaisesRegex(ValueError, "upstream mismatch: tools/validate.py"):
+            core.check(self.root, source)
+
+    def test_git_blob_replacement(self):
+        source = self.pinned_fixture()
+        spec = f"{core.PIN}:{self.name}"
+        oid = core.git(source, "rev-parse", spec).decode().strip()
+        changed = (source / self.name).read_bytes() + b"# replacement\n"
+        (source / self.name).write_bytes(changed)
+        (self.root / self.name).write_bytes(changed)
+        self.lock["files"][self.name] = hashlib.sha256(changed).hexdigest()
+        self.save()
+        core.check(self.root)
+        replacement = core.git(source, "hash-object", "-w", self.name).decode().strip()
+        core.git(source, "replace", oid, replacement)
+        # Independent positive control: ordinary Git sees the substituted bytes.
+        visible = subprocess.check_output(["git", "-C", str(source), "cat-file", "blob", spec])
+        self.assertEqual(visible, changed)
+        with self.assertRaisesRegex(ValueError, "upstream mismatch: tools/validate.py"):
+            core.check(self.root, source)
