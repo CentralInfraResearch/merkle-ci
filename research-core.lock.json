@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "repository": "CentralInfraResearch/research-core",
+  "commit": "2eaedc0a679dbf62988c8770b7fd07c91c34fa6f",
+  "files": {
+    "tools/validate.py": "26890b13b82d1b0e1e336feebdc472fbb5d90a5aeeff43e366f88e64bfd0a93f",
+    "schemas/claims.schema.json": "1971ef6a120a868e6e8a8aaa47172614ec622a2fb8519df29650550d065a2bd8",
+    "schemas/evidence.schema.json": "f58d7b25908c907c0c05782cf9aea871700bd85209c9ddc457448c5dd6f1bf9d",
+    "schemas/reviews.schema.json": "7e576b09fe8406034e0f5ecdf2194b49f9857d661c99f5e41c9a3075006af1a0"
+  }
+}

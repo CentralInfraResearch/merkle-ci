@@ -56,6 +56,7 @@ def validate(root):
             result[x["id"]]=x
         return result
     evidence=records("evidence"); claims=records("claims"); reviews=records("reviews")
+    check(bool(claims), "empty claim set")
     for eid,e in evidence.items():
         p=(root/e["path"]).resolve()
         check(p.is_relative_to((root/"artifacts").resolve()) and p.is_relative_to(root.resolve()) and p.is_file(),f"{eid}: missing/unsafe artifact")
