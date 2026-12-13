@@ -1,6 +1,6 @@
 # CIR-01 — Test Evidence Validity: protocol and study plan
 
-**Working manuscript v0.1 · 2026-12-13**  
+**Working manuscript v0.4 · 2026-12-13**  
 **Claim:** CIR-01-C001, proposed. **Results:** none from the registered confirmatory study. **Not peer reviewed.**
 
 ## Abstract
@@ -84,3 +84,37 @@ The existing Relay code supplies a concrete systems baseline and source of prove
 ### Evidence boundary
 
 The cited files are pinned source-code observations. They establish the stated data structures and hash construction, not production coverage, adversarial resistance beyond the code's stated contract, or the correctness of historical CIC aggregate counts. The previously reported 113 commit pairs, 29,096 test executions, and 280,589 mutation results remain participant-reported and unverified. CIR-01-C001 remains proposed; no Click candidate result or confirmatory measurement is added by this version.
+
+
+## v0.4 — Evidence synthesis, worked examples, and prior-art comparison
+
+### Mechanism boundary: build provenance is not test-level reuse
+
+The pinned CIC-Relay implementation commits to a build-wide declaration. Its six ordered subtrees bind source, build environment, declared inputs, artifact, validation, and audit data. By contrast, DC-001 asks a pre-execution question for each test edge: whether the parent evidence remains applicable to the child revision. These are different units of analysis. A valid build root can establish byte-level consistency for the fields included in that manifest; it cannot establish that an individual test's dependency closure is complete.
+
+A concrete counterfactual illustrates the distinction. If a documentation-only file changes, a conservative whole-repository digest changes and CC-001 requests a rerun. A test-specific closure could reuse a test only if the documentation file is demonstrably outside that test's execution inputs. If documentation is consumed by a generator, fixture, packaging step, or test helper, the same change may be relevant. The example explains the algorithms; it is not an observed Click result. It shows why “the output still passed” and “reuse was justified before execution” require separate evidence.
+
+DC-001 freezes the prediction from parent evidence and child-side pre-execution inputs before running the child suite. A later child trace is validation evidence. It may invalidate an earlier prediction, but it cannot be retroactively inserted into the prediction packet. An incomplete parent trace, unmapped wheel member, unknown dynamic input, or unpinned environment yields UNVERIFIABLE; it does not become a permissive reuse result.
+
+### What the current CIC evidence supports
+
+| Evidence source | What it supports | What it does not support |
+| --- | --- | --- |
+| Pinned CIC-Relay manifest and ProofTrace source | The declared field sets and commitment/hash construction at the cited revision | Per-test dependency completeness or safe reuse |
+| Accepted DC-001 v1.2 protocol | A preregistered decision/validation separation and cost model | Correctness or utility of an implementation |
+| Synthetic prototype CI | The stated synthetic fixtures and negative controls pass at the tested revision | Completeness of a real Python collector, wheel inspection, or process tracer |
+| Historical 113 / 29,096 / 280,589 figures | Participant-reported exploratory context | Independently reproducible results; denominators and raw provenance remain unavailable |
+
+The historical numbers are deliberately not pooled with the prospective Click study. A mutation execution count is not a count of distinct mutants, and neither is a count of test executions. Until primary artifacts and denominators are available, those values remain unverified.
+
+### Relation to regression-test-selection research
+
+Ekstazi tracks dynamic file dependencies and was evaluated over 615 revisions from 32 open-source Java projects. That work demonstrates that dependency-based selection can be evaluated at repository scale, but its language/runtime and selection objective differ from DC-001's Python evidence-validity question ([Gligoric et al., ICSE 2015](https://doi.org/10.1109/ICSE.2015.230); [paper](https://users.ece.utexas.edu/~gligoric/papers/GligoricETAL15Ekstazi.pdf)). A later empirical comparison of four Java regression-test-selection tools reports an average end-to-end time reduction of 40.49%, while also reporting lower fault-detection ability for selected tests than the full suite. This motivates measuring both cost and validity rather than using test-count reduction as a success proxy ([Shin, Ghosh & Vijayasarathy, Journal of Systems and Software 186, 2022](https://doi.org/10.1016/j.jss.2021.111174)).
+
+The comparison is not “dynamic versus Merkle” alone. DC-001 adds an evidence-validity verdict, an explicit UNVERIFIABLE state, a sealed prediction before child execution, and the full cost of collecting and checking evidence. Its practical value depends on whether these conservative gates still permit enough VALID reuse to offset their own cost. The protocol's threshold is an eligibility rule, not evidence that the threshold will be met.
+
+### Reporting interpretation
+
+The primary result must report separately (a) empirical result agreement after three child executions, (b) evidence-validity verdicts, and (c) net cost after collection, build, trace processing, and closure calculation. False reuse is a validity failure even if one observed rerun happens to pass. Conversely, an empirically matching result does not convert an UNVERIFIABLE reuse into valid evidence. No confirmatory Click measurement has begun; CIR-01-C001 remains proposed.
+
+**References:** [DC-001 v1.2 protocol and study artifacts](https://github.com/CentralInfraResearch/merkle-ci/tree/1b848a77b0d19265e0bc80fad84e755895f6d878/experiments); [CIC-Relay manifest at pinned revision](https://github.com/CentralInfraCore/CIC_Relay/blob/42c1b2b510028ccc1e286071ff584c0ae639fa75/pkg/merkle/manifest.go); [ProofTrace at pinned revision](https://github.com/CentralInfraCore/CIC_Relay/blob/42c1b2b510028ccc1e286071ff584c0ae639fa75/core/cabinet/proof_trace.go).
