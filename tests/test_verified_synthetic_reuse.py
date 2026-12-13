@@ -45,7 +45,7 @@ def _make_snapshot(root: Path, revision: str, *, prior_result: str | None = None
         "source_sha256": _sha(source_bytes),
     }
     wheel = {
-        "artifact_sha256": _sha(b"synthetic-wheel\\0" + source_bytes),
+        "artifact_sha256": _sha(b"synthetic-wheel" + bytes([0]) + source_bytes),
         "inventory_complete": True,
         "members": [member],
     }
@@ -119,10 +119,10 @@ class VerifiedSyntheticReuseIntegrationTests(unittest.TestCase):
             (root / "src").mkdir()
             (root / "tests").mkdir()
             (root / "src/demo.py").write_text(
-                "def value():\\n    return 7\\n", encoding="utf-8")
+                "def value():\n    return 7\n", encoding="utf-8")
             (root / "tests/test_value.py").write_text(
-                "from demo import value\\n"
-                "def test_value():\\n    assert value() == 7\\n",
+                "from demo import value\n"
+                "def test_value():\n    assert value() == 7\n",
                 encoding="utf-8")
 
             env = os.environ.copy()
@@ -147,7 +147,7 @@ class VerifiedSyntheticReuseIntegrationTests(unittest.TestCase):
             # static collector. The child test now fails, but prediction is made
             # before that run and correctly requires RERUN.
             (root / "src/demo.py").write_text(
-                "def value():\\n    return 8\\n", encoding="utf-8")
+                "def value():\n    return 8\n", encoding="utf-8")
             child_changed, changed_closure = _make_snapshot(root, "3" * 40)
             self.assertNotEqual(parent_closure["files"], changed_closure["files"])
             changed_prediction = dc.predict(parent, child_changed)
