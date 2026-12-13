@@ -41,3 +41,18 @@ Report false reuse, unnecessary reruns, UNVERIFIABLE decisions, closure cost, an
 ## Limitations and next work
 
 No confirmatory measurement has started. No candidate pair or outcome is included. The next step is a reviewed implementation and synthetic conformance package, followed by a separate readiness and owner decision before candidate access. External prior-art searches and a verified bibliography remain outstanding.
+
+
+## Source-survey addendum (v0.2 · 2026-12-13)
+
+### Existing CIC implementation and evidence boundary
+
+The public [CIC-Relay verification manifest at commit 42c1b2b](https://github.com/CentralInfraCore/CIC_Relay/blob/42c1b2b510028ccc1e286071ff584c0ae639fa75/pkg/merkle/manifest.go) computes a fixed six-subtree Merkle root over source identity/tree digest, build environment, declared inputs, artifact, validation, and audit fields. This is committed implementation evidence for artifact/build provenance. It is not the proposed per-test dependency-closure algorithm and does not establish that test evidence can safely be reused across revisions. The associated [Merkle implementation and tests](https://github.com/CentralInfraCore/CIC_Relay/tree/42c1b2b510028ccc1e286071ff584c0ae639fa75/pkg/merkle) cover deterministic tree construction; they do not supply Click test-level closure evidence.
+
+The earlier CIC measurements (113 commit pairs, 29,096 test executions, 280,589 mutation results) remain participant-reported exploratory figures. The primary evidence package, selection procedure, denominators, and independent replay have not been verified here. They are not pooled with the registered study.
+
+### Initial related work (not a systematic review)
+
+Regression-test selection predates this study. Rothermel and Harrold provide an evaluation framework for comparing selection techniques and their safety/efficiency trade-offs ([1996 paper](https://userweb.cs.txstate.edu/~rp31/papersSQ/RothermelHarroldtse96.pdf)). Ekstazi reports dependency-based lightweight test selection evaluated across 615 revisions of 32 open-source projects ([ICSE 2015 paper, DOI 10.1109/ICSE.2015.230](https://doi.org/10.1109/ICSE.2015.230)). These works establish relevant prior art; they do not validate DC-001. The present protocol's distinct emphasis is a sealed pre-child reuse prediction, separate post-decision validity evidence, and accounting for total decision cost.
+
+Search coverage is preliminary. No novelty or superiority claim is made; a systematic search and a fuller comparison of static, dynamic, and build-system-based selection remain open.
