@@ -686,6 +686,9 @@ def summarize_cost(rows: list[dict[str, Any]],
         packet = predictions.get(edge)
         if type(packet) is not dict or packet.get("schema") != PACKET_SCHEMA:
             fail(f"missing prediction packet for edge {edge}")
+        expected_edge = f"{packet.get('parent_revision')}..{packet.get('child_revision')}"
+        if edge != expected_edge:
+            fail(f"edge does not match prediction revisions for edge {edge}")
         packet_body = {k: v for k, v in packet.items() if k != "packet_sha256"}
         packet_sha = _hash(packet.get("packet_sha256"), f"prediction packet {edge}")
         if packet_sha != digest(packet_body) or row["prediction_sha256"] != packet_sha:
