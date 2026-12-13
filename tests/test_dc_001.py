@@ -119,6 +119,23 @@ class PredictiveClosureTests(unittest.TestCase):
             self.assertTrue(any(x.startswith("unbound-file-input:")
                                 for x in closure["unsupported"]))
 
+    def test_static_resolver_fails_closed_for_runtime_and_unknown_imports(self):
+        examples = {
+            "datetime": "import datetime\\ndatetime.datetime.now()\\n",
+            "datetime_alias": "from datetime import datetime as clock\\nclock.now()\\n",
+            "time_alias": "from time import time as clock\\nclock()\\n",
+            "entropy": "import os\\nos.urandom(8)\\n",
+            "unknown_external": "import unreviewed_runtime_package\\n",
+        }
+        for name, source in examples.items():
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                (root / "tests").mkdir()
+                (root / "tests/test_runtime.py").write_text(source)
+                closure = dc.static_closure(root, "tests/test_runtime.py")
+                self.assertFalse(closure["supported"])
+                self.assertTrue(closure["unsupported"], name)
+
     def test_selective_reuse_and_whole_wheel_digest_is_provenance(self):
         parent, child = inputs()
         child["wheel"]["artifact_sha256"] = sha("a different full artifact")
@@ -265,18 +282,43 @@ class PredictiveClosureTests(unittest.TestCase):
         self.assertTrue(all(x["decision"] == "UNVERIFIABLE"
                             for x in result["decisions"].values()))
 
-    def test_cost_ledger_requires_every_category_and_separates_validation(self):
+    def test_cost_ledger_requires_unique_edges_and_sealed_reuse_binding(self):
+        packet_body = {
+            "schema": dc.PACKET_SCHEMA,
+            "parent_revision": "1" * 40,
+            "child_revision": "2" * 40,
+            "parent_input_sha256": sha("parent"),
+            "child_input_sha256": sha("child"),
+            "decisions": {
+                "test_p": {"decision": "REUSE"},
+                "test_q": {"decision": "RERUN"},
+            },
+        }
+        packet = {**packet_body, "packet_sha256": dc.digest(packet_body)}
         row = {key: 1 for key in dc.COST_KEYS}
-        row.update({"edge": "p-c", "shared_setup_allocated": 2,
-                    "full_suite_seconds": 20, "validation_seconds": 60,
-                    "reused_test_seconds": {"test_p": 10}})
-        summary = dc.summarize_cost([row])
+        row.update({"edge": "p-c", "prediction_sha256": packet["packet_sha256"],
+                    "shared_setup_allocated": 2, "full_suite_seconds": 20,
+                    "validation_seconds": 60, "reused_test_seconds": {"test_p": 10}})
+        summary = dc.summarize_cost([row], {"p-c": packet})
         self.assertEqual(summary["decision_cost_seconds"], 14)
         self.assertEqual(summary["validation_cost_seconds"], 60)
         self.assertEqual(summary["net_estimated_saving_seconds"], -4)
+        self.assertEqual(summary["edge_denominator"], 1)
+
+        with self.assertRaisesRegex(ValueError, "duplicate edge"):
+            dc.summarize_cost([row, dict(row)], {"p-c": packet})
+        extra = dict(row, reused_test_seconds={"test_p": 10, "test_q": 50})
+        with self.assertRaisesRegex(ValueError, "do not match sealed REUSE"):
+            dc.summarize_cost([extra], {"p-c": packet})
+        missing = dict(row, reused_test_seconds={})
+        with self.assertRaisesRegex(ValueError, "do not match sealed REUSE"):
+            dc.summarize_cost([missing], {"p-c": packet})
+        unbound = dict(row, prediction_sha256=sha("other packet"))
+        with self.assertRaisesRegex(ValueError, "binding mismatch"):
+            dc.summarize_cost([unbound], {"p-c": packet})
         del row["trace_processing"]
         with self.assertRaisesRegex(ValueError, "incomplete cost row"):
-            dc.summarize_cost([row])
+            dc.summarize_cost([row], {"p-c": packet})
 
 
 if __name__ == "__main__":
