@@ -78,6 +78,12 @@ and the sandbox's ability to create namespaces have not yet been validated in
 the repository CI environment. The helper is an implementation experiment;
 its synthetic unit tests do not attest successful isolated execution.
 
+## Review findings F01–F02: pinned positive tracer gate
+
+The first revision of the positive-control gate was blocked before test execution because `ubuntu-latest` resolved to Ubuntu 26.04, where the pinned CPython 3.13.7 was unavailable. CI run [49160567075](https://github.com/CentralInfraResearch/merkle-ci/actions/runs/49160567075) records that environment failure. The workflow now pins Ubuntu 24.04 and CPython 3.13.7, with pytest 8.4.2 and its direct runtime dependencies pinned; the positive-control environment sets `CIR01_REQUIRE_POSITIVE_TRACE=1`, so an `UNVERIFIABLE` capture fails the test instead of silently passing. The workflow also requires `strace` to exist.
+
+At HEAD `b7ea97e64dab98c0652f8d0b76b4178286f0e51e`, CI run [49160669971](https://github.com/CentralInfraResearch/merkle-ci/actions/runs/49160669971) passed. Its log shows the pinned Core regressions (35/35), the dedicated runtime-trace suite (7/7), including the real OS-trace positive control and pytest protocol-wrapper integration, and the topic suite (47/47). The real capture test's required positive assertions passed; reports still explicitly retain `trace_completeness=UNVERIFIABLE` and `prediction_eligible=false`. This verifies selected real operations and the pytest wrapper under the pinned CI runtime, not complete dependency observation or safe positive reuse. The earlier sandbox `UNVERIFIABLE` result remains a valid fail-closed observation from a different environment.
+
 ## Synthetic work performed
 
 The current local suite includes synthetic controls for selective reuse, relevant source and lock changes, package-member mappings, unsupported inputs, missing trace coverage, packet tampering, prior failed-test evidence, decision/validation separation, and cost accounting. The latest full local run reported 36/36 tests passing. This is prototype evidence only; it is not GitHub CI evidence and does not satisfy all accepted protocol controls.
