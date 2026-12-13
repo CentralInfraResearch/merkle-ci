@@ -64,6 +64,12 @@ jobs:
         run: |
           command -v strace
           python -m unittest discover -s tests -p test_runtime_trace.py -v
+      - name: Require captured trace to reach fail-closed prediction control
+        working-directory: topic
+        env:
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+        run: |
+          python -m unittest discover -s tests -p test_trace_prediction_bridge.py -v
       - name: Validate topic and require executed tests
         working-directory: topic
         run: |
