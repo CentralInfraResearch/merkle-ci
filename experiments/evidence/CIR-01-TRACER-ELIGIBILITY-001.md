@@ -16,6 +16,8 @@ At topic revision de9ffab6cb416c2caa69c3adfac24cb4278aaccc, GitHub Actions run 4
 
 The seven tracer tests are repeated executions of tests also in the topic suite, not seven additional unique tests. The snapshot artifact is run-bound: [artifact 16696047092](https://github.com/CentralInfraResearch/merkle-ci/actions/runs/49161265252/artifacts/16696047092).
 
+The later documentation-only revision `58d7a58824528b695141b2d7b6476519cd4040b9` passed the Core, tracer, topic, mutation, snapshot generation, and artifact upload steps in run [49163239374](https://github.com/CentralInfraResearch/merkle-ci/actions/runs/49163239374), but same-run artifact read-back failed in both the original attempt and its failed-job rerun. The uploader reported artifact IDs `16696539344` and `16696219984`; the downloader could not resolve the supplied ID (the retry log listed one artifact but still reported that the requested ID was not found). This is recorded as an unresolved workflow/artifact-readback failure. It does not invalidate the successful tracer capture, but the overall CI on that revision is **not PASS**. A new clean workflow run is needed to determine whether the read-back failure was attempt-specific. Do not count this revision as having passed the integrated P1 gate.
+
 ## What the positive control establishes
 
 The required test executes a marked synthetic pytest project with file reads, mmap, a child process, and clock calls under strace. CI requires the real capture to return CAPTURED_SYNTHETIC and checks positive open/read/mmap/execve counts. A missing strace or UNVERIFIABLE capture fails the required CI step.
