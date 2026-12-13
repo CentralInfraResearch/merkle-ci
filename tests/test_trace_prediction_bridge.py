@@ -26,7 +26,7 @@ class TracePredictionBridgeTests(unittest.TestCase):
             (project / "test_input.py").write_text(
                 "from pathlib import Path\n"
                 "def test_reads_input():\n"
-                "    assert Path('input.txt').read_text() == 'controlled input\\\\n'\n",
+                "    assert Path('input.txt').read_text() == 'controlled input\\n'\n",
                 encoding="utf-8")
 
             report = runtime_trace.capture_synthetic(
