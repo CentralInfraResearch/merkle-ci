@@ -131,7 +131,7 @@ class VerifiedSyntheticReuseIntegrationTests(unittest.TestCase):
             env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
             # Keep runner-installed modules from shadowing the fixture source.
             env["PYTHONPATH"] = str(root)
-            command = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"]
+            command = [sys.executable, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider"]
             parent_run = subprocess.run(
                 command, cwd=root, env=env, text=True, capture_output=True, check=False)
             self.assertEqual(parent_run.returncode, 0, parent_run.stdout + parent_run.stderr)
