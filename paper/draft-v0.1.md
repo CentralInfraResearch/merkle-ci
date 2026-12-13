@@ -1,0 +1,98 @@
+# CIR-01 — Test Evidence Validity: Predictive Dependency Closure for Test Reuse
+
+**Working manuscript v0.6 · 2026-12-13**  
+**Claim:** CIR-01-C001 — proposed  
+**Study status:** confirmatory Click measurement not started  
+**Review status:** draft; not peer reviewed
+
+## Abstract
+
+This paper examines whether content-addressed dependency closure can determine, before a child test run, when prior test evidence remains applicable after a source revision. The accepted protocol compares full-suite reruns, a whole-repository content reference (CC-001), and predictive per-test closure (DC-001). It separates a sealed pre-execution prediction from post-decision validity evidence and from empirical outcome agreement, and includes the full cost of collecting and evaluating evidence.
+
+A bounded synthetic CI control exercised both a positive `REUSE` and a dependency-change `RERUN` through the decision mechanism. The control used byte-verified static closure data and a test-supplied closed-world receipt; it does not establish that the real runtime tracer is complete or authenticated. No Click candidate pairs, confirmatory outcomes, or claim-level measurements are reported. CIR-01-C001 remains proposed.
+
+## 1. Introduction
+
+Regression-test selection aims to avoid unnecessary test execution while retaining confidence that relevant failures will be detected. A test-selection decision is only useful when its dependencies are sufficiently known and the cost of deciding is lower than the cost it avoids. A passing rerun alone cannot show that a prior result was validly reusable: that requires the reuse decision to be justified before the child test executes.
+
+This study asks:
+
+**Can content-addressed, per-test dependency closure conservatively determine whether prior test evidence remains applicable after a source revision, with lower total cost than a full configured test-suite rerun?**
+
+CIR-01-C001 is a proposed claim, not an established result. Relevant failure modes include false reuse, unnecessary reruns, incomplete or unauthenticated dependency evidence, and decision overhead that exceeds avoided execution cost.
+
+## 2. Related work
+
+Regression-test selection has a substantial history. Rothermel and Harrold describe evaluation criteria for the safety and efficiency of test-selection techniques ([1996 paper](https://userweb.cs.txstate.edu/~rp31/papersSQ/RothermelHarroldtse96.pdf)). Ekstazi uses dynamic file dependencies and reports evaluation across 615 revisions from 32 open-source Java projects ([Gligoric et al., ICSE 2015](https://doi.org/10.1109/ICSE.2015.230); [paper](https://users.ece.utexas.edu/~gligoric/papers/GligoricETAL15Ekstazi.pdf)). A later comparison of four Java regression-test-selection tools reports reduced end-to-end time alongside lower fault-detection ability than full-suite execution, motivating joint measurement of cost and validity ([Shin, Ghosh & Vijayasarathy, 2022](https://doi.org/10.1016/j.jss.2021.111174)).
+
+These studies establish relevant prior art but do not validate DC-001. The present design emphasizes a pre-child sealed prediction, a distinct post-decision evidence-validity assessment, an explicit `UNVERIFIABLE` outcome, and full decision cost. The literature search remains preliminary and is not a systematic review; no novelty or superiority claim is made.
+
+## 3. Method and study design
+
+The accepted prospective protocol CIR-01-EXP-001 v1.2.0 compares:
+
+1. **Full rerun:** the candidate’s pinned Linux/CPython 3.13 profile and configuration-selected default pytest suite. Stress-marked tests excluded by committed configuration are out of scope and must be counted.
+2. **CC-001:** a conservative whole-repository content-addressed reference.
+3. **DC-001:** predictive per-test closure, with the prediction sealed before child execution and post-decision validation kept separate.
+
+The protocol fixes the candidate frame and consecutive parent–child edge selection before outcomes are accessed. Each revision has its own committed runtime lock and exact build lock.
+
+For each edge, the study records separately:
+
+- the pre-execution decision (`REUSE`, `RERUN`, or `UNVERIFIABLE`);
+- empirical agreement from three child-suite executions;
+- evidence validity (`VALID`, `INVALID`, or `UNVERIFIABLE`);
+- closure and total decision costs, including required collection, build, trace processing, and closure calculation.
+
+A later child trace can challenge a prediction but cannot be inserted retroactively into its sealed input packet. Missing locks, incomplete traces, unmapped package contents, unknown dynamic inputs, or profile drift prevent a positive validity verdict. Utility requires at least three distinct, empirically evaluable `VALID` reuse edges, no false or invalid reuse, and positive aggregate net savings after all required pre-decision costs. This is a protocol eligibility rule, not a result.
+
+## 4. Implementation and source basis
+
+At the pinned CIC-Relay revision `42c1b2b510028ccc1e286071ff584c0ae639fa75`, `BuildVerificationRoot` hashes six ordered subtrees covering source, build environment, declared inputs, artifact, validation, and audit fields ([manifest implementation](https://github.com/CentralInfraCore/CIC_Relay/blob/42c1b2b510028ccc1e286071ff584c0ae639fa75/pkg/merkle/manifest.go)). The root commits to declared build-level data. It does not identify each test’s dependencies or show that a prior test result can be reused after a source change.
+
+The same revision’s `ProofTrace` chains a source digest, workflow identifier, and ordered step fields using a versioned hash construction ([ProofTrace implementation](https://github.com/CentralInfraCore/CIC_Relay/blob/42c1b2b510028ccc1e286071ff584c0ae639fa75/core/cabinet/proof_trace.go)). It records supplied execution data; the hash construction alone does not authenticate the source identity or prove that an observation is true.
+
+Accordingly, the existing CIC mechanisms are provenance and integrity context, not an implementation of predictive per-test closure. The Merkle manifest’s whole-build commitment is also distinct from DC-001’s pre-execution decision unit.
+
+## 5. Results and available evidence
+
+### 5.1 Earlier exploratory figures
+
+Earlier CIC development work was reported as 113 commit pairs, 29,096 test executions, and 280,589 mutation results. The primary evidence package, selection procedure, denominators, and independent replay have not been verified for this manuscript. These remain participant-reported exploratory figures and are not pooled with the prospective Click study. A mutation execution is not necessarily a distinct mutant, and neither count should be conflated with test executions.
+
+### 5.2 Bounded synthetic predictive control
+
+A synthetic CI control passed a byte-verified static closure and an explicitly stipulated closed-world fixture receipt through DC-001. It produced `REUSE` for an unchanged child, then a pre-execution `RERUN` after an imported source changed; the subsequent child test failed as expected. The result is recorded in the [CIR-01 evidence record](https://github.com/CentralInfraResearch/merkle-ci/blob/cdfb653dbfdd1d927a1a639d77475a7e0bc80301/experiments/evidence/CIR-01-TRACER-ELIGIBILITY-001.md).
+
+This establishes decision-path behavior under the fixture’s closed-world assumption. It does not establish complete or authenticated runtime dependency evidence, nor does it demonstrate Click behavior. The real OS tracer observes selected events but still reports incomplete coverage; the bridge therefore treats its evidence as `UNVERIFIABLE` and ineligible for prediction.
+
+The development record retains failed attempts, including a changed-dependency child that unexpectedly passed before bytecode-cache behavior was controlled. The final control asserts the imported source path and disables Python bytecode caching. These corrections improve the validity of the synthetic characterization but do not resolve real-tracer completeness.
+
+### 5.3 Whole-repository reference and test-specific closure
+
+A documentation-only change illustrates the methods’ different granularity: CC-001 changes when any repository content changes, whereas DC-001 could reuse a test only if the changed file is demonstrably outside that test’s execution inputs. Documentation can still affect generated fixtures, packaging, helpers, or tests, so the example is conceptual rather than an observed Click outcome.
+
+## 6. Discussion
+
+The available evidence supports a narrow implementation characterization: the synthetic decision path can emit both reuse and rerun decisions under an explicit fixture assumption, while incomplete real-tracer evidence is rejected. This is useful positive evidence that the prototype is not simply an always-rejecting decision rule. It is not evidence that real dependencies are complete, that a real reuse is valid, or that the method is economical.
+
+The distinction among outcome agreement, evidence validity, and cost remains central. A child run that happens to pass cannot retroactively justify a pre-run reuse decision. Conversely, an empirically matching result with `UNVERIFIABLE` evidence is not a valid reuse. The confirmatory study must report all three dimensions independently.
+
+## 7. Limitations
+
+No confirmatory measurement has started. No Click commit pair has been selected or evaluated. The synthetic receipt stipulates a closed world and therefore cannot validate the completeness or authenticity of the real tracer. Runtime collection, package-to-source mapping, and dynamic dependencies remain measurement-readiness concerns.
+
+The earlier CIC aggregate counts lack independently verified primary evidence and denominators. The source survey is selective, and no systematic literature review has been completed. The results here do not establish causal benefit, generality, or superiority over existing selection techniques.
+
+## 8. Conclusion
+
+The pinned CIC-Relay manifest and ProofTrace provide concrete build-provenance mechanisms, but they do not implement predictive test-level reuse. A bounded synthetic control demonstrates both `REUSE` and dependency-triggered `RERUN` in the prototype under a test-supplied closed-world assumption. Real-tracer completeness and authenticated dependency evidence remain unresolved, and the Click confirmatory measurement remains on hold.
+
+CIR-01-C001 remains proposed. No claim promotion or confirmatory result is reported.
+
+## References
+
+- [CIR-01-EXP-001 v1.2.0 protocol and study artifacts](https://github.com/CentralInfraResearch/merkle-ci/tree/1b848a77b0d19265e0bc80fad84e755895f6d878/experiments).
+- [CIC-Relay manifest, pinned revision](https://github.com/CentralInfraCore/CIC_Relay/blob/42c1b2b510028ccc1e286071ff584c0ae639fa75/pkg/merkle/manifest.go).
+- [CIC-Relay ProofTrace, pinned revision](https://github.com/CentralInfraCore/CIC_Relay/blob/42c1b2b510028ccc1e286071ff584c0ae639fa75/core/cabinet/proof_trace.go).
+- [CIR-01 synthetic evidence record](https://github.com/CentralInfraResearch/merkle-ci/blob/cdfb653dbfdd1d927a1a639d77475a7e0bc80301/experiments/evidence/CIR-01-TRACER-ELIGIBILITY-001.md).

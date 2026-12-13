@@ -1,0 +1,98 @@
+# CIR-01 — A tesztbizonyítékok érvényessége: előrejelző függőségi lezárás a teszteredmények újrafelhasználásához
+
+**Munkakézirat v0.6 · 2026-12-13**  
+**Állítás:** CIR-01-C001 — javasolt  
+**A vizsgálat állapota:** a megerősítő Click-mérés nem kezdődött meg  
+**Review-státusz:** draft; szakmai lektorálás még nem történt
+
+## Absztrakt
+
+A tanulmány azt vizsgálja, hogy a tartalomcímzett függőségi lezárás alapján eldönthető-e egy teszt futtatása előtt, hogy a korábbi tesztbizonyíték érvényes marad-e egy forrásmódosítás után. Az elfogadott protokoll összeveti a teljes tesztkészlet újrafuttatását, a teljes repositoryt figyelembe vevő tartalomcímzett referenciát (CC-001), valamint a tesztenkénti, előrejelző lezárási módszert (DC-001). Elkülöníti a futtatás előtt rögzített előrejelzést, az utólagos bizonyíték-érvényességi értékelést és az empirikus eredményegyezést, továbbá figyelembe veszi a döntéshozatal teljes költségét.
+
+Egy korlátozott, szintetikus CI-kontroll a döntési mechanizmuson keresztül vizsgálta a pozitív `REUSE` és a függőségváltozás miatti `RERUN` döntést. A kontroll bájtszinten ellenőrzött statikus lezárást és teszt által megadott, zárt világot feltételező nyugtát használt; nem igazolja a valós futásidejű tracer teljességét vagy hitelességét. Click-jelölt commitpárok, megerősítő eredmények vagy állításszintű mérések nem szerepelnek. A CIR-01-C001 állítás státusza továbbra is proposed.
+
+## 1. Bevezetés
+
+A regressziós tesztkiválasztás célja a szükségtelen tesztfuttatások elkerülése úgy, hogy közben a releváns hibák felderítésébe vetett bizalom megmaradjon. A tesztkiválasztási döntés csak akkor hasznos, ha a függőségek kellőképpen ismertek, és a döntés költsége kisebb, mint az általa elkerült futtatásé. Egy sikeres újrafuttatás önmagában nem bizonyítja, hogy a korábbi eredmény jogosan volt újrafelhasználható: ehhez az újrafelhasználási döntést még a gyermekrevízió tesztjeinek futása előtt kell megalapozni.
+
+A vizsgálat kérdése:
+
+**A tartalomcímzett, tesztenkénti függőségi lezárás konzervatív módon meg tudja-e állapítani, hogy a korábbi tesztbizonyíték érvényes marad-e egy forrásrevízió után, miközben teljes költsége kisebb a konfigurált tesztkészlet teljes újrafuttatásáénál?**
+
+A CIR-01-C001 javasolt állítás, nem igazolt eredmény. A releváns hibamódok közé tartozik a téves újrafelhasználás, a szükségtelen újrafuttatás, a hiányos vagy nem hitelesített függőségi evidencia, valamint az elkerült futtatási költséget meghaladó döntési többletköltség.
+
+## 2. Kapcsolódó kutatások
+
+A regressziós tesztkiválasztásnak jelentős szakirodalma van. Rothermel és Harrold a módszerek biztonságosságának és hatékonyságának értékelési szempontjait tárgyalja ([1996-os tanulmány](https://userweb.cs.txstate.edu/~rp31/papersSQ/RothermelHarroldtse96.pdf)). Az Ekstazi dinamikus fájlfüggőségeket használ, és 32 nyílt forrású Java-projekt 615 revízióján végzett értékelésről számol be ([Gligoric és mtsai., ICSE 2015](https://doi.org/10.1109/ICSE.2015.230); [tanulmány](https://users.ece.utexas.edu/~gligoric/papers/GligoricETAL15Ekstazi.pdf)). Négy Java-alapú regressziósteszteszköz későbbi összehasonlítása az átfutási idő csökkenéséről, ugyanakkor a teljes tesztkészlethez képest gyengébb hibafelderítési képességről számol be; ez indokolja a költség és az érvényesség együttes mérését ([Shin, Ghosh és Vijayasarathy, 2022](https://doi.org/10.1016/j.jss.2021.111174)).
+
+Ezek a munkák releváns előzményeket jelentenek, de a DC-001-et nem validálják. A jelen vizsgálati terv a gyermektesztek előtti, rögzített előrejelzésre, az ettől elkülönített utólagos bizonyíték-érvényességi értékelésre, az explicit `UNVERIFIABLE` kimenetre és a teljes döntési költségre helyezi a hangsúlyt. A szakirodalmi keresés előzetes, nem szisztematikus áttekintés; újdonsági vagy fölényre vonatkozó állítást nem teszünk.
+
+## 3. Módszer és vizsgálati terv
+
+Az elfogadott, prospektív CIR-01-EXP-001 v1.2.0 protokoll három módszert vet össze:
+
+1. **Teljes újrafuttatás:** a jelölt rögzített Linux/CPython 3.13 profilja és a konfiguráció által kiválasztott alapértelmezett pytest-készlet. A verziózott konfiguráció által kizárt stresszjelölésű tesztek nem részei a vizsgálatnak, és számukat külön rögzíteni kell.
+2. **CC-001:** konzervatív, teljes repositoryra kiterjedő tartalomcímzett referencia.
+3. **DC-001:** előrejelző, tesztenkénti függőségi lezárás; az előrejelzést a gyermekteszt futtatása előtt rögzíteni kell, és az utólagos validációt külön kell kezelni.
+
+A protokoll az eredmények megismerése előtt rögzíti a jelöltek körét és az egymást követő szülő–gyermek revíziópárok kiválasztását. Minden revízióhoz külön, commitolt futásidejű lock és pontos build-lock tartozik.
+
+Minden élhez külön rögzítjük:
+
+- a futtatás előtti döntést (`REUSE`, `RERUN` vagy `UNVERIFIABLE`);
+- az empirikus egyezést három gyermek-tesztkészlet-futtatás alapján;
+- az evidencia érvényességét (`VALID`, `INVALID` vagy `UNVERIFIABLE`);
+- a lezárási és teljes döntési költséget, beleértve a szükséges gyűjtést, buildet, trace-feldolgozást és lezárásszámítást.
+
+A későbbi gyermek-trace megkérdőjelezheti az előrejelzést, de utólag nem kerülhet be a lezárt bemeneti csomagba. Hiányzó lock, hiányos trace, fel nem térképezett csomagtartalom, ismeretlen dinamikus bemenet vagy profilváltozás kizárja a pozitív érvényességi minősítést. A hasznosság feltétele legalább három különálló, empirikusan értékelhető, `VALID` újrafelhasználási él, nulla téves vagy érvénytelen újrafelhasználás, valamint pozitív összesített nettó megtakarítás az összes szükséges előzetes költség levonása után. Ez a protokoll jogosultsági feltétele, nem kutatási eredmény.
+
+## 4. Implementáció és forrásalap
+
+A rögzített CIC-Relay-revízióban (`42c1b2b510028ccc1e286071ff584c0ae639fa75`) a `BuildVerificationRoot` hat, rögzített sorrendű részfát hash-el, amelyek a forrást, a buildkörnyezetet, a deklarált bemeneteket, az artifactot, a validációt és az auditadatokat fedik le ([manifest implementációja](https://github.com/CentralInfraCore/CIC_Relay/blob/42c1b2b510028ccc1e286071ff584c0ae639fa75/pkg/merkle/manifest.go)). A gyökér a deklarált buildszintű adatokat köti össze. Nem azonosítja az egyes tesztek függőségeit, és nem bizonyítja, hogy egy korábbi teszteredmény újrafelhasználható egy forrásmódosítás után.
+
+Ugyanezen revízió `ProofTrace` megoldása verziózott hashkonstrukcióval láncolja össze a forrásdigestet, a workflow-azonosítót és a rendezett lépéseket ([ProofTrace implementáció](https://github.com/CentralInfraCore/CIC_Relay/blob/42c1b2b510028ccc1e286071ff584c0ae639fa75/core/cabinet/proof_trace.go)). A megadott végrehajtási adatokat rögzíti; a hashkonstrukció önmagában nem hitelesíti a forrásazonosságot, és nem bizonyítja, hogy a megfigyelés igaz.
+
+A meglévő CIC-mechanizmusok ezért eredet- és integritási kontextust adnak, nem pedig a tesztenkénti, előrejelző lezárás implementációját. A Merkle-manifest teljes buildre vonatkozó kötelezettségvállalása szintén eltér a DC-001 futtatás előtti döntési egységétől.
+
+## 5. Eredmények és rendelkezésre álló evidencia
+
+### 5.1 Korábbi, feltáró mérési számok
+
+A korábbi CIC-fejlesztési munkáról 113 commitpárt, 29 096 tesztvégrehajtást és 280 589 mutációs eredményt jelentettek. Az elsődleges evidencia-csomag, a kiválasztási eljárás, a nevezők és a független visszajátszás e kézirat számára nem volt ellenőrizve. Ezek ezért résztvevő által jelentett, feltáró adatok, és nem vonjuk össze őket a prospektív Click-vizsgálattal. A mutációs végrehajtások száma nem feltétlenül azonos az egyedi mutánsok számával, és egyik számot sem szabad összekeverni a tesztvégrehajtások számával.
+
+### 5.2 Korlátozott szintetikus előrejelzési kontroll
+
+Egy szintetikus CI-kontroll bájtszinten ellenőrzött statikus lezárást és kifejezetten kikötött, zárt világot feltételező teszt-nyugtát adott át a DC-001-nek. Változatlan gyermekre `REUSE`, majd egy importált forrás módosulása után, a gyermek futtatása előtt `RERUN` döntést hozott; a későbbi gyermekteszt az elvártnak megfelelően megbukott. Az eredmény a [CIR-01 evidenciarekordban](https://github.com/CentralInfraResearch/merkle-ci/blob/cdfb653dbfdd1d927a1a639d77475a7e0bc80301/experiments/evidence/CIR-01-TRACER-ELIGIBILITY-001.md) található.
+
+Ez a kontroll a döntési útvonal működését igazolja a fixture zártvilág-feltételezése mellett. Nem igazolja a valós futásidejű függőségi evidencia teljességét vagy hitelességét, és nem mutatja be a Click viselkedését. A valódi OS-tracer kijelölt eseményeket figyel meg, de lefedettsége továbbra is hiányos; a döntési híd ezért az evidenciát `UNVERIFIABLE` minősítésűnek és előrejelzésre alkalmatlannak tekinti.
+
+A fejlesztési rekord a sikertelen próbálkozásokat is megőrzi, köztük egy olyan esetet, amikor a függőségváltozás ellenére a gyermekteszt váratlanul átment, mielőtt a bytecode-cache viselkedését szabályozták volna. A végleges kontroll ellenőrzi az importált forrás útvonalát, és kikapcsolja a Python bytecode-cache-t. Ezek a korrekciók javítják a szintetikus karakterizáció érvényességét, de a valós tracer teljességét nem oldják meg.
+
+### 5.3 A teljes repositoryra kiterjedő referencia és a tesztspecifikus lezárás
+
+Egy kizárólag dokumentációs változás szemlélteti a módszerek eltérő felbontását: a CC-001 minden repositorytartalom-változás esetén megváltozik, míg a DC-001 csak akkor használhatná újra a tesztet, ha bizonyítható, hogy a módosított fájl nem része a teszt végrehajtási bemeneteinek. A dokumentációt generált fixture, csomagolási lépés, segédprogram vagy teszt is felhasználhatja, ezért a példa fogalmi, nem megfigyelt Click-eredmény.
+
+## 6. Diszkusszió
+
+A rendelkezésre álló evidencia szűk implementációs karakterizációt támaszt alá: a szintetikus döntési útvonal a fixture explicit feltételezése mellett képes újrafelhasználási és újrafuttatási döntést is kiadni, miközben a hiányos valós tracer-evidenciát elutasítja. Ez pozitív evidencia arra, hogy a prototípus nem minden esetben elutasító döntési szabály. Nem bizonyítja azonban, hogy a valós függőségek teljesek, hogy egy valós újrafelhasználás érvényes, vagy hogy a módszer gazdaságos.
+
+Az eredményegyezés, az evidencia érvényessége és a költség közötti különbség alapvető. Egy gyermekfuttatás véletlen sikere nem igazolhatja visszamenőleg a futtatás előtti újrafelhasználási döntést. Hasonlóképpen egy empirikusan egyező eredmény, amelyhez `UNVERIFIABLE` evidencia tartozik, nem minősül érvényes újrafelhasználásnak. A megerősítő vizsgálatnak mindhárom dimenziót külön kell jelentenie.
+
+## 7. Korlátok
+
+Megerősítő mérés nem kezdődött. Click-commitpárt nem választottunk ki és nem értékeltünk. A szintetikus nyugta zárt világot tételez fel, ezért nem képes validálni a valós tracer teljességét vagy hitelességét. A futásidejű gyűjtés, a csomag és a forrás közötti leképezés, valamint a dinamikus függőségek továbbra is mérési alkalmassági kérdések.
+
+A korábbi CIC-összesített számok elsődleges evidenciája és nevezői függetlenül nem ellenőrzöttek. A forrásfelmérés szelektív, szisztematikus szakirodalmi áttekintés nem készült. Az itt bemutatott eredmények nem bizonyítanak oksági előnyt, általánosíthatóságot vagy a meglévő tesztkiválasztási módszerekkel szembeni fölényt.
+
+## 8. Következtetés
+
+A rögzített CIC-Relay-manifest és a ProofTrace konkrét builderedet-igazolási mechanizmusok, de nem valósítják meg az előrejelző, tesztszintű újrafelhasználást. Egy korlátozott szintetikus kontroll bemutatja, hogy a prototípus zárt világot feltételező fixture mellett `REUSE`, függőségváltozás esetén pedig `RERUN` döntést hoz. A valós tracer teljessége és a hitelesített függőségi evidencia továbbra is megoldatlan; a Click megerősítő mérése HOLD állapotban marad.
+
+A CIR-01-C001 státusza proposed. Claim promotion vagy megerősítő eredmény nincs.
+
+## Hivatkozások
+
+- [CIR-01-EXP-001 v1.2.0 protokoll és vizsgálati anyagok](https://github.com/CentralInfraResearch/merkle-ci/tree/1b848a77b0d19265e0bc80fad84e755895f6d878/experiments).
+- [CIC-Relay manifest, rögzített revízió](https://github.com/CentralInfraCore/CIC_Relay/blob/42c1b2b510028ccc1e286071ff584c0ae639fa75/pkg/merkle/manifest.go).
+- [CIC-Relay ProofTrace, rögzített revízió](https://github.com/CentralInfraCore/CIC_Relay/blob/42c1b2b510028ccc1e286071ff584c0ae639fa75/core/cabinet/proof_trace.go).
+- [CIR-01 szintetikus evidenciarekord](https://github.com/CentralInfraResearch/merkle-ci/blob/cdfb653dbfdd1d927a1a639d77475a7e0bc80301/experiments/evidence/CIR-01-TRACER-ELIGIBILITY-001.md).
