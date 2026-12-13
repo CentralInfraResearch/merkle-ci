@@ -16,7 +16,9 @@ At topic revision de9ffab6cb416c2caa69c3adfac24cb4278aaccc, GitHub Actions run 4
 
 The seven tracer tests are repeated executions of tests also in the topic suite, not seven additional unique tests. The snapshot artifact is run-bound: [artifact 16696047092](https://github.com/CentralInfraResearch/merkle-ci/actions/runs/49161265252/artifacts/16696047092).
 
-The later documentation-only revision `58d7a58824528b695141b2d7b6476519cd4040b9` passed the Core, tracer, topic, mutation, snapshot generation, and artifact upload steps in run [49163239374](https://github.com/CentralInfraResearch/merkle-ci/actions/runs/49163239374), but same-run artifact read-back failed in both the original attempt and its failed-job rerun. The uploader reported artifact IDs `16696539344` and `16696219984`; the downloader could not resolve the supplied ID (the retry log listed one artifact but still reported that the requested ID was not found). This is recorded as an unresolved workflow/artifact-readback failure. It does not invalidate the successful tracer capture, but the overall CI on that revision is **not PASS**. A new clean workflow run is needed to determine whether the read-back failure was attempt-specific. Do not count this revision as having passed the integrated P1 gate.
+The documentation-only revision `58d7a58824528b695141b2d7b6476519cd4040b9` had a same-run artifact read-back failure in both the original attempt and failed-job retry of run [49163239374](https://github.com/CentralInfraResearch/merkle-ci/actions/runs/49163239374). Upload succeeded with IDs `16696539344` and `16696219984`, while the downloader failed to resolve the requested ID (the retry listed one artifact but still reported the supplied ID missing). That revision's overall CI was not PASS; this failure is retained as an observed workflow event.
+
+The follow-up evidence revision `eab179a5c32758c832d5b6397ae843f58e52bf84` passed the clean integrated workflow [49163602885](https://github.com/CentralInfraResearch/merkle-ci/actions/runs/49163602885): core 35/35, tracer 7/7, topic 47/47, 18/18 mutations, snapshot upload and same-run read-back all succeeded. The verified snapshot identifies the exact topic revision and digest. Its artifact is [16697105872](https://github.com/CentralInfraResearch/merkle-ci/actions/runs/49163602885/artifacts/16697105872). Thus the earlier failure is attempt/run-specific evidence, not a persistent failure in the current workflow; it is not erased from the record.
 
 ## What the positive control establishes
 
@@ -45,4 +47,5 @@ No current result supports a Click prediction, candidate access, commit-pair sel
 - [Pinned implementation status and limitations](../implementation/CIR-01-DC-001-IMPLEMENTATION-STATUS.md).
 - [Runtime tracer test](../../tests/test_runtime_trace.py).
 - [Decision-engine tests](../../tests/test_dc_001.py).
-- [Workflow run 49161265252](https://github.com/CentralInfraResearch/merkle-ci/actions/runs/49161265252).
+- [Integrated workflow run 49161265252](https://github.com/CentralInfraResearch/merkle-ci/actions/runs/49161265252).
+- [Follow-up workflow run 49163602885](https://github.com/CentralInfraResearch/merkle-ci/actions/runs/49163602885).
