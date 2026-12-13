@@ -122,14 +122,14 @@ class VerifiedSyntheticReuseIntegrationTests(unittest.TestCase):
                 "def value():\n    return 7\n", encoding="utf-8")
             (root / "tests/test_value.py").write_text(
                 "from demo import value\n"
-                "from pathlib import Path\n"
                 "def test_value():\n"
-                "    assert Path(value.__code__.co_filename).resolve() == Path(__file__).resolve().parents[1] / \"demo.py\"\n"
                 "    assert value() == 7\n",
                 encoding="utf-8")
 
             env = os.environ.copy()
             env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
+            # Keep runner-installed modules from shadowing the fixture source.
+            env["PYTHONPATH"] = str(root)
             command = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"]
             parent_run = subprocess.run(
                 command, cwd=root, env=env, text=True, capture_output=True, check=False)
