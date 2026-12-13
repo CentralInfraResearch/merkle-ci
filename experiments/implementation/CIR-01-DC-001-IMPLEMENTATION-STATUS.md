@@ -113,3 +113,9 @@ The first new filesystem-probe control initially failed because `Path.exists()` 
 At that HEAD, GitHub Actions reported 37/37 local prototype regressions PASS. The pinned accepted Core ran its 24-test regression suite and 18 targeted mutations successfully. This confirms only these synthetic controls and does not complete the collector/tracer readiness gates listed above.
 
 The later snapshot-artifact workflow is in a separate draft PR #7. It pins the P1 Research CI Core draft at `ec140b9991b9b4c57af997a490928a90a230356e`; that does not change the accepted dependency pin used by this prototype.
+
+## Synthetic decision-path result
+
+At topic revision `7b475a6890a01a14871d5a37bc32d9f44117c886`, CI [49170546673](https://github.com/CentralInfraResearch/merkle-ci/actions/runs/49170546673) passed the new bounded synthetic positive/negative control: a byte-verified static closure and test-oracle closed-world receipt yield `REUSE` for an unchanged child; changing the imported source yields a pre-execution `RERUN`, followed by the expected failing child run. The test disables Python bytecode caching to ensure the rewritten source is executed. Earlier failures and their corrections are retained in [CIR-01-TRACER-ELIGIBILITY-001](../evidence/CIR-01-TRACER-ELIGIBILITY-001.md).
+
+This does not change study readiness. The complete-trace assertion remains synthetic, the runtime tracer reports `UNVERIFIABLE` and `prediction_eligible=false`, and external-project collection, independent trace provenance, full cost instrumentation, and candidate-specific validation remain incomplete. Click measurement remains HOLD.
