@@ -295,30 +295,34 @@ class PredictiveClosureTests(unittest.TestCase):
             },
         }
         packet = {**packet_body, "packet_sha256": dc.digest(packet_body)}
+        edge = packet_body["parent_revision"] + ".." + packet_body["child_revision"]
         row = {key: 1 for key in dc.COST_KEYS}
-        row.update({"edge": "p-c", "prediction_sha256": packet["packet_sha256"],
+        row.update({"edge": edge, "prediction_sha256": packet["packet_sha256"],
                     "shared_setup_allocated": 2, "full_suite_seconds": 20,
                     "validation_seconds": 60, "reused_test_seconds": {"test_p": 10}})
-        summary = dc.summarize_cost([row], {"p-c": packet})
+        summary = dc.summarize_cost([row], {edge: packet})
         self.assertEqual(summary["decision_cost_seconds"], 14)
         self.assertEqual(summary["validation_cost_seconds"], 60)
         self.assertEqual(summary["net_estimated_saving_seconds"], -4)
         self.assertEqual(summary["edge_denominator"], 1)
 
         with self.assertRaisesRegex(ValueError, "duplicate edge"):
-            dc.summarize_cost([row, dict(row)], {"p-c": packet})
+            dc.summarize_cost([row, dict(row)], {edge: packet})
         extra = dict(row, reused_test_seconds={"test_p": 10, "test_q": 50})
         with self.assertRaisesRegex(ValueError, "do not match sealed REUSE"):
-            dc.summarize_cost([extra], {"p-c": packet})
+            dc.summarize_cost([extra], {edge: packet})
         missing = dict(row, reused_test_seconds={})
         with self.assertRaisesRegex(ValueError, "do not match sealed REUSE"):
-            dc.summarize_cost([missing], {"p-c": packet})
+            dc.summarize_cost([missing], {edge: packet})
         unbound = dict(row, prediction_sha256=sha("other packet"))
         with self.assertRaisesRegex(ValueError, "binding mismatch"):
-            dc.summarize_cost([unbound], {"p-c": packet})
+            dc.summarize_cost([unbound], {edge: packet})
+        wrong_edge = dict(row, edge="unrelated-edge")
+        with self.assertRaisesRegex(ValueError, "edge does not match prediction revisions"):
+            dc.summarize_cost([wrong_edge], {"unrelated-edge": packet})
         del row["trace_processing"]
         with self.assertRaisesRegex(ValueError, "incomplete cost row"):
-            dc.summarize_cost([row], {"p-c": packet})
+            dc.summarize_cost([row], {edge: packet})
 
 
 if __name__ == "__main__":
