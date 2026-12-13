@@ -42,3 +42,16 @@ Two failed synthetic attempts were retained in the session work history: they ex
 - Instrument all preregistered cost categories and verify aggregate denominators.
 - Freeze implementation, commands, tool versions, controls, and outputs; obtain independent technical review and owner acceptance before any Click candidate execution.
 
+## Review finding closure at current draft HEAD
+
+The three findings from the initial technical review have targeted synthetic controls and corresponding implementation changes:
+
+- **Runtime dependency fail-closed behavior:** the static resolver rejects runtime-sensitive imports, unresolved external imports, dynamic/reflection calls, unbound file reads, and filesystem-state probes including `exists`, `is_file`, `is_dir`, `stat`, and `resolve`. Unsupported cases cannot produce a justified REUSE prediction.
+- **Unique edge identity:** cost aggregation rejects duplicate edge rows and requires the edge key to equal the sealed packet's exact parent/child revision pair.
+- **Savings bound to sealed REUSE:** every cost row is digest-bound to its prediction packet; its reused-test cost keys must equal exactly the packet's REUSE test IDs. Missing, extra, or unbound costs are rejected.
+
+The first new filesystem-probe control initially failed because `Path.exists()` was not recognized. That failure was retained in CI run `49132546643`; the resolver was corrected and the same control passed at HEAD `54624a6c04db6278c7e95abad149749eb75a7c8d`, CI run `49133350719`.
+
+At that HEAD, GitHub Actions reported 37/37 local prototype regressions PASS. The pinned accepted Core ran its 24-test regression suite and 18 targeted mutations successfully. This confirms only these synthetic controls and does not complete the collector/tracer readiness gates listed above.
+
+The later snapshot-artifact workflow is in a separate draft PR #7. It pins the P1 Research CI Core draft at `ec140b9991b9b4c57af997a490928a90a230356e`; that does not change the accepted dependency pin used by this prototype.
