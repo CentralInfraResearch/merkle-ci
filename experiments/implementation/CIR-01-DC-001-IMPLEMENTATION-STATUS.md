@@ -1,3 +1,6 @@
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
 # CIR-01-DC-001 implementation status
 
 **Protocol:** CIR-01-EXP-001 v1.2.0, accepted at merge `1b848a77b0d19265e0bc80fad84e755895f6d878`.
@@ -20,7 +23,7 @@ This is not yet a complete DC-001 collector or an eligible study implementation.
 
 1. The decision engine still consumes caller-supplied suite/test manifests. A separate isolated pytest collection-capture prototype now exists, but it is not integrated into the decision packet or yet validated in the pinned CI runtime.
 2. The caller supplies wheel-member and installed-byte records; the prototype checks internal bindings but does not inspect a wheel archive or installed environment itself. The manifest's completeness assertion is therefore not independently proven.
-3. Parent trace input is model data. Collection has a raw process-tree syscall capture prototype, but there is no test-runtime process-tree tracer, test attribution, tracer conformance harness, or provenance signature.
+3. Parent trace input is model data. A new synthetic-only harness combines selected Python audit events and whole-pytest-protocol test markers with an external `strace -f` process-tree trace. Python events are test-scoped; OS events and descendant I/O are not proven test-attributed. The combined trace is not a complete dependency trace or provenance evidence.
 4. Static closure handles a conservative Python subset and is not a general-purpose dependency resolver. It does not establish that collection or fixture setup is side-effect-free.
 5. Evidence input digest binding, complete artifact inventory, dependency artifact acquisition/verification, and actual cost instrumentation remain to be integrated and reviewed.
 
@@ -47,6 +50,28 @@ when collection itself is captured successfully. This tool is not yet a full
 implementation of the accepted tracing requirement and must not be used on
 Click candidate revisions.
 
+`tools/runtime_trace.py` adds a synthetic-only harness. It runs only a marked,
+non-Git fixture, requires pytest and `strace`, rejects xdist, brackets the full
+pytest runtest protocol (including fixture setup/teardown), and records selected
+Python audit events with test IDs. It also captures an OS-level `strace -f`
+process-tree log for file, read, mmap, process, clock, entropy, and socket
+syscalls. Controls use actual safe file, subprocess, local socket, mmap,
+pre-opened-FD, and clock operations; they also test positive synthetic syscall
+records and missing-newline/size-limit truncation signals. Reports always retain
+the known blind spots and set `trace_completeness: UNVERIFIABLE` and
+`prediction_eligible: false`. The seven targeted tests passed locally, including
+the real `strace` integration here. This is not CI evidence or proof of the
+accepted runtime-tracing gates.
+
+In particular, strace process-tree following does not prove that every
+descendant remains traceable or bind its I/O to an individual test. An `open`
+event does not bind the exact consumed bytes; pre-opened file-descriptor reads
+are difficult to attribute; `mmap` records the mapping request, not the bytes
+later faulted in; and VDSO clock reads may bypass syscall tracing. The size and
+terminator checks detect some trace truncation but cannot prove that no events
+were lost. A successful observed operation therefore cannot establish trace
+completeness.
+
 The host-specific prerequisites (`bwrap`, `strace`, the pinned pytest runtime)
 and the sandbox's ability to create namespaces have not yet been validated in
 the repository CI environment. The helper is an implementation experiment;
@@ -62,7 +87,7 @@ Two failed synthetic attempts were retained in the session work history: they ex
 
 - Bind every parent evidence and trace record to raw, content-addressed artifacts and verify them before prediction.
 - Integrate the independent collection capture with the pinned profile and replace caller assertions for wheel inventory with exact byte verification.
-- Implement and validate test-runtime process-tree tracing, test attribution, shared-input attribution, and tracer controls.
+- Implement and validate test-runtime process-tree tracing, shared-input attribution, and tracer controls. The current Python audit observer is synthetic-only and does not close this gate.
 - Demonstrate all DC-001 v1.1 synthetic controls, including child traces revealing omitted file, subprocess, clock, entropy, and network inputs.
 - Reconcile closure inputs with the actual runner, collection behavior, locks, build process, and installed artifacts.
 - Instrument all preregistered cost categories and verify aggregate denominators.
