@@ -126,6 +126,8 @@ class PredictiveClosureTests(unittest.TestCase):
             "time_alias": "from time import time as clock\nclock()\n",
             "entropy": "import os\nos.urandom(8)\n",
             "unknown_external": "import unreviewed_runtime_package\n",
+            "filesystem_probe": "from pathlib import Path\nPath('secret').exists()\n",
+            "reflection": "value = getattr(object(), 'clock')\n",
         }
         for name, source in examples.items():
             with self.subTest(name=name), tempfile.TemporaryDirectory() as temp:
