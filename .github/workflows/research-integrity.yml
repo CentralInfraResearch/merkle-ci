@@ -25,7 +25,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: CentralInfraResearch/research-core
-          ref: 2eaedc0a679dbf62988c8770b7fd07c91c34fa6f
+          ref: ec140b9991b9b4c57af997a490928a90a230356e
           path: core
           persist-credentials: false
       - name: Verify both revisions and all four files
@@ -33,7 +33,7 @@ jobs:
           TOPIC_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           test "$(git -C topic rev-parse HEAD)" = "$TOPIC_SHA"
-          test "$(git -C core rev-parse HEAD)" = "2eaedc0a679dbf62988c8770b7fd07c91c34fa6f"
+          test "$(git -C core rev-parse HEAD)" = "ec140b9991b9b4c57af997a490928a90a230356e"
           python3 -IB topic/tools/check_core.py
           python3 -IB topic/tools/check_core.py --source core
       - name: Run pinned Core regressions and mutation suite
@@ -46,3 +46,36 @@ jobs:
         run: |
           python3 -IB tools/validate.py --index "$RUNNER_TEMP/research-index.json"
           python3 -IB -c 'from pathlib import Path; import sys; sys.path.insert(0, "../core/tools"); from run_tests import run; sys.exit(run(Path("tests").resolve()))'
+      - name: Create deterministic research snapshot
+        env:
+          TOPIC_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          python3 -I core/tools/research_ci.py snapshot \
+            --root topic \
+            --repository "$GITHUB_REPOSITORY" \
+            --commit "$TOPIC_SHA" \
+            --validated-index "$RUNNER_TEMP/research-index.json" \
+            --project-index core/research-index.json \
+            --output "$RUNNER_TEMP/research-snapshot.json"
+      - name: Upload revision-bound snapshot
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cir-research-snapshot-${{ github.repository_id }}-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/research-snapshot.json
+          if-no-files-found: error
+          retention-days: 90
+          compression-level: 0
+      - name: Download snapshot for same-run readback
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: cir-research-snapshot-${{ github.repository_id }}-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/snapshot-readback
+      - name: Verify artifact readback against exact repository revision
+        env:
+          TOPIC_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          python3 -I core/tools/research_ci.py verify-snapshot \
+            --file "$RUNNER_TEMP/snapshot-readback/research-snapshot.json" \
+            --project-index core/research-index.json \
+            --repository "$GITHUB_REPOSITORY" \
+            --commit "$TOPIC_SHA"
