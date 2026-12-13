@@ -22,11 +22,11 @@ class TracePredictionBridgeTests(unittest.TestCase):
             project.mkdir()
             (project / runtime_trace.SYNTHETIC_MARKER).write_text(
                 runtime_trace.SYNTHETIC_MARKER_CONTENT, encoding="utf-8")
-            (project / "input.txt").write_text("controlled input\\n", encoding="utf-8")
+            (project / "input.txt").write_text("controlled input\n", encoding="utf-8")
             (project / "test_input.py").write_text(
-                "from pathlib import Path\\n"
-                "def test_reads_input():\\n"
-                "    assert Path('input.txt').read_text() == 'controlled input\\\\n'\\n",
+                "from pathlib import Path\n"
+                "def test_reads_input():\n"
+                "    assert Path('input.txt').read_text() == 'controlled input\\\\n'\n",
                 encoding="utf-8")
 
             report = runtime_trace.capture_synthetic(
