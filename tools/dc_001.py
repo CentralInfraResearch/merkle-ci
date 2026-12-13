@@ -108,7 +108,7 @@ def _revision(value: Any, label: str) -> str:
 
 
 def _safe_path(value: Any, label: str) -> str:
-    if type(value) is not str or not value or value.startswith("/") or "\\\\" in value:
+    if type(value) is not str or not value or value.startswith("/") or "\\" in value:
         fail(f"unsafe path: {label}")
     parts = value.split("/")
     if any(part in ("", ".", "..") for part in parts):
@@ -745,7 +745,7 @@ def main() -> None:
     args = parser.parse_args()
     try:
         packet = predict(load_json(args.parent), load_json(args.child))
-        args.output.write_bytes(canonical_bytes(packet) + b"\\n")
+        args.output.write_bytes(canonical_bytes(packet) + b"\n")
         print(f"SEALED {packet['packet_sha256']}")
     except (ValueError, OSError, KeyError, TypeError) as error:
         print(f"UNVERIFIABLE: {error}", file=sys.stderr)
