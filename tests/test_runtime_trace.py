@@ -1,6 +1,3 @@
-Failed to create stream fd: Operation not permitted
-Failed to create stream fd: Operation not permitted
-Failed to create stream fd: Operation not permitted
 """Synthetic controls for selected runtime observations and tracer blind spots."""
 from __future__ import annotations
 
