@@ -55,6 +55,8 @@ class RuntimeTraceUnitTests(unittest.TestCase):
         self.assertEqual(report["trace_completeness"], "UNVERIFIABLE")
         self.assertFalse(report["prediction_eligible"])
 
+    @unittest.skipUnless(runtime_trace.pytest is not None,
+                         "pytest is not installed in the current interpreter")
     def test_pytest_protocol_wrapper_covers_fixture_setup_and_teardown(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory) / "synthetic-project"
