@@ -1,6 +1,3 @@
-Failed to create stream fd: Operation not permitted
-Failed to create stream fd: Operation not permitted
-Failed to create stream fd: Operation not permitted
 # CIR-01-DC-001 implementation status
 
 **Protocol:** CIR-01-EXP-001 v1.2.0, accepted at merge `1b848a77b0d19265e0bc80fad84e755895f6d878`.
