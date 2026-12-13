@@ -20,8 +20,8 @@ from typing import Any
 SCHEMA = "CIR-01-DC-001/decision-input-v1"
 PACKET_SCHEMA = "CIR-01-DC-001/prediction-v1"
 VALIDATION_SCHEMA = "CIR-01-DC-001/validation-v1"
-HEX256 = re.compile(r"[0-9a-f]{64}\Z")
-HEX40 = re.compile(r"[0-9a-f]{40}\Z")
+HEX256 = re.compile(r"[0-9a-f]{64}\\Z")
+HEX40 = re.compile(r"[0-9a-f]{40}\\Z")
 GLOBAL_KEYS = ("suite_sha256", "profile_sha256", "uv_lock_sha256",
                "build_lock_sha256")
 TERMINAL = {"PASSED", "FAILED", "SKIPPED", "XFAILED", "XPASSED"}
@@ -108,7 +108,7 @@ def _revision(value: Any, label: str) -> str:
 
 
 def _safe_path(value: Any, label: str) -> str:
-    if type(value) is not str or not value or value.startswith("/") or "\\" in value:
+    if type(value) is not str or not value or value.startswith("/") or "\\\\" in value:
         fail(f"unsafe path: {label}")
     parts = value.split("/")
     if any(part in ("", ".", "..") for part in parts):
@@ -270,7 +270,9 @@ def static_closure(root: Path, test_path: str,
                 if called in {"os.environ.get", "os.environ.__getitem__"}:
                     unsupported.append(f"unbound-environment:{rel}:{node.lineno}")
                 if isinstance(fn, ast.Attribute) and fn.attr in {
-                        "read_text", "read_bytes", "open", "iterdir", "glob", "rglob"}:
+                        "read_text", "read_bytes", "open", "iterdir", "glob", "rglob",
+                        "exists", "is_file", "is_dir", "is_symlink", "stat", "lstat",
+                        "resolve", "absolute", "samefile", "readlink", "walk"}:
                     unsupported.append(f"unbound-file-input:{rel}:{node.lineno}")
             if isinstance(node, ast.Attribute) and node.attr == "environ":
                 unsupported.append(f"unbound-environment:{rel}:{node.lineno}")
@@ -743,7 +745,7 @@ def main() -> None:
     args = parser.parse_args()
     try:
         packet = predict(load_json(args.parent), load_json(args.child))
-        args.output.write_bytes(canonical_bytes(packet) + b"\n")
+        args.output.write_bytes(canonical_bytes(packet) + b"\\n")
         print(f"SEALED {packet['packet_sha256']}")
     except (ValueError, OSError, KeyError, TypeError) as error:
         print(f"UNVERIFIABLE: {error}", file=sys.stderr)
