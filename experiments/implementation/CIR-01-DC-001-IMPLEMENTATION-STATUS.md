@@ -18,13 +18,39 @@
 
 This is not yet a complete DC-001 collector or an eligible study implementation. In particular:
 
-1. The caller currently supplies suite/test manifests; the prototype does not independently run or verify pytest collection against the pinned profile.
+1. The decision engine still consumes caller-supplied suite/test manifests. A separate isolated pytest collection-capture prototype now exists, but it is not integrated into the decision packet or yet validated in the pinned CI runtime.
 2. The caller supplies wheel-member and installed-byte records; the prototype checks internal bindings but does not inspect a wheel archive or installed environment itself. The manifest's completeness assertion is therefore not independently proven.
-3. Parent trace input is model data. There is no process-tree tracer, raw trace artifact collector, tracer conformance harness, or provenance signature in this prototype.
+3. Parent trace input is model data. Collection has a raw process-tree syscall capture prototype, but there is no test-runtime process-tree tracer, test attribution, tracer conformance harness, or provenance signature.
 4. Static closure handles a conservative Python subset and is not a general-purpose dependency resolver. It does not establish that collection or fixture setup is side-effect-free.
 5. Evidence input digest binding, complete artifact inventory, dependency artifact acquisition/verification, and actual cost instrumentation remain to be integrated and reviewed.
 
 These limits must produce `UNVERIFIABLE` or block study readiness. A synthetic pass cannot establish completeness for Click or any external project.
+
+## Collection capture prototype (not study-ready)
+
+`tools/collect_profile.py` now captures pytest's exact sorted node IDs from a
+clean pinned checkout using `pytest --collect-only`, with plugin autoload
+disabled, the source tree mounted read-only, a dedicated writable output
+directory, no network namespace, and a raw `strace -f` syscall log. The report
+hashes the collection trace and output streams and records the source commit,
+profile-file hashes, tool paths, and elapsed time. Three synthetic tests cover
+successful capture and fail-closed handling of a missing trace or nonzero
+collection exit.
+
+This only closes part of the collection/trace gap. `strace` capture during
+collection is not a test-level runtime tracer: it does not bind file contents
+at read time, prove clock/entropy completeness (including VDSO paths), attribute
+subprocess inputs to individual tests, establish fixture side-effect freedom,
+or provide a verified wheel-member map. The emitted report therefore always
+sets `prediction_eligible: false` and `trace_completeness: UNVERIFIED`, even
+when collection itself is captured successfully. This tool is not yet a full
+implementation of the accepted tracing requirement and must not be used on
+Click candidate revisions.
+
+The host-specific prerequisites (`bwrap`, `strace`, the pinned pytest runtime)
+and the sandbox's ability to create namespaces have not yet been validated in
+the repository CI environment. The helper is an implementation experiment;
+its synthetic unit tests do not attest successful isolated execution.
 
 ## Synthetic work performed
 
@@ -35,8 +61,8 @@ Two failed synthetic attempts were retained in the session work history: they ex
 ## Readiness gates before any candidate access
 
 - Bind every parent evidence and trace record to raw, content-addressed artifacts and verify them before prediction.
-- Replace caller assertions for suite collection and wheel inventory with independent, pinned-profile collectors and exact byte verification.
-- Implement and validate process-tree tracing, test attribution, shared-input attribution, and tracer controls.
+- Integrate the independent collection capture with the pinned profile and replace caller assertions for wheel inventory with exact byte verification.
+- Implement and validate test-runtime process-tree tracing, test attribution, shared-input attribution, and tracer controls.
 - Demonstrate all DC-001 v1.1 synthetic controls, including child traces revealing omitted file, subprocess, clock, entropy, and network inputs.
 - Reconcile closure inputs with the actual runner, collection behavior, locks, build process, and installed artifacts.
 - Instrument all preregistered cost categories and verify aggregate denominators.
