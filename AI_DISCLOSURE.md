@@ -1,3 +1,15 @@
 # AI assistance
 
 Record tool/model, task, affected artifacts, limitations and human review in each relevant PR. Do not list AI systems as authors. This scaffold was AI-assisted; scientific findings have not been independently evaluated.
+
+OpenAI Codex (GPT-6) drafted CIR-05-CASE-001 and CIR-05-D001 from the participant account and linked engineering records. ChatGPT and Codex participated in the observed cycle. No independent replication or human approval of these documents is claimed. Human review is pending.
+
+OpenAI Codex drafted experiments/observations/CIR-05-CASE-002.md from GitHub records, local replay logs and participant accounts. ChatGPT supplied the specification and technical reviews for the observed task. Codex implemented the changes. The observation awaits separate human review. Engineering acceptance does not constitute scientific validation.
+
+OpenAI Codex drafted experiments/observations/CIR-05-CASE-003.md from public GitHub records and the relayed conversation, and inspected the rollout CI logs and ruleset readbacks. ChatGPT supplied the prospective specification and critical reviews reported in that record. SGZ made the owner decisions described there. Exact backend model versions, reasoning effort, human time and comparable token/cost data are not independently established for CASE-003. The engineering rollout is complete; the observation awaits separate human review and acceptance. Engineering acceptance does not constitute scientific validation.
+
+OpenAI Codex prepared the prospective CIR-05-CASE-004 registration and drafted CIR-01-EXP-001 v1.0.0 and CIR-01-CC-001 from the owner instruction and public GitHub metadata/configuration. It did not inspect or run candidate tests, inspect CI results, calculate closure decisions, or perform confirmatory measurements. Historical CIC totals remain participant-reported; primary artifacts were not found in the bounded search described in EXP-001. SGZ authorized protocol preparation only; protocol acceptance and all measurements remain pending. The runtime model label is not independently attested.
+
+OpenAI Codex drafted CIR-01-EXP-001 v1.1.0, CIR-01-DC-001, and the PROTOCOL-REVIEW-001 record in response to four findings supplied in the conversation. Work was limited to method specification and evidence rules. Click test code/outcomes, CI outcomes and commit-pair results were not inspected, and no experimental measurements were run. The whole-repository CC-001 reference and v1.0.0 protocol remain unchanged. The amendment is pending critical review and owner acceptance.
+
+OpenAI Codex drafted CIR-01-EXP-001 v1.2.0, CIR-01-DC-001 v1.1.0, and the PROTOCOL-REVIEW-002 response record from the relayed review. The work separates whole-wheel provenance from per-test content and seals predictions before child execution, with child traces reserved for validation. No Click candidate tests, outcomes, CI results, commit pairs, or measurements were inspected or run. The merkle-ci integrity CI was inspected for the protocol PR. Protocol review and owner acceptance remain pending; CIR-01-C001 remains proposed; Factory HOLD.
