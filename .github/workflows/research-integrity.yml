@@ -65,6 +65,7 @@ jobs:
             --project-index core/research-index.json \
             --output "$RUNNER_TEMP/research-snapshot.json"
       - name: Upload revision-bound snapshot
+        id: upload_snapshot
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: cir-research-snapshot-${{ github.repository_id }}-${{ github.event.pull_request.head.sha || github.sha }}
@@ -75,7 +76,7 @@ jobs:
       - name: Download snapshot for same-run readback
         uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
         with:
-          name: cir-research-snapshot-${{ github.repository_id }}-${{ github.event.pull_request.head.sha || github.sha }}
+          artifact-ids: ${{ steps.upload_snapshot.outputs.artifact-id }}
           path: ${{ runner.temp }}/snapshot-readback
       - name: Verify artifact readback against exact repository revision
         env:
