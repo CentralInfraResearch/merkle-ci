@@ -226,12 +226,15 @@ class RealStraceSyntheticIntegrationTests(unittest.TestCase):
                 root, output, [sys.executable, "-m", "pytest", "-q"], timeout_seconds=30,
             )
             if result["capture_status"] == "UNVERIFIABLE":
-                # Restricted CI/sandbox hosts may deny ptrace/strace. Verify
-                # that such a host failure cannot become a successful trace.
+                # Local restricted hosts may fail closed. The required CI gate
+                # sets this flag and must prove a real positive OS capture.
                 self.assertEqual(result["trace_completeness"], "UNVERIFIABLE")
                 self.assertFalse(result["prediction_eligible"])
                 self.assertIn("synthetic_pytest_or_strace_did_not_exit_zero",
                               result["coverage_gaps"])
+                if os.environ.get("CIR01_REQUIRE_POSITIVE_TRACE") == "1":
+                    self.fail("required positive OS-tracer control returned UNVERIFIABLE: "
+                              + json.dumps(result, indent=2))
                 return
             self.assertEqual(result["capture_status"], "CAPTURED_SYNTHETIC",
                              json.dumps(result, indent=2))
