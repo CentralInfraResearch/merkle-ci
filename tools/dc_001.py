@@ -31,6 +31,19 @@ COST_KEYS = (
     "lock_resolution", "child_build", "wheel_mapping", "parent_trace_capture",
     "trace_processing", "closure", "serialization",
 )
+# Static analysis supports only a narrow, declared import subset. Imports that can
+# expose runtime state, and imports outside this allowlist/local source tree, make
+# the pre-child closure UNVERIFIABLE. This is intentionally conservative.
+RUNTIME_IMPORT_ROOTS = {
+    "builtins", "ctypes", "datetime", "http", "importlib", "multiprocessing",
+    "os", "platform", "random", "requests", "secrets", "socket", "subprocess",
+    "time", "urllib", "uuid", "httpx",
+}
+PURE_IMPORT_ROOTS = {
+    "_pytest", "abc", "collections", "dataclasses", "enum", "functools",
+    "hashlib", "itertools", "json", "math", "operator", "pytest", "re",
+    "statistics", "string", "typing",
+}
 
 
 def fail(message: str) -> None:
@@ -219,6 +232,24 @@ def static_closure(root: Path, test_path: str,
             continue
         modname, is_package = module_name(source)
         package = modname if is_package else modname.rpartition(".")[0]
+        # Do not silently assume that an unresolved third-party/stdlib import is
+        # pure. Runtime-sensitive modules are rejected even when only imported via
+        # an alias; unresolved modules outside the explicit subset are unknown.
+        for imported in ast.walk(tree):
+            module = None
+            if isinstance(imported, ast.Import):
+                module = [alias.name for alias in imported.names]
+            elif isinstance(imported, ast.ImportFrom):
+                module = [imported.module or ""]
+            if module is not None:
+                for imported_name in module:
+                    root_name = imported_name.split(".", 1)[0]
+                    if root_name in RUNTIME_IMPORT_ROOTS:
+                        unsupported.append(f"unbound-runtime-module:{root_name}:{rel}:{imported.lineno}")
+                    elif (root_name not in PURE_IMPORT_ROOTS
+                          and locate(imported_name) is None
+                          and locate(root_name) is None):
+                        unsupported.append(f"unbound-external-import:{imported_name}:{rel}:{imported.lineno}")
         for node in ast.walk(tree):
             if isinstance(node, ast.Call):
                 fn = node.func
@@ -631,26 +662,49 @@ def validate_prediction(packet: dict[str, Any], child_validation: dict[str, Any]
             "prediction_packet_sha256": packet["packet_sha256"], "verdicts": verdicts}
 
 
-def summarize_cost(rows: list[dict[str, Any]]) -> dict[str, Any]:
-    """Aggregate a complete cost ledger; missing categories are not treated as zero."""
+def summarize_cost(rows: list[dict[str, Any]],
+                   predictions: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """Aggregate costs only when each edge binds to its sealed prediction packet."""
     if type(rows) is not list or not rows:
         fail("cost ledger must contain rows")
+    if type(predictions) is not dict:
+        fail("predictions must map edge IDs to sealed packets")
     totals = {key: 0.0 for key in COST_KEYS}
     shared = full = validation = avoided = 0.0
+    seen_edges: set[str] = set()
     for index, row in enumerate(rows):
         if type(row) is not dict or set(row) != set(COST_KEYS) | {
-                "edge", "shared_setup_allocated", "full_suite_seconds",
+                "edge", "prediction_sha256", "shared_setup_allocated", "full_suite_seconds",
                 "validation_seconds", "reused_test_seconds"}:
             fail(f"incomplete cost row {index}")
-        if type(row["edge"]) is not str or not row["edge"]:
+        edge = row["edge"]
+        if type(edge) is not str or not edge:
             fail(f"invalid edge in cost row {index}")
+        if edge in seen_edges:
+            fail(f"duplicate edge in cost row {index}")
+        seen_edges.add(edge)
+        packet = predictions.get(edge)
+        if type(packet) is not dict or packet.get("schema") != PACKET_SCHEMA:
+            fail(f"missing prediction packet for edge {edge}")
+        packet_body = {k: v for k, v in packet.items() if k != "packet_sha256"}
+        packet_sha = _hash(packet.get("packet_sha256"), f"prediction packet {edge}")
+        if packet_sha != digest(packet_body) or row["prediction_sha256"] != packet_sha:
+            fail(f"prediction packet binding mismatch for edge {edge}")
+        decisions = packet.get("decisions")
+        if type(decisions) is not dict or not decisions:
+            fail(f"invalid prediction decisions for edge {edge}")
+        expected_reuse = {test_id for test_id, decision in decisions.items()
+                          if type(decision) is dict and decision.get("decision") == "REUSE"}
+        if any(type(decision) is not dict or decision.get("decision") not in
+               {"REUSE", "RERUN", "UNVERIFIABLE"} for decision in decisions.values()):
+            fail(f"invalid prediction decision for edge {edge}")
         for key in (*COST_KEYS, "shared_setup_allocated", "full_suite_seconds", "validation_seconds"):
             value = row[key]
             if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
                 fail(f"invalid cost value {key} in row {index}")
         reused = row["reused_test_seconds"]
-        if type(reused) is not dict:
-            fail(f"invalid reused-test costs in row {index}")
+        if type(reused) is not dict or set(reused) != expected_reuse:
+            fail(f"reused-test costs do not match sealed REUSE decisions for edge {edge}")
         for test_id, value in reused.items():
             if type(test_id) is not str or type(value) not in (int, float) or not math.isfinite(value) or value < 0:
                 fail(f"invalid reused-test cost in row {index}")
@@ -660,6 +714,8 @@ def summarize_cost(rows: list[dict[str, Any]]) -> dict[str, Any]:
         shared += float(row["shared_setup_allocated"])
         full += float(row["full_suite_seconds"])
         validation += float(row["validation_seconds"])
+    if set(predictions) != seen_edges:
+        fail("prediction packet edges and cost ledger edges differ")
     decision = sum(totals.values()) + shared
     return {
         "edges": len(rows), "decision_cost_components_seconds": totals,
