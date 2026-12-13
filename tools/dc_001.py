@@ -20,8 +20,8 @@ from typing import Any
 SCHEMA = "CIR-01-DC-001/decision-input-v1"
 PACKET_SCHEMA = "CIR-01-DC-001/prediction-v1"
 VALIDATION_SCHEMA = "CIR-01-DC-001/validation-v1"
-HEX256 = re.compile(r"[0-9a-f]{64}\\Z")
-HEX40 = re.compile(r"[0-9a-f]{40}\\Z")
+HEX256 = re.compile(r"[0-9a-f]{64}\Z")
+HEX40 = re.compile(r"[0-9a-f]{40}\Z")
 GLOBAL_KEYS = ("suite_sha256", "profile_sha256", "uv_lock_sha256",
                "build_lock_sha256")
 TERMINAL = {"PASSED", "FAILED", "SKIPPED", "XFAILED", "XPASSED"}
