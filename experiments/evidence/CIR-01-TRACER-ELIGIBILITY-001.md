@@ -32,6 +32,8 @@ The synthetic decision engine test named test_selective_reuse_and_whole_wheel_di
 
 At the pinned implementation, validate_decision_input accepts parent evidence and trace records as JSON fields with complete/coverage declarations and content digests. The decision engine checks those internal bindings; this path does not independently collect the trace or prove that the declared trace is complete. The runtime tracer report, even after a successful selected-event capture, always retains trace_completeness=UNVERIFIABLE and prediction_eligible=false.
 
+The new end-to-end bridge control [test_trace_prediction_bridge.py](../../tests/test_trace_prediction_bridge.py) connects a real synthetic strace capture to the predecision DC-001 input: it binds the capture report digest into the trace record, preserves the trace coverage as `selected_events_only`, and requires every prediction to remain `UNVERIFIABLE`. The control passed in [run 49166168016](https://github.com/CentralInfraResearch/merkle-ci/actions/runs/49166168016): 35/35 Core tests, 7/7 dedicated tracer tests, 48/48 topic tests, 18/18 Core mutations, plus snapshot artifact upload and same-run read-back ([artifact 16698241071](https://github.com/CentralInfraResearch/merkle-ci/actions/runs/49166168016/artifacts/16698241071)). The bridge shows that a digest-bound observed trace reaches the decision input and is refused for insufficient coverage. It does not show complete dependency collection or positive prediction eligibility.
+
 Therefore the evidence separates three results:
 
 | Property | Evidence result | Current boundary |
@@ -47,5 +49,7 @@ No current result supports a Click prediction, candidate access, commit-pair sel
 - [Pinned implementation status and limitations](../implementation/CIR-01-DC-001-IMPLEMENTATION-STATUS.md).
 - [Runtime tracer test](../../tests/test_runtime_trace.py).
 - [Decision-engine tests](../../tests/test_dc_001.py).
+- [Trace-to-prediction bridge test](../../tests/test_trace_prediction_bridge.py).
+- [Bridge CI run 49166168016](https://github.com/CentralInfraResearch/merkle-ci/actions/runs/49166168016).
 - [Integrated workflow run 49161265252](https://github.com/CentralInfraResearch/merkle-ci/actions/runs/49161265252).
 - [Follow-up workflow run 49163602885](https://github.com/CentralInfraResearch/merkle-ci/actions/runs/49163602885).
