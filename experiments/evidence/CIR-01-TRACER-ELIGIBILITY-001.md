@@ -53,3 +53,21 @@ No current result supports a Click prediction, candidate access, commit-pair sel
 - [Bridge CI run 49166168016](https://github.com/CentralInfraResearch/merkle-ci/actions/runs/49166168016).
 - [Integrated workflow run 49161265252](https://github.com/CentralInfraResearch/merkle-ci/actions/runs/49161265252).
 - [Follow-up workflow run 49163602885](https://github.com/CentralInfraResearch/merkle-ci/actions/runs/49163602885).
+
+## Bounded positive and negative DC-001 control
+
+At topic HEAD `7b475a6890a01a14871d5a37bc32d9f44117c886`, Research integrity CI [run 49170546673](https://github.com/CentralInfraResearch/merkle-ci/actions/runs/49170546673) passed. The integrated job ran 49 topic tests; the new `test_verified_static_closure_reuses_then_changed_dependency_reruns` passed. Core regressions and targeted mutations, the real selected-event tracer and bridge controls, and Research CI snapshot upload/read-back also passed in the same run.
+
+The synthetic control independently re-reads each source file named by `static_closure` and verifies raw-byte SHA-256 and mode before constructing DC-001 inputs. Under its explicitly declared closed-world fixture oracle, an unchanged child closure produced `REUSE`. After changing the imported `demo.py` bytes, the pre-execution decision was `RERUN` with reason `fingerprint changed`; only then was the child test executed, and it failed as expected. The test runs Python with bytecode caching disabled so the changed same-size source is not masked by a stale `.pyc` file.
+
+This demonstrates the positive and negative decision branches for a tiny synthetic fixture whose no-dynamic-input property is stipulated by the test. It does **not** make the actual OS tracer complete, authenticate the synthetic closed-world receipt, or establish eligibility for Click or another external project. The integrated real-trace bridge continues to return `UNVERIFIABLE` for selected-event coverage.
+
+### Preserved failed attempts
+
+- [49168954054](https://github.com/CentralInfraResearch/merkle-ci/actions/runs/49168954054): first attempt did not produce the expected `REUSE`; exact cause was not established.
+- [49169187024](https://github.com/CentralInfraResearch/merkle-ci/actions/runs/49169187024): generated fixture had a syntax error.
+- [49169385473](https://github.com/CentralInfraResearch/merkle-ci/actions/runs/49169385473) and [49169516022](https://github.com/CentralInfraResearch/merkle-ci/actions/runs/49169516022): changed-dependency child unexpectedly passed; the second run showed that the intended fixture behavior was not established.
+- [49169971112](https://github.com/CentralInfraResearch/merkle-ci/actions/runs/49169971112): an attempted `__file__` provenance assertion was correctly rejected by static closure as an unbound file input.
+- [49170176096](https://github.com/CentralInfraResearch/merkle-ci/actions/runs/49170176096): the source-path assertion established the fixture module path, but the child still passed because the interpreter reused bytecode after a same-size, rapid source rewrite. The next control disabled bytecode caching and passed at [49170546673](https://github.com/CentralInfraResearch/merkle-ci/actions/runs/49170546673).
+
+The failures are retained as development evidence and are not counted as successful measurements.
