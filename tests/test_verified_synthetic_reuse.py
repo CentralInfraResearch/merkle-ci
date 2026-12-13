@@ -35,26 +35,19 @@ def _make_snapshot(root: Path, revision: str, *, prior_result: str | None = None
         if _sha(data) != entry["sha256"] or mode != entry["mode"]:
             raise AssertionError(f"source closure does not match fixture bytes: {entry['path']}")
 
-    members = []
-    package_members = []
-    for source_path, wheel_path in (
-        ("src/demo/__init__.py", "demo/__init__.py"),
-        ("src/demo/logic.py", "demo/logic.py"),
-    ):
-        data = (root / source_path).read_bytes()
-        package_members.append(wheel_path)
-        members.append({
-            "path": wheel_path,
-            "wheel_member_sha256": _sha(data),
-            "installed_sha256": _sha(data),
-            "source_path": source_path,
-            "source_sha256": _sha(data),
-        })
+    source_path, wheel_path = "src/demo.py", "demo.py"
+    source_bytes = (root / source_path).read_bytes()
+    member = {
+        "path": wheel_path,
+        "wheel_member_sha256": _sha(source_bytes),
+        "installed_sha256": _sha(source_bytes),
+        "source_path": source_path,
+        "source_sha256": _sha(source_bytes),
+    }
     wheel = {
-        "artifact_sha256": _sha(b"synthetic-wheel\0" + b"".join(
-            (root / item["source_path"]).read_bytes() for item in members)),
+        "artifact_sha256": _sha(b"synthetic-wheel\\0" + source_bytes),
         "inventory_complete": True,
-        "members": members,
+        "members": [member],
     }
     wheel["manifest_sha256"] = dc.digest(wheel)
 
@@ -62,7 +55,7 @@ def _make_snapshot(root: Path, revision: str, *, prior_result: str | None = None
         "test_id": test_id,
         "supported": True,
         "files": closure["files"],
-        "package_members": package_members,
+        "package_members": [wheel_path],
         "pre_inputs": {},
     }
     if prior_result is not None:
@@ -123,14 +116,13 @@ class VerifiedSyntheticReuseIntegrationTests(unittest.TestCase):
     def test_verified_static_closure_reuses_then_changed_dependency_reruns(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            (root / "src/demo").mkdir(parents=True)
+            (root / "src").mkdir()
             (root / "tests").mkdir()
-            (root / "src/demo/__init__.py").write_text("", encoding="utf-8")
-            (root / "src/demo/logic.py").write_text(
-                "def value():\n    return 7\n", encoding="utf-8")
+            (root / "src/demo.py").write_text(
+                "def value():\\n    return 7\\n", encoding="utf-8")
             (root / "tests/test_value.py").write_text(
-                "from demo.logic import value\n"
-                "def test_value():\n    assert value() == 7\n",
+                "from demo import value\\n"
+                "def test_value():\\n    assert value() == 7\\n",
                 encoding="utf-8")
 
             env = os.environ.copy()
@@ -147,20 +139,21 @@ class VerifiedSyntheticReuseIntegrationTests(unittest.TestCase):
             child_same, child_closure = _make_snapshot(root, "2" * 40)
             self.assertEqual(parent_closure["files"], child_closure["files"])
             prediction = dc.predict(parent, child_same)
-            self.assertEqual(prediction["decisions"]["tests/test_value.py::test_value"]["decision"],
-                             "REUSE")
+            self.assertEqual(
+                prediction["decisions"]["tests/test_value.py::test_value"]["decision"],
+                "REUSE", prediction["decisions"])
 
             # Change a dependency actually discovered and byte-verified by the
             # static collector. The child test now fails, but prediction is made
             # before that run and correctly requires RERUN.
-            (root / "src/demo/logic.py").write_text(
-                "def value():\n    return 8\n", encoding="utf-8")
+            (root / "src/demo.py").write_text(
+                "def value():\\n    return 8\\n", encoding="utf-8")
             child_changed, changed_closure = _make_snapshot(root, "3" * 40)
             self.assertNotEqual(parent_closure["files"], changed_closure["files"])
             changed_prediction = dc.predict(parent, child_changed)
             self.assertEqual(
                 changed_prediction["decisions"]["tests/test_value.py::test_value"]["decision"],
-                "RERUN")
+                "RERUN", changed_prediction["decisions"])
             self.assertEqual(
                 changed_prediction["decisions"]["tests/test_value.py::test_value"]["reason"],
                 "fingerprint changed")
