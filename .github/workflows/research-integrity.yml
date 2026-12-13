@@ -12,8 +12,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   integrity:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - name: Check out the exact proposed revision
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -25,24 +25,87 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: CentralInfraResearch/research-core
-          ref: 2eaedc0a679dbf62988c8770b7fd07c91c34fa6f
+          ref: 5e9d787183be08386d1c8386f83b164577222aa0
           path: core
+          persist-credentials: false
+      - name: Check out the accepted research-core dependency
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CentralInfraResearch/research-core
+          ref: 2eaedc0a679dbf62988c8770b7fd07c91c34fa6f
+          path: core-dep
           persist-credentials: false
       - name: Verify both revisions and all four files
         env:
           TOPIC_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           test "$(git -C topic rev-parse HEAD)" = "$TOPIC_SHA"
-          test "$(git -C core rev-parse HEAD)" = "2eaedc0a679dbf62988c8770b7fd07c91c34fa6f"
+          test "$(git -C core rev-parse HEAD)" = "5e9d787183be08386d1c8386f83b164577222aa0"
           python3 -IB topic/tools/check_core.py
-          python3 -IB topic/tools/check_core.py --source core
+          python3 -IB topic/tools/check_core.py --source core-dep
       - name: Run pinned Core regressions and mutation suite
         working-directory: core
         run: |
           python3 -IB tools/run_tests.py
           python3 -IB tools/mutations.py
+      - name: Set up pinned pytest runtime for OS-tracer conformance
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.13.7"
+      - name: Install pinned pytest runtime
+        run: |
+          python -m pip install --disable-pip-version-check \
+            iniconfig==2.1.0 packaging==25.0 pluggy==1.6.0 pygments==2.19.2 pytest==8.4.2
+      - name: Require real positive OS trace and pytest protocol integration
+        working-directory: topic
+        env:
+          CIR01_REQUIRE_POSITIVE_TRACE: "1"
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+        run: |
+          command -v strace
+          python -m unittest discover -s tests -p test_runtime_trace.py -v
+      - name: Require captured trace to reach fail-closed prediction control
+        working-directory: topic
+        env:
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+        run: |
+          python -m unittest discover -s tests -p test_trace_prediction_bridge.py -v
       - name: Validate topic and require executed tests
         working-directory: topic
         run: |
           python3 -IB tools/validate.py --index "$RUNNER_TEMP/research-index.json"
           python3 -IB -c 'from pathlib import Path; import sys; sys.path.insert(0, "../core/tools"); from run_tests import run; sys.exit(run(Path("tests").resolve()))'
+      - name: Create deterministic research snapshot
+        env:
+          TOPIC_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          python3 -I core/tools/research_ci.py snapshot \
+            --root topic \
+            --repository "$GITHUB_REPOSITORY" \
+            --commit "$TOPIC_SHA" \
+            --validated-index "$RUNNER_TEMP/research-index.json" \
+            --project-index core/research-index.json \
+            --output "$RUNNER_TEMP/research-snapshot.json"
+      - name: Upload revision-bound snapshot
+        id: upload_snapshot
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cir-research-snapshot-${{ github.repository_id }}-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/research-snapshot.json
+          if-no-files-found: error
+          retention-days: 90
+          compression-level: 0
+      - name: Download snapshot for same-run readback
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          artifact-ids: ${{ steps.upload_snapshot.outputs.artifact-id }}
+          path: ${{ runner.temp }}/snapshot-readback
+      - name: Verify artifact readback against exact repository revision
+        env:
+          TOPIC_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          python3 -I core/tools/research_ci.py verify-snapshot \
+            --file "$RUNNER_TEMP/snapshot-readback/research-snapshot.json" \
+            --project-index core/research-index.json \
+            --repository "$GITHUB_REPOSITORY" \
+            --commit "$TOPIC_SHA"
