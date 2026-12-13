@@ -35,7 +35,7 @@ def _make_snapshot(root: Path, revision: str, *, prior_result: str | None = None
         if _sha(data) != entry["sha256"] or mode != entry["mode"]:
             raise AssertionError(f"source closure does not match fixture bytes: {entry['path']}")
 
-    source_path, wheel_path = "src/demo.py", "demo.py"
+    source_path, wheel_path = "demo.py", "demo.py"
     source_bytes = (root / source_path).read_bytes()
     member = {
         "path": wheel_path,
@@ -118,7 +118,7 @@ class VerifiedSyntheticReuseIntegrationTests(unittest.TestCase):
             root = Path(temp)
             (root / "src").mkdir()
             (root / "tests").mkdir()
-            (root / "src/demo.py").write_text(
+            (root / "demo.py").write_text(
                 "def value():\n    return 7\n", encoding="utf-8")
             (root / "tests/test_value.py").write_text(
                 "from demo import value\n"
@@ -127,7 +127,6 @@ class VerifiedSyntheticReuseIntegrationTests(unittest.TestCase):
 
             env = os.environ.copy()
             env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
-            env["PYTHONPATH"] = str(root / "src")
             command = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"]
             parent_run = subprocess.run(
                 command, cwd=root, env=env, text=True, capture_output=True, check=False)
@@ -146,7 +145,7 @@ class VerifiedSyntheticReuseIntegrationTests(unittest.TestCase):
             # Change a dependency actually discovered and byte-verified by the
             # static collector. The child test now fails, but prediction is made
             # before that run and correctly requires RERUN.
-            (root / "src/demo.py").write_text(
+            (root / "demo.py").write_text(
                 "def value():\n    return 8\n", encoding="utf-8")
             child_changed, changed_closure = _make_snapshot(root, "3" * 40)
             self.assertNotEqual(parent_closure["files"], changed_closure["files"])
