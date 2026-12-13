@@ -254,7 +254,9 @@ def static_closure(root: Path, test_path: str,
             if isinstance(node, ast.Call):
                 fn = node.func
                 called = call_name(fn)
-                if ((isinstance(fn, ast.Name) and fn.id in {"__import__", "eval", "exec"})
+                if ((isinstance(fn, ast.Name) and fn.id in {
+                        "__import__", "eval", "exec", "compile", "getattr", "setattr",
+                        "delattr", "globals", "locals", "vars", "input"})
                     or (isinstance(fn, ast.Attribute) and fn.attr in {"import_module", "entry_points"})):
                     unsupported.append(f"dynamic:{rel}:{node.lineno}")
                 if (called in {"open", "io.open", "os.open", "os.listdir", "os.scandir",
