@@ -122,7 +122,10 @@ class VerifiedSyntheticReuseIntegrationTests(unittest.TestCase):
                 "def value():\n    return 7\n", encoding="utf-8")
             (root / "tests/test_value.py").write_text(
                 "from demo import value\n"
-                "def test_value():\n    assert value() == 7\n",
+                "from pathlib import Path\n"
+                "def test_value():\n"
+                "    assert Path(value.__code__.co_filename).resolve() == Path(__file__).resolve().parents[1] / \"demo.py\"\n"
+                "    assert value() == 7\n",
                 encoding="utf-8")
 
             env = os.environ.copy()
