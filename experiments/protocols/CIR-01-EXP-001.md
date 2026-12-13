@@ -31,7 +31,7 @@ Before any closure/test run, publish ordered full parent/child SHAs, selection s
 
 ## Frozen algorithm and profile
 
-Use **CIR-01-CC-001 v1.0.0**, [normative algorithm](CIR-01-CC-001.md), raw-file SHA-256 `334aa914a0faea62feb0b5d859f46fc4c438e7a79a61ec0aefde7108a134ca96`. It is an intentionally conservative whole-repository closure, not the existing `tools/check_core.py`, which only verifies pinned Core dependency integrity/provenance.
+Use **CIR-01-CC-001 v1.0.0**, [normative algorithm](CIR-01-CC-001.md), raw-file SHA-256 `23cdcd177beb9a5df000342a02f7b1cf0eeb700cf68cff0f862f578643bb9a16`. It is an intentionally conservative whole-repository closure, not the existing `tools/check_core.py`, which only verifies pinned Core dependency integrity/provenance.
 
 The algorithm fingerprints all tracked file paths/modes/bytes plus suite and execution profile. Any tracked tree or profile change yields `RERUN`; missing, malformed, unsupported, or unknown inputs yield `UNVERIFIABLE`; `REUSE` requires complete, successful, integrity-checked prior evidence and identical fingerprints.
 
@@ -45,7 +45,7 @@ Prior evidence must bind full source SHA, closure/suite/profile digests, command
 
 ### Empirical result agreement
 
-For each pair run the complete suite three times at parent and three at child, in fresh isolated checkouts/containers and without shared test-result caches. Interleave order deterministically from the pair SHA and record all runs. Compare normalized per-test IDs and terminal outcomes, not only exit codes. A revision is stable only if all three runs have the same complete ID set and per-test outcomes; otherwise pair agreement is `UNVERIFIABLE`. Preserve failure, skip, xfail, collection error, crash and timeout distinctly.
+For each pair run the complete suite three times at parent and three at child, in fresh isolated checkouts/containers and without shared test-result caches. Let `b` be the low bit of the first byte of SHA-256(UTF-8(`CIR-01-EXP-001/order/` + parent SHA + `/` + child SHA)). If `b=0`, run P,C,P,C,P,C; if `b=1`, run C,P,C,P,C,P. Record all runs. Compare normalized per-test IDs and terminal outcomes, not only exit codes. A revision is stable only if all three runs have the same complete ID set and per-test outcomes; otherwise pair agreement is `UNVERIFIABLE`. Preserve failure, skip, xfail, collection error, crash and timeout distinctly.
 
 Seal the closure decision before revealing baseline outcome vectors to validity reviewers.
 
@@ -67,7 +67,7 @@ Report pair/test counts, numerators, denominators, exclusions, and UNVERIFIABLE 
 - **Closure cost:** wall/CPU time, input bytes, tracked entry count, peak memory where available. Run closure three times in fresh copies; require identical decision/fingerprint; report all and median against same-profile median full-suite runtime.
 - **UNVERIFIABLE:** required evidence, precondition, stable vector, or dependency fact cannot be established. Keep reason; never coerce to pass/reuse/rerun.
 
-Report reuse/rerun/unverifiable counts, false-reuse and invalid-reuse rates, unnecessary-rerun rate, closure/full-suite cost ratio and exact denominators. Give exact binomial intervals as descriptive uncertainty only; make no population inference.
+Report reuse/rerun/unverifiable counts, false-reuse and invalid-reuse rates, unnecessary-rerun rate, closure/full-suite cost ratio and exact denominators. Report per-pair and aggregate raw counts with denominators. Do not calculate binomial intervals that assume independent tests/pairs; this one-project study is descriptive and makes no population inference.
 
 ## Baseline and controls
 
