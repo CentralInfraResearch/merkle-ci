@@ -123,6 +123,7 @@ class VerifiedSyntheticReuseIntegrationTests(unittest.TestCase):
             (root / "tests/test_value.py").write_text(
                 "from demo import value\n"
                 "def test_value():\n"
+                "    assert value.__code__.co_filename.endswith(\"/demo.py\")\n"
                 "    assert value() == 7\n",
                 encoding="utf-8")
 
