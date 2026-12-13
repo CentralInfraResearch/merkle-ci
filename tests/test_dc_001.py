@@ -121,11 +121,11 @@ class PredictiveClosureTests(unittest.TestCase):
 
     def test_static_resolver_fails_closed_for_runtime_and_unknown_imports(self):
         examples = {
-            "datetime": "import datetime\\ndatetime.datetime.now()\\n",
-            "datetime_alias": "from datetime import datetime as clock\\nclock.now()\\n",
-            "time_alias": "from time import time as clock\\nclock()\\n",
-            "entropy": "import os\\nos.urandom(8)\\n",
-            "unknown_external": "import unreviewed_runtime_package\\n",
+            "datetime": "import datetime\ndatetime.datetime.now()\n",
+            "datetime_alias": "from datetime import datetime as clock\nclock.now()\n",
+            "time_alias": "from time import time as clock\nclock()\n",
+            "entropy": "import os\nos.urandom(8)\n",
+            "unknown_external": "import unreviewed_runtime_package\n",
         }
         for name, source in examples.items():
             with self.subTest(name=name), tempfile.TemporaryDirectory() as temp:
