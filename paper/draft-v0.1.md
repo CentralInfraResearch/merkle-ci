@@ -1,11 +1,11 @@
-# CIR-01 — Test Evidence Validity: protocol and study plan
+# CIR-01 — Test Evidence Validity: design, implementation, and evidence
 
-**Working manuscript v0.4 · 2026-12-13**  
+**Working manuscript v0.5 · 2026-12-13**  
 **Claim:** CIR-01-C001, proposed. **Results:** none from the registered confirmatory study. **Not peer reviewed.**
 
 ## Abstract
 
-This manuscript frames a study of whether content-addressed dependency closure can conservatively determine when prior test evidence remains applicable after a source revision. The accepted protocol compares full reruns, a whole-repository content-addressed reference (CC-001), and a predictive per-test closure method (DC-001). The protocol requires predictions to be sealed before child tests execute, followed by independent full-suite validation. The study distinguishes empirical outcome agreement from the validity of reusing prior evidence and counts all decision costs. No confirmatory Click outcomes, commit-pair selections, or measurements are reported here. The claim remains open.
+This manuscript frames a study of whether content-addressed dependency closure can conservatively determine when prior test evidence remains applicable after a source revision. The accepted protocol compares full reruns, a whole-repository content-addressed reference (CC-001), and a predictive per-test closure method (DC-001). The protocol requires predictions to be sealed before child tests execute, followed by independent full-suite validation. The study distinguishes empirical outcome agreement from the validity of reusing prior evidence and counts all decision costs. A bounded synthetic CI control now exercises both a reuse and a changed-dependency rerun decision under a test-supplied closed-world receipt. It does not establish complete or authenticated runtime evidence. No confirmatory Click outcomes, commit-pair selections, or measurements are reported here. The claim remains proposed.
 
 ## Research question and claim
 
@@ -122,5 +122,4 @@ The primary result must report separately (a) empirical result agreement after t
 
 The current prototype now has a bounded synthetic test in which a byte-verified static closure and an explicitly stipulated closed-world fixture receipt are passed through DC-001. CI produced a `REUSE` decision for an unchanged child, then a pre-execution `RERUN` after the imported source changed; the subsequently executed child test failed as expected. The result is recorded at the exact implementation revision and CI run in the [CIR-01 evidence record](https://github.com/CentralInfraResearch/merkle-ci/blob/cdfb653dbfdd1d927a1a639d77475a7e0bc80301/experiments/evidence/CIR-01-TRACER-ELIGIBILITY-001.md).
 
-The control exercises decision-path behavior under a test-supplied closed-world assumption. It does not show that the real tracer establishes complete or authenticated dependencies. The real OS capture remains selected-event evidence and the bridge rejects it as `UNVERIFIABLE`; no Click candidate or confirmatory measurement was run. Several failed test attempts, including an unexpectedly passing changed-dependency run and the later bytecode-cache correction, remain in the CI record. The result is an implementation characterization, not evidence for CIR-01-C001 or a claim promotion.
-
+The control exercises decision-path behavior under a test-supplied closed-world assumption. It does not show that the real tracer establishes complete or authenticated dependencies. The real OS capture remains selected-event evidence and the bridge rejects it as `UNVERIFIABLE`; no Click candidate or confirmatory measurement was run. Several failed test attempts, including an unexpectedly passing changed-dependency run and the later bytecode-cache correction, remain in the CI record. The result is an implementation characterization, not evidence for CIR-01-C001 or a claim promotion.\n\n## v0.5 revision note\n\nAdds the bounded synthetic predictive-control result and its limits to the manuscript. The OS tracer remains incomplete for eligibility; no Click measurement, commit-pair selection, or claim promotion occurred.\n\n
