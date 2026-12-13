@@ -42,7 +42,7 @@ RUNTIME_IMPORT_ROOTS = {
 PURE_IMPORT_ROOTS = {
     "_pytest", "abc", "collections", "dataclasses", "enum", "functools",
     "hashlib", "itertools", "json", "math", "operator", "pytest", "re",
-    "statistics", "string", "typing",
+    "pathlib", "statistics", "string", "typing",
 }
 
 
