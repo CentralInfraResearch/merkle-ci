@@ -56,9 +56,13 @@ syscalls. Controls use actual safe file, subprocess, local socket, mmap,
 pre-opened-FD, and clock operations; they also test positive synthetic syscall
 records and missing-newline/size-limit truncation signals. Reports always retain
 the known blind spots and set `trace_completeness: UNVERIFIABLE` and
-`prediction_eligible: false`. The seven targeted tests passed locally, including
-the real `strace` integration here. This is not CI evidence or proof of the
-accepted runtime-tracing gates.
+`prediction_eligible: false`. The seven targeted tests passed in the available
+venv. On this host, the `strace` subprocess returned an empty trace and a
+nonzero exit, which the harness recorded as `UNVERIFIABLE`; therefore positive
+OS-trace capture is not established by this run. The pytest protocol-wrapper
+test is skipped when the current interpreter lacks pytest, as in the repository
+CI's system Python. These results are not CI evidence or proof of the accepted
+runtime-tracing gates.
 
 In particular, strace process-tree following does not prove that every
 descendant remains traceable or bind its I/O to an individual test. An `open`
