@@ -25,7 +25,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: CentralInfraResearch/research-core
-          ref: 5e9d787183be08386d1c8386f83b164577222aa0
+          ref: 9d24cf7cccf3e511d2c03898ed32008d59b44ad8
           path: core
           persist-credentials: false
       - name: Check out the accepted research-core dependency
@@ -40,7 +40,7 @@ jobs:
           TOPIC_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           test "$(git -C topic rev-parse HEAD)" = "$TOPIC_SHA"
-          test "$(git -C core rev-parse HEAD)" = "5e9d787183be08386d1c8386f83b164577222aa0"
+          test "$(git -C core rev-parse HEAD)" = "9d24cf7cccf3e511d2c03898ed32008d59b44ad8"
           python3 -IB topic/tools/check_core.py
           python3 -IB topic/tools/check_core.py --source core-dep
       - name: Run pinned Core regressions and mutation suite
