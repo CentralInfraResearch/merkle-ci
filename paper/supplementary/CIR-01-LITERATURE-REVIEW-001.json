@@ -1,0 +1,165 @@
+{
+  "schema": "cir-literature-review-records/v1",
+  "topic": "CIR-01",
+  "phase": "CIR-LITERATURE-REVIEW-001",
+  "manuscript_version": "v0.14",
+  "baseline_commit": "1e3bc5b6",
+  "baseline_files": {
+    "english": {
+      "path": "paper/draft-v0.1.md",
+      "blob_sha": "35892ae18a28bd265cd990899e848445e6caff0f"
+    },
+    "hungarian": {
+      "path": "paper/hu/manuscript.md",
+      "blob_sha": "4d4d5e9f2a8118474a403fdbb6774a2ea10dcad1"
+    }
+  },
+  "review_date": "2026-12-14",
+  "search_design": "targeted narrative review with selected backward and forward citation chasing; not systematic or exhaustive",
+  "questions": [
+    "What prior formal safety definitions exist for skipping/reusing test results?",
+    "Do build/self-adjusting computation models already cover explicit evidence validity and abstention?",
+    "Which aspects of DC-001 differ in decision timing, evidence requirements and empirical outcome evaluation?"
+  ],
+  "search_terms": [
+    "regression test selection safety formal proof",
+    "test outcome reuse evidence validity",
+    "Build Systems à la Carte memoization change propagation",
+    "self-adjusting computation correctness",
+    "dynamic dependency closure"
+  ],
+  "discovery_channels": [
+    "ACM/PACMPL",
+    "Elsevier ENTCS",
+    "Cambridge JFP",
+    "arXiv",
+    "author-hosted full text"
+  ],
+  "selection": {
+    "include": [
+      "Primary peer-reviewed research or normative standards directly relevant to the stated research question",
+      "Work providing formal models, methods, empirical results, or explicit counterevidence"
+    ],
+    "exclude": [
+      "Secondary commentary as evidence for study findings",
+      "Sources whose only connection is broad keyword overlap"
+    ],
+    "screening_counts": "NOT_RECORDED; search was not a systematic review"
+  },
+  "records": [
+    {
+      "authors": [
+        "Andrey Mokhov",
+        "Neil Mitchell",
+        "Simon Peyton Jones"
+      ],
+      "title": "Build Systems à la Carte",
+      "year": 2018,
+      "venue": "PACMPL 2(ICFP), Article 79",
+      "doi": "10.1145/3236774",
+      "url": "https://doi.org/10.1145/3236774",
+      "access_level": "full_text_read",
+      "access_url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2018/03/build-systems.pdf",
+      "sections_pages_reviewed": [
+        "§§1–4",
+        "§7.2",
+        "conclusion"
+      ],
+      "research_question": "How can build systems be decomposed and compared, and what makes rebuilding correct?",
+      "formal_model": "Executable Haskell abstractions for task graphs, scheduler and rebuilder choices; correctness properties.",
+      "methodology": "Formal framework plus modeled examples of existing build systems.",
+      "population": "Not an empirical project population; modeled systems and examples.",
+      "results": "Dependency, scheduling, rebuilding, persistence and dependency-tracking choices are separated; correctness can be discussed in the framework.",
+      "validity_conditions": [
+        "Task/dependency model captures relevant inputs",
+        "Correctness claims are relative to the modeled task semantics"
+      ],
+      "limitations": [
+        "Build-task semantics rather than test-outcome evidence validity",
+        "Not a comparative RTS experiment"
+      ],
+      "relation_to_CIR": "Direct formal precedent for deciding whether previous computations need rebuilding.",
+      "novelty_effect": "Rules out novelty of dependency-aware computation reuse or a generic validity model."
+    },
+    {
+      "authors": [
+        "Susannah Mansky",
+        "Elsa L. Gunter"
+      ],
+      "title": "Safety of a Smart Classes-Used Regression Test Selection Algorithm",
+      "year": 2020,
+      "venue": "Electronic Notes in Theoretical Computer Science 351, 51–73",
+      "doi": "10.1016/j.entcs.2020.08.004",
+      "url": "https://doi.org/10.1016/j.entcs.2020.08.004",
+      "access_level": "full_text_read",
+      "access_url": "https://lsfa2020.ufba.br/lsfa2020-preproc.pdf",
+      "sections_pages_reviewed": [
+        "abstract",
+        "formal definitions",
+        "algorithm and proof sections; pp. 51–73"
+      ],
+      "research_question": "Under what conditions is a class-use-based regression test selector safe?",
+      "formal_model": "Instrumented small-step JinjaDCI semantics, formal RTS algorithm and safety predicate; Isabelle formalization.",
+      "methodology": "Mechanized formal proof with counteranalysis of collection points.",
+      "population": "Java/JVM subset modeled in JinjaDCI; not an empirical repository sample.",
+      "results": "Proves a modified smart classes-used algorithm safe; identifies a collection-location issue in the motivating Ekstazi design.",
+      "validity_conditions": [
+        "The modeled language and instrumentation accurately represent relevant executions",
+        "Safety is defined as unchanged outcomes for deselected tests"
+      ],
+      "limitations": [
+        "Bound to modeled Java/JVM semantics",
+        "Does not establish dynamic-tracer completeness for arbitrary environments"
+      ],
+      "relation_to_CIR": "Direct prior formal safety result for regression test selection.",
+      "novelty_effect": "Falsifies broad claims that safe RTS or formal test selection safety is new."
+    },
+    {
+      "authors": [
+        "Umut A. Acar",
+        "Matthias Blume",
+        "Jacob Donham"
+      ],
+      "title": "A Consistent Semantics of Self-Adjusting Computation",
+      "year": 2013,
+      "venue": "Journal of Functional Programming",
+      "doi": "10.1017/S0956796813000099",
+      "url": "https://doi.org/10.1017/S0956796813000099",
+      "access_level": "full_text_read",
+      "access_url": "https://arxiv.org/abs/1106.0478",
+      "sections_pages_reviewed": [
+        "introduction",
+        "semantic definitions",
+        "consistency/correctness results"
+      ],
+      "research_question": "How should self-adjusting computation semantics account for memoization and change propagation?",
+      "formal_model": "Trace-based semantics of self-adjusting computation with memoization and change propagation.",
+      "methodology": "Formal semantic development and consistency theorem.",
+      "population": "Formal model; no software-project population.",
+      "results": "Establishes consistency between adjusted computation and recomputation under formal assumptions.",
+      "validity_conditions": [
+        "Program and change model satisfy formal semantics assumptions"
+      ],
+      "limitations": [
+        "General computation framework, not test-result reuse or CI cost evaluation"
+      ],
+      "relation_to_CIR": "Foundational formal antecedent to reusing prior computation after input changes.",
+      "novelty_effect": "Narrows any claim that CIC first formalizes reuse/change validity. Author list needs bibliographic verification before final."
+    }
+  ],
+  "comparative_axes": [
+    "operational mechanism",
+    "semantics and decision boundary",
+    "formal model and assumptions",
+    "empirical population and outcome"
+  ],
+  "novelty_boundary": "Candidate contribution is provisional and narrowed by the listed prior work; no priority or novelty claim is established.",
+  "limitations": [
+    "Targeted narrative and citation-chained search, not systematic; no complete database export or screening count.",
+    "Citation chasing was selective, not exhaustive.",
+    "Access status is stated per record; inaccessible full text was not inferred from abstract."
+  ],
+  "claim_status": "proposed",
+  "experiments_started": false,
+  "claim_promoted": false
+}
