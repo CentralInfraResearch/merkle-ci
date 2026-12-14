@@ -181,5 +181,6 @@
       "followed": "Mokhov et al., Build systems à la carte: Theory and practice (JFP 2020), DOI 10.1017/S0956796820000088.",
       "relation": "expanded journal treatment of the same research line; deduplicated as a related version, not counted as independent empirical evidence"
     }
-  ]
+  ],
+  "deduplication_policy": "Deduplicate versions/records that refer to the same underlying study by DOI and work identity; an expanded journal version and conference version are one evidence family, not independent evidence. Distinct studies are not pooled solely because they share authors or topic."
 }
