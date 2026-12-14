@@ -1,6 +1,6 @@
 # CIR-01 — Test Evidence Validity: Predictive Dependency Closure for Test Reuse
 
-**Working manuscript v0.14 · 2026-12-14**  
+**Working manuscript v0.15 · 2026-12-14**  
 **Claim:** CIR-01-C001 — proposed  
 **Study status:** confirmatory Click measurement not started  
 **Review status:** draft; not peer reviewed
@@ -166,7 +166,7 @@ The v1.2 cost rule measures direct study decision costs, but does not estimate t
 
 ## 8. Conclusion
 
-The pinned CIC-Relay manifest and ProofTrace provide concrete build-provenance mechanisms, but they do not implement predictive test-level reuse. A bounded synthetic control demonstrates both `REUSE` and dependency-triggered `RERUN` in the prototype under a test-supplied closed-world assumption. Real-tracer completeness and authenticated dependency evidence remain unresolved, and the Click confirmatory measurement remains on hold.
+The historical lab outputs report 23,168 of 29,096 test executions as `REUSE_ELIGIBLE` under the final observed-outcome kernel and zero false reuse among the reported stable failing test–mutant pairs in the fixed model. These are retrospective results from one repository history and specific injected-change populations; the legacy and fixed-model control samples differ, so they do not form a paired comparative estimate. They do not establish avoided CI time, external replication, or general tracer completeness. Separately, a bounded synthetic control exercises both `REUSE` and dependency-triggered `RERUN` under a test-supplied closed-world receipt; it does not establish real-tracer completeness or authenticated dependency evidence. The manuscript therefore reports bounded historical characterization and prototype behavior, not a general safety or efficiency result. The Click confirmatory measurement remains on hold.
 
 CIR-01-C001 remains proposed. No claim promotion or confirmatory result is reported.
 
