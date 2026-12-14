@@ -2,7 +2,7 @@
   "schema": "cir-literature-review-records/v1",
   "topic": "CIR-01",
   "phase": "CIR-LITERATURE-REVIEW-001",
-  "manuscript_version": "v0.14",
+  "manuscript_version": "v0.15",
   "baseline_commit": "1e3bc5b6",
   "baseline_files": {
     "english": {
@@ -145,6 +145,41 @@
       ],
       "relation_to_CIR": "Foundational formal antecedent to reusing prior computation after input changes.",
       "novelty_effect": "Narrows any claim that CIC first formalizes reuse/change validity. Author list needs bibliographic verification before final."
+    },
+    {
+      "authors": [
+        "Sebastian Erdweg",
+        "Moritz Lichter",
+        "Manuel Weiel"
+      ],
+      "title": "A Sound and Optimal Incremental Build System with Dynamic Dependencies",
+      "year": 2015,
+      "venue": "Proceedings of OOPSLA 2015, 89–106",
+      "doi": "10.1145/2814270.2814316",
+      "url": "https://doi.org/10.1145/2814270.2814316",
+      "access_level": "author_full_text_read",
+      "access_url": "https://www.mathematik.uni-marburg.de/~seba/publications/pluto-incremental-build.pdf",
+      "sections_pages_reviewed": [
+        "abstract",
+        "§1",
+        "§§4–6"
+      ],
+      "research_question": "How can incremental rebuilding remain sound and optimal when builders discover dependencies dynamically?",
+      "formal_model": "Builder dependency graph with file stamps, dynamic dependencies and graph well-formedness invariants; soundness and optimality relative to previous dependency graph.",
+      "methodology": "Formal model and proofs; implemented Java builder API; examples and Ant migration/build-time comparison.",
+      "population": "More than 25 implemented builders; one larger Ant build-script migration; not a broad repository population.",
+      "results": "Dependency discovery is interleaved with builder execution, with dynamic checks supporting sound and optimal incremental rebuilds.",
+      "validity_conditions": [
+        "Builder-reported reads/products and checked graph invariants capture the modeled dependencies",
+        "Results are relative to the formal builder model and prior dependency graph"
+      ],
+      "limitations": [
+        "Build outputs rather than test verdict evidence",
+        "No external test-selection experiment",
+        "Formal guarantees do not establish completeness of arbitrary OS/runtime tracing"
+      ],
+      "relation_to_CIR": "Close formal competitor for dynamic dependency closure and reuse decisions; object differs from test-outcome evidence validity.",
+      "novelty_effect": "Rules out novelty of sound incremental reuse under dynamic dependencies in general; requires DC-001's narrower semantics to be compared definition by definition."
     }
   ],
   "comparative_axes": [
@@ -157,7 +192,8 @@
   "limitations": [
     "Targeted narrative and citation-chained search, not systematic; no complete database export or screening count.",
     "Citation chasing was selective, not exhaustive.",
-    "Access status is stated per record; inaccessible full text was not inferred from abstract."
+    "Access status is stated per record; inaccessible full text was not inferred from abstract.",
+    "This targeted gap-closure pass is selective, not systematic or exhaustive; forward citation chasing and full-text access remain incomplete where recorded."
   ],
   "claim_status": "proposed",
   "experiments_started": false,
@@ -182,5 +218,21 @@
       "relation": "expanded journal treatment of the same research line; deduplicated as a related version, not counted as independent empirical evidence"
     }
   ],
-  "deduplication_policy": "Deduplicate versions/records that refer to the same underlying study by DOI and work identity; an expanded journal version and conference version are one evidence family, not independent evidence. Distinct studies are not pooled solely because they share authors or topic."
+  "deduplication_policy": "Deduplicate versions/records that refer to the same underlying study by DOI and work identity; an expanded journal version and conference version are one evidence family, not independent evidence. Distinct studies are not pooled solely because they share authors or topic.",
+  "gap_closure": {
+    "scope": "Targeted literature gap closure only; this does not repeat the prior search and is not systematic or exhaustive.",
+    "high_impact_findings": [
+      "Pluto provides a formal soundness/optimality result for dynamic dependency-driven rebuilds; generic safe incremental reuse is not novel.",
+      "Still unresolved: definition-level comparison of DC-001 sealed prediction, abstention and separate post-decision validity."
+    ],
+    "manuscript_impact": "Remove broad priority/firstness implications; retain only a precise, source-pinned question distinct in unit, semantics and evaluation outcome.",
+    "closure_criteria": [
+      "Complete direct construct/definition comparison against closest prior models",
+      "Record access level for every cited source and do not infer unavailable full text",
+      "Independent critical review of source interpretation",
+      "Keep new empirical work and original claims separate"
+    ],
+    "external_collaboration": "Independent formal-methods reviewer recommended for comparison with Pluto and RTS safety definitions.",
+    "status": "targeted_gap_findings_integrated; literature closure not claimed"
+  }
 }
