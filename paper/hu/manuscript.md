@@ -1,6 +1,6 @@
 # CIR-01 — A tesztbizonyítékok érvényessége: előrejelző függőségi lezárás a teszteredmények újrafelhasználásához
 
-**Munkakézirat v0.7 · 2026-12-14**  
+**Munkakézirat v0.8 · 2026-12-14**  
 **Állítás:** CIR-01-C001 — javasolt  
 **A vizsgálat állapota:** a megerősítő Click-mérés nem kezdődött meg  
 **Review-státusz:** draft; szakmai lektorálás még nem történt

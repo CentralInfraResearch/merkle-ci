@@ -1,6 +1,6 @@
 # CIR-01 — Test Evidence Validity: Predictive Dependency Closure for Test Reuse
 
-**Working manuscript v0.7 · 2026-12-14**  
+**Working manuscript v0.8 · 2026-12-14**  
 **Claim:** CIR-01-C001 — proposed  
 **Study status:** confirmatory Click measurement not started  
 **Review status:** draft; not peer reviewed
