@@ -28,6 +28,8 @@ jobs:
           ref: 9d24cf7cccf3e511d2c03898ed32008d59b44ad8
           path: core
           persist-credentials: false
+      - name: Install pinned Research MCP SDK
+        run: python3 -m pip install --disable-pip-version-check -r core/mcp/requirements.txt
       - name: Check out the accepted research-core dependency
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
