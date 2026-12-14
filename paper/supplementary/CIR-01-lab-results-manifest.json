@@ -1,0 +1,162 @@
+{
+  "archive_id": "CIR-01-LAB-RESULTS-001",
+  "source_repository": "CentralInfraCore/cic-primitive-forms",
+  "source_revision": "5531111278ec6cf78a2c5446a46b1f9c1d210524",
+  "source_path": "lab/results/",
+  "archived_file_count": 25,
+  "status": "local byte-preserving working-copy archive; not externally immutable or included as binary files in this supplement",
+  "verification_scope": "Raw SHA-256 and Git blob IDs recomputed for archived files; JSON and gzip-contained JSON parsed; no replay or code execution.",
+  "deduplication": "Mutant-shadow overlaps are same evidence family, not additional measurements.",
+  "files": [
+    {
+      "path": "lab/results/backtest-314475ab14e0.json",
+      "bytes": 31091,
+      "sha256": "5c78271c1d4e9c075d5c31b5a820d6341f6356a7bcfd77e8d54b4d4dd95e36b6",
+      "git_blob_sha1": "b1eb27e970889d076cab2dcc4667ee858e4b836e"
+    },
+    {
+      "path": "lab/results/backtest-data-314475ab14e0.json",
+      "bytes": 31582,
+      "sha256": "1ff82fa52bd7a43e58acaea4f9a553fa3921c2205757555fd872fb15b7951188",
+      "git_blob_sha1": "dad835fb530b38b5d7fd54cc470ba9baa0b37c2a"
+    },
+    {
+      "path": "lab/results/backtest-mutants-314475ab14e0.json",
+      "bytes": 61479,
+      "sha256": "b824d3f8157287e546263f03d69933a8cb7dfe3a5e92265f8a3b06f577c09f28",
+      "git_blob_sha1": "f5e41653a2fe7bfd7442b44cf263dd3a16b189eb"
+    },
+    {
+      "path": "lab/results/data-soundness-8b0ccc1.json",
+      "bytes": 4302,
+      "sha256": "3285a0460fef0376dc7f23a273a3d19f3c052f4800a06cb3f19dd0d450d2a8dd",
+      "git_blob_sha1": "7493bc7ebac6fe61e1b76c6f48cd04bb386b603d"
+    },
+    {
+      "path": "lab/results/iota-exposure-314475ab14e0.json",
+      "bytes": 25516,
+      "sha256": "7fe9d73e0bd5a84800c0c70d560d547935bbb27bdb270ffa59e7d239024ebf2e",
+      "git_blob_sha1": "b56d68006849e134d2499fe74bea13108c494682"
+    },
+    {
+      "path": "lab/results/iota-fix-rekey-314475ab14e0.json",
+      "bytes": 715,
+      "sha256": "ab957bc6cc7c2e537f42187c250de5f06bd0ec544d26b75b2c26577cc024176e",
+      "git_blob_sha1": "81ab2b905dd3c16e993728742ccf6edb359fac04"
+    },
+    {
+      "path": "lab/results/iota-red-ci-run41306166178-go1.27.2-tools0.38.0.json",
+      "bytes": 2759,
+      "sha256": "25fc8dfb296ee8c75c7d5cb8bb57b8f4ad3830031f7ced6e7875e29827d9a96d",
+      "git_blob_sha1": "78aa1d3154540de47d17a1d83f1a079c9e648798"
+    },
+    {
+      "path": "lab/results/kernel-backtest-314475ab14e0.json",
+      "bytes": 30654,
+      "sha256": "c5f188f7229154006678d113e0179ffc4c69d2cea8457d605558e61a6ea5d7f5",
+      "git_blob_sha1": "441ff157ad569bc88597792c42200841646762c4"
+    },
+    {
+      "path": "lab/results/kernel-backtest-alias-qualified-314475ab14e0.json",
+      "bytes": 31543,
+      "sha256": "fb995e857f8c786c572c24909288e42bf20edea884e71c734e676609312ee740",
+      "git_blob_sha1": "be34d508b5abf3a8ee1d48008eb45f31c501467f"
+    },
+    {
+      "path": "lab/results/kernel-backtest-both-observed-314475ab14e0.json",
+      "bytes": 32656,
+      "sha256": "09b120e403a17fa1da75aa04b04ee1d5f9b15a48f656f993319996479430f349",
+      "git_blob_sha1": "2abead85e16b418f016ba32ab937fd0e815bfa9a"
+    },
+    {
+      "path": "lab/results/kernel-backtest-dispatch-fixed-314475ab14e0.json",
+      "bytes": 31319,
+      "sha256": "7899eeca7e512b17b78a0d42ebfdb99e447ad5176506307a560ce45dc8da150e",
+      "git_blob_sha1": "e05ca430ea9e5440480d431aa8b6273be2c984c6"
+    },
+    {
+      "path": "lab/results/kernel-backtest-observed-314475ab14e0.json",
+      "bytes": 32485,
+      "sha256": "4dbda78cdb679b3c90dee0c9949606cf0335e9c7524b253938b8c0818c44ef28",
+      "git_blob_sha1": "ff7fe2fa703387c4d9f464f455f3e18040874833"
+    },
+    {
+      "path": "lab/results/moved-by-the-dispatch-fix-314475ab14e0.json",
+      "bytes": 10699,
+      "sha256": "f6fd60a0e599db96157640eb1f64386dd376fd060217bc543886de2dfb4f2ef6",
+      "git_blob_sha1": "b77462ea4dff8cbd8fadbf13e135ef1eaabd2b10"
+    },
+    {
+      "path": "lab/results/mutant-carry-704c41d-8b0ccc1.json",
+      "bytes": 94443,
+      "sha256": "833971d36ba725239bbde4409240e224971afe96ebe4e6fb93acb052d0f4863b",
+      "git_blob_sha1": "448d4718893434d805dc564534e29e1e48883c2e"
+    },
+    {
+      "path": "lab/results/mutant-grown-8b0ccc1-314475a.json",
+      "bytes": 120185,
+      "sha256": "2f317e4a8a021f11ce186852f1fed75cacbc56f3a93e49beeb68a8ccf47ce451",
+      "git_blob_sha1": "6454b9b1b48358230e3f20e59f9fba06b5a30f7f"
+    },
+    {
+      "path": "lab/results/mutant-shadow-control-c70bea9.json.gz",
+      "bytes": 262922,
+      "sha256": "026471d0ac04a5ca8846d61667ceaa26f8fb7705cf82a8fee9f773861d8217e1",
+      "git_blob_sha1": "71d481f5b56048ac8f6de15e13fc2fbdb724a838"
+    },
+    {
+      "path": "lab/results/mutant-shadow-fixed-c70bea9.json.gz",
+      "bytes": 264236,
+      "sha256": "bac2ab17f7b0b7f374217d9b835ba93aa59156f14f468ceb435fcb5bf40a3ea6",
+      "git_blob_sha1": "3d11de059d4d75c1dfcb8c99c7797cdd18163138"
+    },
+    {
+      "path": "lab/results/mutant-shadow-honest-targeted-c70bea9.json.gz",
+      "bytes": 4400,
+      "sha256": "ffa265c9fbb56d3229ca512fcc1c52af5f953f70d23ec1c4d80ed6c6709fb63f",
+      "git_blob_sha1": "18f4d38d087142b33b34e3b373b8f61bacf515b3"
+    },
+    {
+      "path": "lab/results/mutant-shadow-rust-control-c70bea9.json.gz",
+      "bytes": 64282,
+      "sha256": "b157af95ade6d91d513ea58e3216f87b806b25c859fc61709415068e4b7292e9",
+      "git_blob_sha1": "535d473bee476a60218de2e63210d36d023064ba"
+    },
+    {
+      "path": "lab/results/mutant-shadow-rust-fixed-c70bea9.json.gz",
+      "bytes": 145340,
+      "sha256": "39d8a75d389dd4aab6ff47940adf52f9ac5cec54d415895bf81193797328c110",
+      "git_blob_sha1": "2b778068c3c20300961c8fab63fdeae49bfd126b"
+    },
+    {
+      "path": "lab/results/mutant-shadow-rust-honest-c70bea9.json.gz",
+      "bytes": 1764,
+      "sha256": "ab887f7f7d772aa2a5ea3ac816f3e1a32b0b5c99b625c35b53fdd721f448fb25",
+      "git_blob_sha1": "d3055c466c330dc227c0035c83f42374f5ed0523"
+    },
+    {
+      "path": "lab/results/shadow-check-314475ab14e0.json",
+      "bytes": 221,
+      "sha256": "5bf014e2f8433614eb25885375d08a4b9c0d2e9fac41dac113e561263e3df751",
+      "git_blob_sha1": "48879bf90dcba36f0cc33d55573a0d60d56796af"
+    },
+    {
+      "path": "lab/results/shadow-check-both-314475ab14e0.json",
+      "bytes": 423,
+      "sha256": "239fe68563448b37d21f6113bd27278a38ec2c68e887d92c239adfadf58a9677",
+      "git_blob_sha1": "1f46947510dba5634f57808a5ce17dbab6edac7b"
+    },
+    {
+      "path": "lab/results/shadow-replay-rust-verdicts-314475ab14e0.json.gz",
+      "bytes": 20271,
+      "sha256": "9a97ab1d651d1195a5021dcb93dda26334b7d45c634d142eef47373301363921",
+      "git_blob_sha1": "cdc163597204de050729f342222b5192758290b9"
+    },
+    {
+      "path": "lab/results/shadow-replay-verdicts-314475ab14e0.json",
+      "bytes": 957232,
+      "sha256": "5e33aac0fb310f3e011bed76c562597f4f3f046259c9fa64c04800b4f7f14cea",
+      "git_blob_sha1": "f76daa88b0debbd5a29e585eca8c31e7b1a3b802"
+    }
+  ]
+}
