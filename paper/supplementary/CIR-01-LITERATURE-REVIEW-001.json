@@ -161,5 +161,25 @@
   ],
   "claim_status": "proposed",
   "experiments_started": false,
-  "claim_promoted": false
+  "claim_promoted": false,
+  "citation_chasing": [
+    {
+      "seed": "Build Systems à la Carte (2018)",
+      "direction": "backward",
+      "followed": "Erdweg et al., Pluto: A Sound and Optimal Incremental Build System with Dynamic Dependencies (OOPSLA 2015), as cited by the paper; treated as related prior work, not read as a full source in this pass.",
+      "relation": "dynamic dependency and sound incremental rebuild"
+    },
+    {
+      "seed": "Safety of a Smart Classes-Used RTS (2020)",
+      "direction": "backward",
+      "followed": "Gligoric, Eloussi & Marinov, Ekstazi (ISSTA 2015), and JinjaDCI/CPP 2019 as cited in the paper.",
+      "relation": "algorithm lineage and formal semantic substrate"
+    },
+    {
+      "seed": "Build Systems à la Carte (2018)",
+      "direction": "forward/version lineage",
+      "followed": "Mokhov et al., Build systems à la carte: Theory and practice (JFP 2020), DOI 10.1017/S0956796820000088.",
+      "relation": "expanded journal treatment of the same research line; deduplicated as a related version, not counted as independent empirical evidence"
+    }
+  ]
 }
