@@ -157,6 +157,23 @@ The pinned CIC-Relay manifest and ProofTrace provide concrete build-provenance m
 
 CIR-01-C001 remains proposed. No claim promotion or confirmatory result is reported.
 
+## Reproducibility
+
+The historical laboratory record is pinned to `cic-primitive-forms@5531111278ec6cf78a2c5446a46b1f9c1d210524`. The 113-pair observed-kernel JSON and the Go/Rust observed and legacy-control gzip outputs are primary artifacts from that repository revision; the accompanying `lab/RESULTS.md` states the historical commands, toolchains, exclusions, and erratum. The two backtest tables reconcile by commit identifier: 113/113 pairs, 29,096 total test-decision units, 517 new tests, and 28,579 decision-bearing units. The decision-bearing denominator is not interchangeable with the full denominator.
+
+A local byte-level SHA-256 and gzip/JSON parse check was performed on the retrieved files. Those digests identify the retrieved bytes; they are not signed source attestations. The archived runs were not re-executed here. The mutant/control populations are not paired, 554 Go pairs have no outcome after the timeout, and unstable pairs are excluded from the stable-failure comparison. Consequently these data support a bounded historical characterization, not independent replication, a claim of tests actually skipped, runtime savings, or general safety.
+
+## Supplementary Artifacts
+
+| Artifact | Pinned source / contents | Status |
+|---|---|---|
+| Historical report | `cic-primitive-forms@5531111278ec6cf78a2c5446a46b1f9c1d210524:lab/RESULTS.md` | Retrieved; byte SHA-256 recorded in the evidence dossier |
+| Pair-level backtest | `lab/results/kernel-backtest-both-observed-314475ab14e0.json` | Retrieved; 113 rows; 32,656 bytes; SHA-256 `09b120e403a17fa1da75aa04b04ee1d5f9b15a48f656f993319996479430f349` |
+| Shadow check | `lab/results/shadow-check-both-314475ab14e0.json` | Retrieved; SHA-256 `239fe68563448b37d21f6113bd27278a38ec2c68e887d92c239adfadf58a9677` |
+| Go/Rust mutant and legacy-control outputs | gzip JSON under the pinned revision's `lab/results/` | Retrieved and decompressed; byte digests and decoded summaries are in the review package; no independent signature |
+
+Reproduction requires the pinned source tree, the historical Go/Rust toolchains and extractor versions recorded in the report, and the original scripts. Replaying a historical data file is not the same as rerunning the laboratory experiment. The Click experiment remains unperformed.
+
 ## References
 
 - [CIR-01-EXP-001 v1.2.0 protocol and study artifacts](https://github.com/CentralInfraResearch/merkle-ci/tree/1b848a77b0d19265e0bc80fad84e755895f6d878/experiments).
