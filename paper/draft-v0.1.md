@@ -1,6 +1,6 @@
 # CIR-01 — Test Evidence Validity: Predictive Dependency Closure for Test Reuse
 
-**Working manuscript v0.13 · 2026-12-14**  
+**Working manuscript v0.15 · 2026-12-14**  
 **Claim:** CIR-01-C001 — proposed  
 **Study status:** confirmatory Click measurement not started  
 **Review status:** draft; not peer reviewed
@@ -26,6 +26,19 @@ CIR-01-C001 is a proposed claim, not an established result. Relevant failure mod
 Regression-test selection has a substantial history. Rothermel and Harrold describe evaluation criteria for safety and efficiency ([1996 paper](https://userweb.cs.txstate.edu/~rp31/papersSQ/RothermelHarroldtse96.pdf)). Ekstazi tracks dynamic file dependencies; its empirical evaluation covers 615 revisions from 32 open-source Java projects ([Gligoric, Eloussi & Marinov, ISSTA 2015](https://doi.org/10.1145/2771783.2771784)). A separate ICSE 2015 tool/demo paper describes lightweight test selection; it is not the source of the ISSTA empirical result. A later comparison of four Java RTS tools reports reduced end-to-end time alongside lower fault-detection ability than full-suite execution, motivating joint measurement of cost and validity ([Shin, Ghosh & Vijayasarathy, 2022](https://doi.org/10.1016/j.jss.2021.111174)).
 
 These studies establish relevant prior art but do not validate DC-001. The present design emphasizes a pre-child sealed prediction, a distinct post-decision evidence-validity assessment, an explicit `UNVERIFIABLE` outcome, and full decision cost. The literature search remains preliminary and is not a systematic review; no novelty or superiority claim is made.
+
+### Formal reuse and safety: prior work narrows the claim
+
+The proposed distinction must be read against formal work on both build reuse and regression-test selection. *Build Systems à la Carte* decomposes build systems into dependency, scheduling, rebuilding, and persistence choices and gives an executable framework for reasoning about correctness (Mokhov, Mitchell, and Peyton Jones, 2018, §§2–4, [DOI 10.1145/3236774](https://doi.org/10.1145/3236774); [author full text](https://www.microsoft.com/en-us/research/wp-content/uploads/2018/03/build-systems.pdf)). This is a direct precedent for formalizing when previous computation may be reused, although its object is build tasks rather than test-result evidence.
+
+Mansky and Gunter prove safety for a class-used RTS algorithm: safety means every deselected test would retain its result; their Isabelle/JinjaDCI formalization also identifies an unsafe collection-point choice in the motivating Ekstazi implementation and supplies a corrected one (2020, §§2–5, [DOI 10.1016/j.entcs.2020.08.004](https://doi.org/10.1016/j.entcs.2020.08.004); [open proceedings PDF](https://lsfa2020.ufba.br/lsfa2020-preproc.pdf)). This makes “safe test selection” itself an established claim. Self-adjusting computation likewise studies memoization and change propagation under mutation, with formal consistency results (Acar, Blume, and Donham, [DOI 10.1017/S0956796813000099](https://doi.org/10.1017/S0956796813000099); [full text](https://arxiv.org/abs/1106.0478)).
+
+Accordingly, any CIC contribution cannot be “the first safe reuse of prior computation” or “the first dependency-based regression selection.” The remaining candidate is narrower: a test-outcome cache whose pre-execution reuse decision carries explicit, inspectable validity evidence and can abstain as UNVERIFIABLE, evaluated separately from post-decision outcome agreement and cost. The cited formalisms may already cover some or all of that semantics; a direct definition-level comparison is still required. The historical CIC results are retrospective evidence for a pinned implementation and mutation population, not an independent proof or a Click performance result.
+
+
+### Gap-closure finding: dynamic build dependencies are already formally handled
+
+A particularly close counterexample is Pluto, which models reusable builders that report dynamically required and produced files. Its rebuild algorithm interleaves dependency discovery and execution, checks dependency-graph invariants, and is proved sound and optimal relative to the prior dependency graph; the paper also reports an implementation with more than 25 builders and an Ant migration comparison (Erdweg, Lichter, & Weiel, OOPSLA 2015, §§1, 4–6, [DOI 10.1145/2814270.2814316](https://doi.org/10.1145/2814270.2814316); [author-hosted full text](https://www.mathematik.uni-marburg.de/~seba/publications/pluto-incremental-build.pdf)). This is stronger prior art than a generic build-cache analogy: it already treats dynamic dependency discovery as part of the soundness argument. Its object, however, is build outputs and builder execution, not a test verdict plus a pre-execution, test-specific evidence-validity decision. The distinction does not establish novelty by itself. A definition-level comparison must still determine whether DC-001's sealed prediction, explicit abstention, and separated post-decision outcome check add semantics beyond Pluto and formal RTS safety results. The historical data remain retrospective, and cannot establish general tracer completeness or external performance.
 
 ## 3. Method and study design
 
@@ -153,7 +166,7 @@ The v1.2 cost rule measures direct study decision costs, but does not estimate t
 
 ## 8. Conclusion
 
-The pinned CIC-Relay manifest and ProofTrace provide concrete build-provenance mechanisms, but they do not implement predictive test-level reuse. A bounded synthetic control demonstrates both `REUSE` and dependency-triggered `RERUN` in the prototype under a test-supplied closed-world assumption. Real-tracer completeness and authenticated dependency evidence remain unresolved, and the Click confirmatory measurement remains on hold.
+The historical lab outputs report 23,168 of 29,096 test executions as `REUSE_ELIGIBLE` under the final observed-outcome kernel and zero false reuse among the reported stable failing test–mutant pairs in the fixed model. These are retrospective results from one repository history and specific injected-change populations; the legacy and fixed-model control samples differ, so they do not form a paired comparative estimate. They do not establish avoided CI time, external replication, or general tracer completeness. Separately, a bounded synthetic control exercises both `REUSE` and dependency-triggered `RERUN` under a test-supplied closed-world receipt; it does not establish real-tracer completeness or authenticated dependency evidence. The manuscript therefore reports bounded historical characterization and prototype behavior, not a general safety or efficiency result. The Click confirmatory measurement remains on hold.
 
 CIR-01-C001 remains proposed. No claim promotion or confirmatory result is reported.
 
@@ -192,3 +205,11 @@ Reproduction requires the pinned source tree, the historical Go/Rust toolchains 
 - [Historical CIC verification-lab report, pinned source revision](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/RESULTS.md).
 - [Historical test backtest output](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/backtest-314475ab14e0.json) and [data-edge output](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/backtest-data-314475ab14e0.json).
 - [Historical mutation backtest output](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/backtest-mutants-314475ab14e0.json).
+
+### Additional literature reviewed
+
+- Mokhov, A., Mitchell, N., & Peyton Jones, S. (2018). Build Systems à la Carte. *Proceedings of the ACM on Programming Languages*, 2(ICFP), Article 79. https://doi.org/10.1145/3236774.
+- Mansky, S., & Gunter, E. L. (2020). Safety of a Smart Classes-Used Regression Test Selection Algorithm. *Electronic Notes in Theoretical Computer Science*, 351, 51–73. https://doi.org/10.1016/j.entcs.2020.08.004.
+- Acar, U. A., Blume, M., & Donham, J. (2013). A Consistent Semantics of Self-Adjusting Computation. *Journal of Functional Programming*. https://doi.org/10.1017/S0956796813000099.
+- Erdweg, S., Lichter, M., & Weiel, M. (2015). A Sound and Optimal Incremental Build System with Dynamic Dependencies. *Proceedings of OOPSLA 2015*, 89–106. https://doi.org/10.1145/2814270.2814316.
+

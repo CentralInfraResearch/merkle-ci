@@ -1,6 +1,6 @@
 # CIR-01 — A tesztbizonyítékok érvényessége: előrejelző függőségi lezárás a teszteredmények újrafelhasználásához
 
-**Munkakézirat v0.13 · 2026-12-14**  
+**Munkakézirat v0.15 · 2026-12-14**  
 **Állítás:** CIR-01-C001 — javasolt  
 **A vizsgálat állapota:** a megerősítő Click-mérés nem kezdődött meg  
 **Review-státusz:** draft; szakmai lektorálás még nem történt
@@ -26,6 +26,19 @@ A CIR-01-C001 javasolt állítás, nem igazolt eredmény. A releváns hibamódok
 A regressziós tesztkiválasztásnak jelentős szakirodalma van. Rothermel és Harrold a módszerek biztonságosságának és hatékonyságának értékelési szempontjait tárgyalja ([1996-os tanulmány](https://userweb.cs.txstate.edu/~rp31/papersSQ/RothermelHarroldtse96.pdf)). Az Ekstazi dinamikus fájlfüggőségeket követ; empirikus értékelése 32 nyílt forrású Java-projekt 615 revízióját fedi le ([Gligoric, Eloussi és Marinov, ISSTA 2015](https://doi.org/10.1145/2771783.2771784)). Egy külön ICSE 2015 eszköz-/demonstrációs tanulmány írja le a könnyű tesztkiválasztást; az ISSTA empirikus eredmény nem abból a közleményből származik. Négy Java-alapú regressziósteszteszköz későbbi összehasonlítása az átfutási idő csökkenéséről, ugyanakkor a teljes tesztkészlethez képest gyengébb hibafelderítési képességről számol be; ez indokolja a költség és az érvényesség együttes mérését ([Shin, Ghosh és Vijayasarathy, 2022](https://doi.org/10.1016/j.jss.2021.111174)).
 
 Ezek a munkák releváns előzményeket jelentenek, de a DC-001-et nem validálják. A jelen vizsgálati terv a gyermektesztek előtti, rögzített előrejelzésre, az ettől elkülönített utólagos bizonyíték-érvényességi értékelésre, az explicit `UNVERIFIABLE` kimenetre és a teljes döntési költségre helyezi a hangsúlyt. A szakirodalmi keresés előzetes, nem szisztematikus áttekintés; újdonsági vagy fölényre vonatkozó állítást nem teszünk.
+
+### Formális újrafelhasználás és biztonság: a korábbi munka szűkíti az állítást
+
+A feltételezett különbséget a build-eredmények újrafelhasználásáról és a regressziós tesztkiválasztásról szóló formális munkákhoz kell mérni. A *Build Systems à la Carte* a függőségi, ütemezési, újraépítési és perzisztencia-döntésekre bontja a buildrendszereket, majd végrehajtható keretet ad a helyességük elemzéséhez (Mokhov, Mitchell és Peyton Jones, 2018, 2–4. §, [DOI 10.1145/3236774](https://doi.org/10.1145/3236774); [szerzői teljes szöveg](https://www.microsoft.com/en-us/research/wp-content/uploads/2018/03/build-systems.pdf)). Ez közvetlen előzmény annak formalizálására, mikor használható fel korábbi számítás, bár itt buildfeladatokról, nem teszteredmény-evidenciáról van szó.
+
+Mansky és Gunter bizonyítja egy osztályhasználaton alapuló RTS-algoritmus biztonságosságát: a biztonság azt jelenti, hogy minden kihagyott teszt eredménye változatlan maradna. Isabelle/JinjaDCI-formalizációjuk a motiváló Ekstazi-implementáció egyik nem biztonságos megfigyelési pontját is azonosítja, és javított változatot ad (2020, 2–5. §, [DOI 10.1016/j.entcs.2020.08.004](https://doi.org/10.1016/j.entcs.2020.08.004); [nyílt konferenciaanyag](https://lsfa2020.ufba.br/lsfa2020-preproc.pdf)). Az önmódosító számítások kutatása szintén formalizálja a memoizálást és a változáspropagációt, és konzisztenciaeredményeket bizonyít (Acar, Blume és Donham, [DOI 10.1017/S0956796813000099](https://doi.org/10.1017/S0956796813000099); [teljes szöveg](https://arxiv.org/abs/1106.0478)).
+
+Ezért a CIC hozzájárulása nem lehet „a korábbi számítás biztonságos újrafelhasználása” vagy „az első függőség-alapú regressziós kiválasztás”. A fennmaradó lehetséges különbség szűkebb: teszteredmény-gyorsítótár, amelynek előzetes újrafelhasználási döntését explicit, vizsgálható érvényességi evidencia támasztja alá, és amely UNVERIFIABLE eredménnyel tartózkodhat; ezt külön kell mérni az utólagos eredményegyezéstől és a költségtől. A hivatkozott formalizmusok már lefedhetik e szemantika egy részét vagy egészét, ezért közvetlen definíciós összevetés szükséges. A történeti CIC-eredmények egy rögzített implementációra és mutánspopulációra vonatkozó retrospektív evidenciák, nem független bizonyítások és nem Click-teljesítménymérések.
+
+
+### Gap-closure megállapítás: a dinamikus buildfüggőségek formális kezelése már ismert
+
+Különösen közeli ellenpélda a Pluto: újrafelhasználható builderek dinamikusan közlik a szükséges és előállított fájlokat. Az újraépítési algoritmus összefonja a függőségfeltárást a végrehajtással, ellenőrzi a függőségi gráf invariánsait, és az előző függőségi gráfhoz viszonyítva bizonyítottan helyes és optimális; a cikk több mint 25 builder implementációját és egy Ant-folyamat migrációját is bemutatja (Erdweg, Lichter és Weiel, OOPSLA 2015, 1. és 4–6. §, [DOI 10.1145/2814270.2814316](https://doi.org/10.1145/2814270.2814316); [szerzői teljes szöveg](https://www.mathematik.uni-marburg.de/~seba/publications/pluto-incremental-build.pdf)). Ez erősebb előzmény, mint az általános build-cache párhuzam: a dinamikus függőségfeltárást már a helyességi érv részeként kezeli. A vizsgálat tárgya azonban buildkimenet és builder-végrehajtás, nem tesztverdikt és annak végrehajtás előtti, tesztspecifikus evidenciaérvényességi döntése. Ez a különbség önmagában nem bizonyít újdonságot. A definíciók közvetlen összevetésének kell megállapítania, hogy a DC-001 rögzített előrejelzése, explicit tartózkodása és elkülönített utólagos eredményellenőrzése ad-e új szemantikát a Pluto és a formális RTS-biztonsági eredmények mellett. A történeti adatok retrospektívek; nem igazolják a tracer általános teljességét vagy külső teljesítményét.
 
 ## 3. Módszer és vizsgálati terv
 
@@ -153,7 +166,7 @@ A v1.2-es költségszabály a vizsgálat közvetlen döntési költségeit méri
 
 ## 8. Következtetés
 
-A rögzített CIC-Relay-manifest és a ProofTrace konkrét builderedet-igazolási mechanizmusok, de nem valósítják meg az előrejelző, tesztszintű újrafelhasználást. Egy korlátozott szintetikus kontroll bemutatja, hogy a prototípus zárt világot feltételező fixture mellett `REUSE`, függőségváltozás esetén pedig `RERUN` döntést hoz. A valós tracer teljessége és a hitelesített függőségi evidencia továbbra is megoldatlan; a Click megerősítő mérése HOLD állapotban marad.
+A történeti labor kimenetei szerint a végső, megfigyelt eredményeken alapuló kernel 29 096 tesztvégrehajtásból 23 168-at `REUSE_ELIGIBLE` kategóriába sorolt, a javított modell pedig a jelentett stabilan hibázó teszt–mutáns párok között nulla téves újrafelhasználást adott. Ezek egy repository-történetből és meghatározott hibainjektálási populációkból származó retrospektív eredmények; a régi kontroll és a javított modell mintái eltérnek, ezért nem alkotnak párosított összehasonlítást. Nem bizonyítanak elkerült CI-időt, külső reprodukciót vagy általánosan teljes tracert. Ettől elkülönülten, egy korlátozott szintetikus kontroll a teszt által megadott, zárt világú receipt mellett `REUSE` és függőségváltozáskor `RERUN` döntést is bemutat; ez nem igazolja a valós tracer teljességét vagy a függőségi evidencia hitelesítését. A kézirat ezért korlátozott történeti karakterizációt és prototípusműködést dokumentál, nem általános biztonsági vagy hatékonysági eredményt. A Click megerősítő mérés továbbra is HOLD.
 
 A CIR-01-C001 státusza proposed. Claim promotion vagy megerősítő eredmény nincs.
 
@@ -192,3 +205,11 @@ A reprodukcióhoz szükséges a rögzített forrásfa, a jelentésben megadott t
 - [A CIC-verifikációs labor történeti jelentése, rögzített forrásrevízió](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/RESULTS.md).
 - [Történeti teszt-visszajátszási kimenet](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/backtest-314475ab14e0.json) és [adat-élek kimenete](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/backtest-data-314475ab14e0.json).
 - [Történeti mutációs visszajátszási kimenet](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/backtest-mutants-314475ab14e0.json).
+
+### További feldolgozott szakirodalom
+
+- Mokhov, A., Mitchell, N., & Peyton Jones, S. (2018). Build Systems à la Carte. *Proceedings of the ACM on Programming Languages*, 2(ICFP), Article 79. https://doi.org/10.1145/3236774.
+- Mansky, S., & Gunter, E. L. (2020). Safety of a Smart Classes-Used Regression Test Selection Algorithm. *Electronic Notes in Theoretical Computer Science*, 351, 51–73. https://doi.org/10.1016/j.entcs.2020.08.004.
+- Acar, U. A., Blume, M., & Donham, J. (2013). A Consistent Semantics of Self-Adjusting Computation. *Journal of Functional Programming*. https://doi.org/10.1017/S0956796813000099.
+- Erdweg, S., Lichter, M., & Weiel, M. (2015). A Sound and Optimal Incremental Build System with Dynamic Dependencies. *Proceedings of OOPSLA 2015*, 89–106. https://doi.org/10.1145/2814270.2814316.
+
