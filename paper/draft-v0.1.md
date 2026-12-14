@@ -1,6 +1,6 @@
 # CIR-01 — Test Evidence Validity: Predictive Dependency Closure for Test Reuse
 
-**Working manuscript v0.6 · 2026-12-13**  
+**Working manuscript v0.9 · 2026-12-14**  
 **Claim:** CIR-01-C001 — proposed  
 **Study status:** confirmatory Click measurement not started  
 **Review status:** draft; not peer reviewed
@@ -56,9 +56,68 @@ Accordingly, the existing CIC mechanisms are provenance and integrity context, n
 
 ## 5. Results and available evidence
 
-### 5.1 Earlier exploratory figures
+### 5.1 Historical laboratory evidence: replay and injected changes
 
-Earlier CIC development work was reported as 113 commit pairs, 29,096 test executions, and 280,589 mutation results. The primary evidence package, selection procedure, denominators, and independent replay have not been verified for this manuscript. These remain participant-reported exploratory figures and are not pooled with the prospective Click study. A mutation execution is not necessarily a distinct mutant, and neither count should be conflated with test executions.
+The source is the lab/verification branch of CentralInfraCore/cic-primitive-forms, pinned at [5531111278ec6cf78a2c5446a46b1f9c1d210524](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/RESULTS.md). It is a laboratory branch, not the main CI gate. The report explicitly says no CI result was skipped or reused. The directly inspected machine outputs include the [observed kernel decisions](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/kernel-backtest-both-observed-314475ab14e0.json), [child-outcome comparison](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/shadow-check-both-314475ab14e0.json), [Go](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/mutant-shadow-fixed-c70bea9.json.gz) and [Rust](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/mutant-shadow-rust-fixed-c70bea9.json.gz) mutant outputs, and their counterfactual controls. The [evidence record](../experiments/evidence/CIR-01-HISTORICAL-LAB-RECORD-001.md) lists the output identities, category counts, exclusions, and interpretation limits. The following are repository-history analyses and controlled mutant experiments, not measured CI speed-ups.
+
+#### Earlier structural, data, and mutant controls (report §§3–9)
+
+Before the later kernel analyses, a coverage comparison on tree 8b0ccc1 reported zero Go/Rust test functions outside the typed closure, but mean closure precision of 0.59/0.58; median rerun shares for a changed product function were 13%/6% (Go graph/coverage) and 16%/6% (Rust graph/coverage). The older CIC navigation graph missed 248 Go tests (261 distinct functions). This is a bounded structural comparison, not a head-to-head evaluation against an established selective-testing product.
+
+The data controls corrupted inputs and compared observed failures with traced reads: 15 of 36 corruptions caused a test failure, and no failing test lacked the changed file in its recorded reads. Omitting corpus/patch/vectors.yaml from all data records produced 37 misses. A directory-relative openat case showed why unresolved reads must be opaque and withheld. A later fixed-tracer replay over 38 parents reported the same 24,973 eligible runs, 205 changed-read runs, and no opaque reads. These controls characterize the pinned lab and do not establish completeness for unobserved inputs.
+
+A separate 92-pair mutation-verdict backtest counted 280,589 verdict executions (183,219 Go; 97,370 Rust), not unique mutants. The strict carry rule reported 56% Go and 59% Rust; a looser kill rule was an upper bound of 82%/81%. The Rust cost-weighted figure was 53%, but the cost table covered only 43% of mutants. Samples used to estimate carried verdicts came from one commit pair; the report estimates about 73% Go and 79% Rust under that sample, not a general rate.
+
+Planted-edge-drop, dispatch, omitted-data, unknown-test-node, and relative-open controls exposed specified gaps and were detected by their checks. The 2026-11-01 external review also found and fixed an unknown-closure acceptance and a directory-fd path-resolution omission. These are documented lab corrections, not independent security certification.
+
+The iota analysis found 12,284 of 13,073 older-rule-reusable Go runs (94.0%) reached an exposed const. It found zero semantic-change candidates and zero verified historical failures; four changes also changed other closure code, so the historical sequence did not isolate an iota-induced wrong reuse. A const-group rule was qualified on three probes and rekeyed the history with the same 24,973 eligible-run list, but the synthetic old-model probes still demonstrate a gap. This is a result about this history and these probes, not proof that the construct is universally safe.
+
+#### Rules and qualification stages
+
+The report gives several stages over the same nominal 29,096 historical Go/Rust test-execution denominator. They use different dependency rules and evidence requirements; they are not interchangeable estimates of one fixed policy.
+
+| Historical rule or stage | REUSE_ELIGIBLE | Interpretation |
+|---|---:|---|
+| Coarse rule: any data change forces rerun | 16,110 / 29,096 (55.4%) | Earlier exploratory backtest |
+| Initial data-edge rule | 24,973 / 29,096 (85.8%) | Potential reuse under the then-current closure; known iota gap |
+| Conservative iota exclusion | 12,689 / 29,096 (43.6%) | Exposed Go runs withheld; constructed lower bound, not observed loss |
+| First qualified kernel | 18,733 / 29,096 (64.4%) | Unsupported constructs withheld |
+| After alias probes | 19,361 / 29,096 (66.5%) | Three tested alias mechanisms qualified; generic probe still failed |
+| After dispatch correction | 23,372 / 29,096 (80.3%) | Eleven dispatch cases informed the correction |
+| Observed-outcome kernel | 23,168 / 29,096 (79.6%) | Final reported eligibility after observed verdicts and qualification |
+
+The initial 85.8% and 55.4% came from an earlier cache. The erratum in §10.6 says its keys may have been produced by multiple processes with different PYTHONHASHSEED values; those two figures were not remeasured after deterministic key construction and could be underestimates. The iota exposure pass reproduced the same cached list, establishing internal consistency, not deterministic reproduction. The later qualified-kernel stages are distinct analyses and should not be read as a single monotonic validation curve.
+
+The final observed-outcome machine output reports Go decisions of 12,782 REUSE_ELIGIBLE, 1,995 RERUN_REQUIRED, and 126 UNVERIFIABLE; Rust reports 10,386, 1,520, and 1,770 respectively. The shadow-check output reports 23,168 consistent reuse-eligible decisions, zero FALSE_REUSE, and 12 Rust NO_STABLE_OUTCOME cases. The denominator is reconciled: the coarse backtest has 113 commit rows and the observed-kernel output has the same 113 commit identifiers in the same order. The reviewer reports a row-by-row join with no mismatches, including identical new-test counts. Codex independently checked the pinned JSONs: all 113 identifiers match, the original rows satisfy tests = new + reusable + code + data + environment + unreadable, total tests are 29,096, and new tests total 517. The observed-kernel aggregate is 23,168 REUSE_ELIGIBLE + 3,515 RERUN_REQUIRED + 1,896 UNVERIFIABLE = 28,579 decisions; adding 517 new tests reconciles to 29,096. Thus 23,168/29,096 = 79.63% of all historical test executions were eligible, while 23,168/28,579 = 81.07% of decision-bearing cases were eligible. These answer different questions. The machine-readable observed-kernel file exposes its six Go/Rust category totals globally; the reviewer’s six-category per-pair comparison is recorded as reviewer-performed, while the independent check here verifies row identifiers and the published row-level baseline partition plus aggregate kernel reconciliation.
+
+This zero-false-reuse history is weak as a falsification test: the Go history is green, and no stable parent-pass/child-fail case occurs. A model that made unsafe decisions could still produce zero false reuse on such a history. Rust also has a timing-sensitive test whose unstable outcomes are withheld as UNVERIFIABLE.
+
+#### Injected semantic changes
+
+To create failing outcomes, the lab mutated product code and ran parent and mutant tests. The fixed-model outputs report:
+
+| Fixed measured assurance | Go | Rust |
+|---|---:|---:|
+| Mutants generated / evaluated / dropped | 329 / 316 / 13 | 106 / 106 / 0 |
+| Mutants killed / survived | 268 / 48 | 94 / 12 |
+| Stable failing mutant–test pairs | 2,714 | 1,454 |
+| RERUN_REQUIRED among stable failures | 2,685 | 1,415 |
+| UNVERIFIABLE among stable failures | 29 | 39 |
+| False REUSE_ELIGIBLE among stable failures | 0 | 0 |
+| Unstable pairs | 9 | 2 |
+| No outcome after repeated/isolated execution | 554 pairs in four mutants | 0 |
+
+For Go, 13 mutants were dropped for compile failure or timeout; 48 survived, and 554 test–mutant pairs in four mutants still had no outcome after the 120-second limit. The earlier run observed only 1,819 failing tests because panic/fatal termination prevented later tests from running; the corrected rounds observed 2,714 stable failures. The 48 survivors, including 12 of 18 targeted iota mutants, show lack of test sensitivity for those changes, not a safe reuse decision.
+
+For Rust, only six mutants were inside a trait implementation, so the targeted class was small. The sample is textual and does not cover data-file or environment mutations. The report identifies 1,435 proptest runs as incomplete-analysis UNVERIFIABLE and 73 timing-test runs as nondeterministic in the earlier rule.
+
+The old-model “everything vouched” controls are counterfactual controls, not the behavior of the measured assurance path: the Go control produced 12 false reuse decisions across three iota mutants; the Rust control produced 17 across 17 mutants. The targeted honest-assurance controls instead withheld all observed failing cases: Go had 35 UNVERIFIABLE failures (with 12 unchanged keys), and Rust had seven UNVERIFIABLE failures (with four unchanged-key cases). These are different samples and should not be treated as a paired estimate of comparative performance.
+
+#### Deterministic-key erratum and evidentiary boundary
+
+Section 10.6 found that cycle edges were hashed in Python set iteration order. The same graph could receive different keys across processes, causing unnecessary reruns, not false reuse. Sorting fixed the instability, and an eight-hash-seed test distinguished the fixed implementation from the old one. Re-running the kernel backtest with deterministic keys left its reported decision categories unchanged (Go 12,782 / 1,995 / 126; Rust 10,386 / 1,520 / 1,770). The older 55.4% and 85.8% cache-based backtests were not independently rebuilt.
+
+These outputs are source-retrieved and machine-readable, but this study did not independently replay them. The mutation experiments are bounded falsification evidence for the sampled changes and pinned builds; they do not prove dependency completeness, establish behavior on Click, demonstrate CI acceleration, or generalize to other projects. The report itself says analysis cost was not set against saved execution time. Historical environment details also differ from the pinned CI toolchain (the replay used Go 1.26.9 and Rust 1.99.1; CI used Go 1.27.2).
 
 ### 5.2 Bounded synthetic predictive control
 
@@ -82,7 +141,9 @@ The distinction among outcome agreement, evidence validity, and cost remains cen
 
 No confirmatory measurement has started. No Click commit pair has been selected or evaluated. The synthetic receipt stipulates a closed world and therefore cannot validate the completeness or authenticity of the real tracer. Runtime collection, package-to-source mapping, and dynamic dependencies remain measurement-readiness concerns.
 
-The earlier CIC aggregate counts lack independently verified primary evidence and denominators. The source survey is selective, and no systematic literature review has been completed. The results here do not establish causal benefit, generality, or superiority over existing selection techniques.
+The recovered historical artifacts improve traceability but have not been independently replayed. Their commit-pair and execution denominators describe one repository history and do not estimate behavior across projects. The Click protocol compares full reruns, CC-001, and DC-001; it has no executed head-to-head arm for an established selective method. Ekstazi is relevant prior work, not a measured comparator, and its Java results cannot be transferred directly to the pinned Python/pytest candidate. Before any comparative or superiority claim, a suitable comparator for the candidate’s language and test profile must be selected and frozen.
+
+The v1.2 cost rule measures direct study decision costs, but does not estimate the lifecycle economics of developing the tracer/collector or retaining and validating evidence over time. Such one-time and storage costs must be reported separately or explicitly amortized in a reviewed protocol amendment; they must not be silently treated as zero. The source survey is selective, and no systematic literature review has been completed. The evidence does not establish causal benefit, generality, or superiority over existing selection techniques.
 
 ## 8. Conclusion
 
@@ -96,3 +157,6 @@ CIR-01-C001 remains proposed. No claim promotion or confirmatory result is repor
 - [CIC-Relay manifest, pinned revision](https://github.com/CentralInfraCore/CIC_Relay/blob/42c1b2b510028ccc1e286071ff584c0ae639fa75/pkg/merkle/manifest.go).
 - [CIC-Relay ProofTrace, pinned revision](https://github.com/CentralInfraCore/CIC_Relay/blob/42c1b2b510028ccc1e286071ff584c0ae639fa75/core/cabinet/proof_trace.go).
 - [CIR-01 synthetic evidence record](https://github.com/CentralInfraResearch/merkle-ci/blob/cdfb653dbfdd1d927a1a639d77475a7e0bc80301/experiments/evidence/CIR-01-TRACER-ELIGIBILITY-001.md).
+- [Historical CIC verification-lab report, pinned source revision](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/RESULTS.md).
+- [Historical test backtest output](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/backtest-314475ab14e0.json) and [data-edge output](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/backtest-data-314475ab14e0.json).
+- [Historical mutation backtest output](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/backtest-mutants-314475ab14e0.json).
