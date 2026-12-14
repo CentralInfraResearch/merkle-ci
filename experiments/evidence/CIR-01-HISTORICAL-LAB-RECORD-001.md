@@ -7,7 +7,7 @@
 
 ## Observed outputs
 
-The versioned `lab/RESULTS.md` and machine-readable outputs report a history ending at `314475a`:
+The versioned [lab/RESULTS.md](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/RESULTS.md) and machine-readable outputs ([backtest](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/backtest-314475ab14e0.json), [data-edge backtest](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/backtest-data-314475ab14e0.json), [mutant history](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/backtest-mutants-314475ab14e0.json)) report a history ending at `314475a`:
 
 - 113 parent–child commit pairs and 29,096 test executions.
 - A coarse rule that reruns after any data change classified 16,110 executions (55.4%) as reusable.
