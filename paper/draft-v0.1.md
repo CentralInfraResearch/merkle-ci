@@ -131,6 +131,12 @@ The development record retains failed attempts, including a changed-dependency c
 
 A documentation-only change illustrates the methods’ different granularity: CC-001 changes when any repository content changes, whereas DC-001 could reuse a test only if the changed file is demonstrably outside that test’s execution inputs. Documentation can still affect generated fixtures, packaging, helpers, or tests, so the example is conceptual rather than an observed Click outcome.
 
+## Historical evidence integration
+
+The pinned CIC laboratory history contains a 113-pair backtest over 29,096 test-decision units. The stricter observed-kernel classification records 23,168 `REUSE_ELIGIBLE` decisions (79.63% of all units; 81.07% of the 28,579 decisions excluding 517 new tests), 3,515 `RERUN_REQUIRED`, and 1,896 `UNVERIFIABLE`. In separate Go and Rust injected-failure populations, the corrected rule recorded no false reuse among the observed stable failures; the legacy trusted control recorded 12 Go and 17 Rust false reuse cases. These populations are not fully paired. The result is a bounded historical characterization, not independent reproduction, a general safety guarantee, or measured CI speedup. The deterministic hash-formation erratum and corrected replay are retained in the source history.
+
+The item-level provenance, scope, relation, source revision, deduplication family and limitations are recorded in [the historical evidence dossier](../artifacts/CIR-01-E001-dossier.json). The dossier is an evidence index, not a substitute for the pinned upstream records. Raw upstream SHA-256 values not available in this pass remain marked UNKNOWN.
+
 ## 6. Discussion
 
 The available evidence supports a narrow implementation characterization: the synthetic decision path can emit both reuse and rerun decisions under an explicit fixture assumption, while incomplete real-tracer evidence is rejected. This is useful positive evidence that the prototype is not simply an always-rejecting decision rule. It is not evidence that real dependencies are complete, that a real reuse is valid, or that the method is economical.
@@ -150,12 +156,6 @@ The v1.2 cost rule measures direct study decision costs, but does not estimate t
 The pinned CIC-Relay manifest and ProofTrace provide concrete build-provenance mechanisms, but they do not implement predictive test-level reuse. A bounded synthetic control demonstrates both `REUSE` and dependency-triggered `RERUN` in the prototype under a test-supplied closed-world assumption. Real-tracer completeness and authenticated dependency evidence remain unresolved, and the Click confirmatory measurement remains on hold.
 
 CIR-01-C001 remains proposed. No claim promotion or confirmatory result is reported.
-
-## Historical evidence integration
-
-The pinned CIC laboratory history contains a 113-pair backtest over 29,096 test-decision units. The stricter observed-kernel classification records 23,168 `REUSE_ELIGIBLE` decisions (79.63% of all units; 81.07% of the 28,579 decisions excluding 517 new tests), 3,515 `RERUN_REQUIRED`, and 1,896 `UNVERIFIABLE`. In separate Go and Rust injected-failure populations, the corrected rule recorded no false reuse among the observed stable failures; the legacy trusted control recorded 12 Go and 17 Rust false reuse cases. These populations are not fully paired. The result is a bounded historical characterization, not independent reproduction, a general safety guarantee, or measured CI speedup. The deterministic hash-formation erratum and corrected replay are retained in the source history.
-
-The item-level provenance, scope, relation, source revision, deduplication family and limitations are recorded in [the historical evidence dossier](../artifacts/CIR-01-E001-dossier.json). The dossier is an evidence index, not a substitute for the pinned upstream records. Raw upstream SHA-256 values not available in this pass remain marked UNKNOWN.
 
 ## References
 
