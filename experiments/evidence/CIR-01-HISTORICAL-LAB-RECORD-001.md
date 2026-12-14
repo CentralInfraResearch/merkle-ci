@@ -42,7 +42,50 @@ Machine outputs: [kernel-backtest-both-observed](https://github.com/CentralInfra
 | Rust | 10,386 | 1,520 | 1,770 |
 | Total | 23,168 | 3,515 | 1,896 |
 
-The shadow check reports all eligible decisions as consistent, zero FALSE_REUSE, and 12 Rust NO_STABLE_OUTCOME cases. Denominator reconciliation (reviewed from pinned outputs): the 113 commit identifiers in backtest-314475ab14e0.json match the 113 identifiers in kernel-backtest-both-observed-314475ab14e0.json in the same order; duplicate/missing IDs: 0. Codex independently checked that each original backtest row satisfies tests = new + reusable + code + data + env + unreadable, with total tests 29,096 and new tests 517. The observed-kernel aggregate categories sum to 23,168 REUSE_ELIGIBLE + 3,515 RERUN_REQUIRED + 1,896 UNVERIFIABLE = 28,579; 28,579 + 517 = 29,096. The reviewer reports a further row-by-row six-category Go/Rust decision comparison with zero discrepancies and matching new-test counts. The observed-kernel JSON itself stores the six categories only as aggregate totals, so this evidence record distinguishes that reviewer-performed check from Codex’s independently reproducible ID, source-row partition, and aggregate checks.
+The shadow check reports all eligible decisions as consistent, zero FALSE_REUSE, and 12 Rust NO_STABLE_OUTCOME cases. Denominator reconciliation performed against the two pinned machine outputs: [original backtest JSON](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/backtest-314475ab14e0.json), blob `b1eb27e970889d076cab2dcc4667ee858e4b836e); [observed-kernel JSON](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/kernel-backtest-both-observed-314475ab14e0.json), blob `2abead85e16b418f016ba32ab937fd0e815bfa9a`.
+
+The observed-kernel file contains per-commit Go/Rust category fields in its `rows` array, as well as aggregate `decisions` totals. Ninety-two rows carry one or more nonzero category fields; omitted category fields are zero. Twenty rows have zero tests and no decision fields; one new-only row has no decision fields. Joining by the unique abbreviated commit identifier gives 113/113 matches in identical order. The new-test count matches for every row. Each original row satisfies `tests = new + reusable + code + data + env + unreadable`; each observed-kernel row satisfies `tests = new + go_REUSE_ELIGIBLE + go_RERUN_REQUIRED + go_UNVERIFIABLE + rust_REUSE_ELIGIBLE + rust_RERUN_REQUIRED + rust_UNVERIFIABLE`, with omitted fields treated as zero. Row-level mismatches: 0.
+
+A minimal reproducible check (run with the two JSON files downloaded from the pinned source revision):
+
+```python
+import json
+
+with open("backtest-314475ab14e0.json", encoding="utf-8") as f:
+    backtest = json.load(f)
+with open("kernel-backtest-both-observed-314475ab14e0.json", encoding="utf-8") as f:
+    kernel = json.load(f)
+
+b_rows, k_rows = backtest["rows"], kernel["rows"]
+b = {row["commit"]: row for row in b_rows}
+k = {row["commit"]: row for row in k_rows}
+assert len(b_rows) == len(k_rows) == 113
+assert len(b) == len(k) == 113
+assert [row["commit"] for row in b_rows] == [row["commit"] for row in k_rows]
+assert b.keys() == k.keys()
+
+languages = ("go", "rust")
+states = ("REUSE_ELIGIBLE", "RERUN_REQUIRED", "UNVERIFIABLE")
+for commit, row in b.items():
+    kr = k[commit]
+    assert row["new"] == kr.get("new", 0)
+    old = sum(row.get(key, 0) for key in ("reusable", "code", "data", "env", "unreadable"))
+    decisions = sum(kr.get(f"{lang}_{state}", 0)
+                    for lang in languages for state in states)
+    assert row["tests"] == row["new"] + old
+    assert row["tests"] == kr.get("new", 0) + decisions
+
+assert sum(row["tests"] for row in b_rows) == 29096
+assert sum(row["new"] for row in b_rows) == 517
+assert sum(k[row["commit"]].get(f"{lang}_REUSE_ELIGIBLE", 0)
+           for row in b_rows for lang in languages) == 23168
+assert sum(k[row["commit"]].get(f"{lang}_RERUN_REQUIRED", 0)
+           for row in b_rows for lang in languages) == 3515
+assert sum(k[row["commit"]].get(f"{lang}_UNVERIFIABLE", 0)
+           for row in b_rows for lang in languages) == 1896
+```
+
+This is a deterministic consistency check of existing outputs, not a lab replay or new experiment. The reviewer’s row-level finding is now directly reproducible from the source files; it is not merely attributed to a reviewer report.
 
 Rates: 23,168 / 29,096 = 79.63% of all historical test-execution units; 23,168 / 28,579 = 81.07% of decision-bearing cases. The denominator includes new tests for the first rate; the second excludes them. They answer different questions.
 
