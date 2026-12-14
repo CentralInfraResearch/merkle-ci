@@ -27,6 +27,14 @@ A regressziós tesztkiválasztásnak jelentős szakirodalma van. Rothermel és H
 
 Ezek a munkák releváns előzményeket jelentenek, de a DC-001-et nem validálják. A jelen vizsgálati terv a gyermektesztek előtti, rögzített előrejelzésre, az ettől elkülönített utólagos bizonyíték-érvényességi értékelésre, az explicit `UNVERIFIABLE` kimenetre és a teljes döntési költségre helyezi a hangsúlyt. A szakirodalmi keresés előzetes, nem szisztematikus áttekintés; újdonsági vagy fölényre vonatkozó állítást nem teszünk.
 
+### Formális újrafelhasználás és biztonság: a korábbi munka szűkíti az állítást
+
+A feltételezett különbséget a build-eredmények újrafelhasználásáról és a regressziós tesztkiválasztásról szóló formális munkákhoz kell mérni. A *Build Systems à la Carte* a függőségi, ütemezési, újraépítési és perzisztencia-döntésekre bontja a buildrendszereket, majd végrehajtható keretet ad a helyességük elemzéséhez (Mokhov, Mitchell és Peyton Jones, 2018, 2–4. §, [DOI 10.1145/3236774](https://doi.org/10.1145/3236774); [szerzői teljes szöveg](https://www.microsoft.com/en-us/research/wp-content/uploads/2018/03/build-systems.pdf)). Ez közvetlen előzmény annak formalizálására, mikor használható fel korábbi számítás, bár itt buildfeladatokról, nem teszteredmény-evidenciáról van szó.
+
+Mansky és Gunter bizonyítja egy osztályhasználaton alapuló RTS-algoritmus biztonságosságát: a biztonság azt jelenti, hogy minden kihagyott teszt eredménye változatlan maradna. Isabelle/JinjaDCI-formalizációjuk a motiváló Ekstazi-implementáció egyik nem biztonságos megfigyelési pontját is azonosítja, és javított változatot ad (2020, 2–5. §, [DOI 10.1016/j.entcs.2020.08.004](https://doi.org/10.1016/j.entcs.2020.08.004); [nyílt konferenciaanyag](https://lsfa2020.ufba.br/lsfa2020-preproc.pdf)). Az önmódosító számítások kutatása szintén formalizálja a memoizálást és a változáspropagációt, és konzisztenciaeredményeket bizonyít (Acar, Blume és Donham, [DOI 10.1017/S0956796813000099](https://doi.org/10.1017/S0956796813000099); [teljes szöveg](https://arxiv.org/abs/1106.0478)).
+
+Ezért a CIC hozzájárulása nem lehet „a korábbi számítás biztonságos újrafelhasználása” vagy „az első függőség-alapú regressziós kiválasztás”. A fennmaradó lehetséges különbség szűkebb: teszteredmény-gyorsítótár, amelynek előzetes újrafelhasználási döntését explicit, vizsgálható érvényességi evidencia támasztja alá, és amely UNVERIFIABLE eredménnyel tartózkodhat; ezt külön kell mérni az utólagos eredményegyezéstől és a költségtől. A hivatkozott formalizmusok már lefedhetik e szemantika egy részét vagy egészét, ezért közvetlen definíciós összevetés szükséges. A történeti CIC-eredmények egy rögzített implementációra és mutánspopulációra vonatkozó retrospektív evidenciák, nem független bizonyítások és nem Click-teljesítménymérések.
+
 ## 3. Módszer és vizsgálati terv
 
 Az elfogadott, prospektív CIR-01-EXP-001 v1.2.0 protokoll három módszert vet össze:
@@ -192,3 +200,9 @@ A reprodukcióhoz szükséges a rögzített forrásfa, a jelentésben megadott t
 - [A CIC-verifikációs labor történeti jelentése, rögzített forrásrevízió](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/RESULTS.md).
 - [Történeti teszt-visszajátszási kimenet](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/backtest-314475ab14e0.json) és [adat-élek kimenete](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/backtest-data-314475ab14e0.json).
 - [Történeti mutációs visszajátszási kimenet](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/backtest-mutants-314475ab14e0.json).
+
+### További feldolgozott szakirodalom
+
+- Mokhov, A., Mitchell, N., & Peyton Jones, S. (2018). Build Systems à la Carte. *Proceedings of the ACM on Programming Languages*, 2(ICFP), Article 79. https://doi.org/10.1145/3236774.
+- Mansky, S., & Gunter, E. L. (2020). Safety of a Smart Classes-Used Regression Test Selection Algorithm. *Electronic Notes in Theoretical Computer Science*, 351, 51–73. https://doi.org/10.1016/j.entcs.2020.08.004.
+- Acar, U. A., Blume, M., & Donham, J. (2013). A Consistent Semantics of Self-Adjusting Computation. *Journal of Functional Programming*. https://doi.org/10.1017/S0956796813000099.
