@@ -35,6 +35,11 @@ Mansky és Gunter bizonyítja egy osztályhasználaton alapuló RTS-algoritmus b
 
 Ezért a CIC hozzájárulása nem lehet „a korábbi számítás biztonságos újrafelhasználása” vagy „az első függőség-alapú regressziós kiválasztás”. A fennmaradó lehetséges különbség szűkebb: teszteredmény-gyorsítótár, amelynek előzetes újrafelhasználási döntését explicit, vizsgálható érvényességi evidencia támasztja alá, és amely UNVERIFIABLE eredménnyel tartózkodhat; ezt külön kell mérni az utólagos eredményegyezéstől és a költségtől. A hivatkozott formalizmusok már lefedhetik e szemantika egy részét vagy egészét, ezért közvetlen definíciós összevetés szükséges. A történeti CIC-eredmények egy rögzített implementációra és mutánspopulációra vonatkozó retrospektív evidenciák, nem független bizonyítások és nem Click-teljesítménymérések.
 
+
+### Gap-closure megállapítás: a dinamikus buildfüggőségek formális kezelése már ismert
+
+Különösen közeli ellenpélda a Pluto: újrafelhasználható builderek dinamikusan közlik a szükséges és előállított fájlokat. Az újraépítési algoritmus összefonja a függőségfeltárást a végrehajtással, ellenőrzi a függőségi gráf invariánsait, és az előző függőségi gráfhoz viszonyítva bizonyítottan helyes és optimális; a cikk több mint 25 builder implementációját és egy Ant-folyamat migrációját is bemutatja (Erdweg, Lichter és Weiel, OOPSLA 2015, 1. és 4–6. §, [DOI 10.1145/2814270.2814316](https://doi.org/10.1145/2814270.2814316); [szerzői teljes szöveg](https://www.mathematik.uni-marburg.de/~seba/publications/pluto-incremental-build.pdf)). Ez erősebb előzmény, mint az általános build-cache párhuzam: a dinamikus függőségfeltárást már a helyességi érv részeként kezeli. A vizsgálat tárgya azonban buildkimenet és builder-végrehajtás, nem tesztverdikt és annak végrehajtás előtti, tesztspecifikus evidenciaérvényességi döntése. Ez a különbség önmagában nem bizonyít újdonságot. A definíciók közvetlen összevetésének kell megállapítania, hogy a DC-001 rögzített előrejelzése, explicit tartózkodása és elkülönített utólagos eredményellenőrzése ad-e új szemantikát a Pluto és a formális RTS-biztonsági eredmények mellett. A történeti adatok retrospektívek; nem igazolják a tracer általános teljességét vagy külső teljesítményét.
+
 ## 3. Módszer és vizsgálati terv
 
 Az elfogadott, prospektív CIR-01-EXP-001 v1.2.0 protokoll három módszert vet össze:
@@ -206,3 +211,5 @@ A reprodukcióhoz szükséges a rögzített forrásfa, a jelentésben megadott t
 - Mokhov, A., Mitchell, N., & Peyton Jones, S. (2018). Build Systems à la Carte. *Proceedings of the ACM on Programming Languages*, 2(ICFP), Article 79. https://doi.org/10.1145/3236774.
 - Mansky, S., & Gunter, E. L. (2020). Safety of a Smart Classes-Used Regression Test Selection Algorithm. *Electronic Notes in Theoretical Computer Science*, 351, 51–73. https://doi.org/10.1016/j.entcs.2020.08.004.
 - Acar, U. A., Blume, M., & Donham, J. (2013). A Consistent Semantics of Self-Adjusting Computation. *Journal of Functional Programming*. https://doi.org/10.1017/S0956796813000099.
+- Erdweg, S., Lichter, M., & Weiel, M. (2015). A Sound and Optimal Incremental Build System with Dynamic Dependencies. *Proceedings of OOPSLA 2015*, 89–106. https://doi.org/10.1145/2814270.2814316.
+
