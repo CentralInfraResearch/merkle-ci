@@ -1,6 +1,6 @@
 # CIR-01 — A tesztbizonyítékok érvényessége: előrejelző függőségi lezárás a teszteredmények újrafelhasználásához
 
-**Munkakézirat v0.6 · 2026-12-13**  
+**Munkakézirat v0.7 · 2026-12-14**  
 **Állítás:** CIR-01-C001 — javasolt  
 **A vizsgálat állapota:** a megerősítő Click-mérés nem kezdődött meg  
 **Review-státusz:** draft; szakmai lektorálás még nem történt
@@ -58,7 +58,9 @@ A meglévő CIC-mechanizmusok ezért eredet- és integritási kontextust adnak, 
 
 ### 5.1 Korábbi, feltáró mérési számok
 
-A korábbi CIC-fejlesztési munkáról 113 commitpárt, 29 096 tesztvégrehajtást és 280 589 mutációs eredményt jelentettek. Az elsődleges evidencia-csomag, a kiválasztási eljárás, a nevezők és a független visszajátszás e kézirat számára nem volt ellenőrizve. Ezek ezért résztvevő által jelentett, feltáró adatok, és nem vonjuk össze őket a prospektív Click-vizsgálattal. A mutációs végrehajtások száma nem feltétlenül azonos az egyedi mutánsok számával, és egyik számot sem szabad összekeverni a tesztvégrehajtások számával.
+A korábbi CIC-forrásanyag előkerült a `CentralInfraCore/cic-primitive-forms` repository `lab/verification` ágáról; a jelentés itt rögzített revíziója a [`5531111278ec6cf78a2c5446a46b1f9c1d210524` commit](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/RESULTS.md). A jelentés és a verziózott gépi kimenetek 113 szülő–gyermek commitpárt és 29 096 tesztvégrehajtást tartalmaznak a repository `314475a` revízióig terjedő előzményeiből. Az adat-élű kimenet 24 973 potenciálisan újrafelhasználható tesztvégrehajtást (85,8%) rögzít, szemben azzal a durvább szabállyal, amely bármely adatváltozásnál újrafuttat: ez 16 110 esetet (55,4%) adott. A külön mutációs előzmény 92 commitpárt fed le; 183 219 Go- és 97 370 Rust-mutánsítélet-futtatást, összesen 280 589 ítélet-végrehajtást tartalmaz. Ez nem 280 589 különálló mutáns. A jelentés és a hivatkozott fájlok elsődleges forrásállományok a közölt számokhoz, de e kézirat nem futtatta vissza azokat függetlenül.
+
+Ezek egy laborágon végzett, feltáró repository-előzményvizsgálat adatai, nem CI-viselkedés: a jelentés szerint a CI egyetlen eredményt sem hagyott ki és használt újra, továbbá az elemzés költségét nem vetették össze a megtakarított idővel. A 85,8%-os értéket kezdetben ismert, implicit `iota` függőségi hiány befolyásolta. A jelentés külön 12 689/29 096-os (43,6%) konzervatív részhalmazt közöl az érintett Go-futtatások visszatartásával, majd egy későbbi const-group szabály ugyanazon előzményen ugyanazt a 24 973 jogosult futtatást reprodukálta. Ez nem független minta és nem általános biztonsági bizonyíték. A 113 commitpár eredményeit elkülönítjük a prospektív Click-vizsgálattól. A mutációs ítélet-végrehajtások, az egyedi mutánsok, a tesztvégrehajtások és a commitpárok külön mérési egységek.
 
 ### 5.2 Korlátozott szintetikus előrejelzési kontroll
 
@@ -82,7 +84,9 @@ Az eredményegyezés, az evidencia érvényessége és a költség közötti kü
 
 Megerősítő mérés nem kezdődött. Click-commitpárt nem választottunk ki és nem értékeltünk. A szintetikus nyugta zárt világot tételez fel, ezért nem képes validálni a valós tracer teljességét vagy hitelességét. A futásidejű gyűjtés, a csomag és a forrás közötti leképezés, valamint a dinamikus függőségek továbbra is mérési alkalmassági kérdések.
 
-A korábbi CIC-összesített számok elsődleges evidenciája és nevezői függetlenül nem ellenőrzöttek. A forrásfelmérés szelektív, szisztematikus szakirodalmi áttekintés nem készült. Az itt bemutatott eredmények nem bizonyítanak oksági előnyt, általánosíthatóságot vagy a meglévő tesztkiválasztási módszerekkel szembeni fölényt.
+A megtalált történeti artifactok javítják a visszakövethetőséget, de független újrafuttatás nem történt. A commitpár- és végrehajtásszámok egyetlen repository előzményeit írják le, nem becslik meg a módszer több projekten várható viselkedését. A Click-protokoll a teljes újrafuttatást, a CC-001-et és a DC-001-et hasonlítja össze; bevált szelektív módszerrel végzett, tényleges összehasonlító mérési ága még nincs. Az Ekstazi releváns előzmény, nem mért összehasonlító módszer, és Java-eredményei nem vihetők át közvetlenül a rögzített Python/pytest-jelöltre. Bármilyen összehasonlító vagy fölényállítás előtt a jelölt nyelvéhez és tesztprofiljához illő módszert kell kiválasztani és előre rögzíteni.
+
+A v1.2-es költségszabály a vizsgálat közvetlen döntési költségeit méri, de nem becsüli meg a tracer/collector fejlesztésének teljes életciklusköltségét, illetve az evidencia hosszú távú tárolását és ellenőrzését. Ezeket külön kell jelenteni vagy felülvizsgált protokollmódosításban kifejezetten amortizálni; nem tekinthetők hallgatólagosan nullának. A szakirodalmi áttekintés szelektív és nem szisztematikus. Az evidencia nem igazol oksági előnyt, általánosíthatóságot vagy meglévő módszerekkel szembeni fölényt.
 
 ## 8. Következtetés
 
@@ -96,3 +100,6 @@ A CIR-01-C001 státusza proposed. Claim promotion vagy megerősítő eredmény n
 - [CIC-Relay manifest, rögzített revízió](https://github.com/CentralInfraCore/CIC_Relay/blob/42c1b2b510028ccc1e286071ff584c0ae639fa75/pkg/merkle/manifest.go).
 - [CIC-Relay ProofTrace, rögzített revízió](https://github.com/CentralInfraCore/CIC_Relay/blob/42c1b2b510028ccc1e286071ff584c0ae639fa75/core/cabinet/proof_trace.go).
 - [CIR-01 szintetikus evidenciarekord](https://github.com/CentralInfraResearch/merkle-ci/blob/cdfb653dbfdd1d927a1a639d77475a7e0bc80301/experiments/evidence/CIR-01-TRACER-ELIGIBILITY-001.md).
+- [A CIC-verifikációs labor történeti jelentése, rögzített forrásrevízió](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/RESULTS.md).
+- [Történeti teszt-visszajátszási kimenet](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/backtest-314475ab14e0.json) és [adat-élek kimenete](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/backtest-data-314475ab14e0.json).
+- [Történeti mutációs visszajátszási kimenet](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/backtest-mutants-314475ab14e0.json).

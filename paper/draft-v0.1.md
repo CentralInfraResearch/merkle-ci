@@ -1,6 +1,6 @@
 # CIR-01 — Test Evidence Validity: Predictive Dependency Closure for Test Reuse
 
-**Working manuscript v0.6 · 2026-12-13**  
+**Working manuscript v0.7 · 2026-12-14**  
 **Claim:** CIR-01-C001 — proposed  
 **Study status:** confirmatory Click measurement not started  
 **Review status:** draft; not peer reviewed
@@ -58,7 +58,9 @@ Accordingly, the existing CIC mechanisms are provenance and integrity context, n
 
 ### 5.1 Earlier exploratory figures
 
-Earlier CIC development work was reported as 113 commit pairs, 29,096 test executions, and 280,589 mutation results. The primary evidence package, selection procedure, denominators, and independent replay have not been verified for this manuscript. These remain participant-reported exploratory figures and are not pooled with the prospective Click study. A mutation execution is not necessarily a distinct mutant, and neither count should be conflated with test executions.
+Historical CIC source material has now been located in the `lab/verification` branch of `CentralInfraCore/cic-primitive-forms`, pinned here to commit [`5531111278ec6cf78a2c5446a46b1f9c1d210524`](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/RESULTS.md). The report and tracked machine outputs identify 113 parent–child commit pairs and 29,096 test executions through the repository history ending at `314475a`. The data-edge output records 24,973 potentially reusable test executions (85.8%), compared with 16,110 (55.4%) under the coarser rule that reruns on any data change. A separate mutant-history output covers 92 pairs and 183,219 Go plus 97,370 Rust mutant verdict executions, totaling 280,589 verdict executions; these are not 280,589 distinct mutants. The linked report and files are primary source artifacts for the reported counts, but this manuscript has not independently replayed them.
+
+These are exploratory repository-history measurements on a lab branch, not CI behavior: the report states that no result was skipped or reused in CI and that analysis cost was not compared with time saved. The 85.8% figure was initially affected by a known implicit-`iota` dependency gap. The report separately gives a conservative 12,689/29,096 (43.6%) subset when exposed Go runs are withheld, and a later const-group rule that reproduced the same 24,973 eligible-run list on that history. That follow-up is not an independent sample or proof of general safety. The 113-pair figures remain separate from the prospective Click study. Mutation verdict executions, distinct mutants, test executions, and commit-pair counts are different units.
 
 ### 5.2 Bounded synthetic predictive control
 
@@ -82,7 +84,9 @@ The distinction among outcome agreement, evidence validity, and cost remains cen
 
 No confirmatory measurement has started. No Click commit pair has been selected or evaluated. The synthetic receipt stipulates a closed world and therefore cannot validate the completeness or authenticity of the real tracer. Runtime collection, package-to-source mapping, and dynamic dependencies remain measurement-readiness concerns.
 
-The earlier CIC aggregate counts lack independently verified primary evidence and denominators. The source survey is selective, and no systematic literature review has been completed. The results here do not establish causal benefit, generality, or superiority over existing selection techniques.
+The recovered historical artifacts improve traceability but have not been independently replayed. Their commit-pair and execution denominators describe one repository history and do not estimate behavior across projects. The Click protocol compares full reruns, CC-001, and DC-001; it has no executed head-to-head arm for an established selective method. Ekstazi is relevant prior work, not a measured comparator, and its Java results cannot be transferred directly to the pinned Python/pytest candidate. Before any comparative or superiority claim, a suitable comparator for the candidate’s language and test profile must be selected and frozen.
+
+The v1.2 cost rule measures direct study decision costs, but does not estimate the lifecycle economics of developing the tracer/collector or retaining and validating evidence over time. Such one-time and storage costs must be reported separately or explicitly amortized in a reviewed protocol amendment; they must not be silently treated as zero. The source survey is selective, and no systematic literature review has been completed. The evidence does not establish causal benefit, generality, or superiority over existing selection techniques.
 
 ## 8. Conclusion
 
@@ -96,3 +100,6 @@ CIR-01-C001 remains proposed. No claim promotion or confirmatory result is repor
 - [CIC-Relay manifest, pinned revision](https://github.com/CentralInfraCore/CIC_Relay/blob/42c1b2b510028ccc1e286071ff584c0ae639fa75/pkg/merkle/manifest.go).
 - [CIC-Relay ProofTrace, pinned revision](https://github.com/CentralInfraCore/CIC_Relay/blob/42c1b2b510028ccc1e286071ff584c0ae639fa75/core/cabinet/proof_trace.go).
 - [CIR-01 synthetic evidence record](https://github.com/CentralInfraResearch/merkle-ci/blob/cdfb653dbfdd1d927a1a639d77475a7e0bc80301/experiments/evidence/CIR-01-TRACER-ELIGIBILITY-001.md).
+- [Historical CIC verification-lab report, pinned source revision](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/RESULTS.md).
+- [Historical test backtest output](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/backtest-314475ab14e0.json) and [data-edge output](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/backtest-data-314475ab14e0.json).
+- [Historical mutation backtest output](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/backtest-mutants-314475ab14e0.json).
