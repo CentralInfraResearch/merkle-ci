@@ -1,6 +1,6 @@
 # CIR-01 — A tesztbizonyítékok érvényessége: előrejelző függőségi lezárás a teszteredmények újrafelhasználásához
 
-**Munkakézirat v0.11 · 2026-12-14**  
+**Munkakézirat v0.12 · 2026-12-14**  
 **Állítás:** CIR-01-C001 — javasolt  
 **A vizsgálat állapota:** a megerősítő Click-mérés nem kezdődött meg  
 **Review-státusz:** draft; szakmai lektorálás még nem történt
@@ -165,13 +165,20 @@ A letöltött fájlokon helyi bájtszintű SHA-256-, gzip- és JSON-ellenőrzés
 
 ## Kiegészítő artifactok
 
-| Artifact | Rögzített forrás / tartalom | Állapot |
-|---|---|---|
-| Történeti laborjelentés | `cic-primitive-forms@5531111278ec6cf78a2c5446a46b1f9c1d210524:lab/RESULTS.md` | Letöltve; a bájtok SHA-256 értéke az evidencia-dossziéban |
-| Páronkénti backtest | `lab/results/kernel-backtest-both-observed-314475ab14e0.json` | Letöltve; 113 sor; 32 656 bájt; SHA-256 `09b120e403a17fa1da75aa04b04ee1d5f9b15a48f656f993319996479430f349` |
-| Shadow check | `lab/results/shadow-check-both-314475ab14e0.json` | Letöltve; SHA-256 `239fe68563448b37d21f6113bd27278a38ec2c68e887d92c239adfadf58a9677` |
-| Go/Rust mutáns- és legacy kontrollkimenetek | gzip JSON a rögzített revízió `lab/results/` könyvtárában | Letöltve és kibontva; bájtdigestek és dekódolt összesítések a review-csomagban; független aláírás nincs |
+Az alábbi SHA-256 értékek a rögzített forrásrevízióból letöltött fájlok pontos bájtjaira vonatkoznak. A gzip-digestek a tömörített fájlokat azonosítják; a kibontott JSON-t külön is beolvastuk és ellenőriztük. Ezek a hash-ek a letöltött bájtokat azonosítják, nem aláírt forráshitelesítések.
 
+| Artifact | Rögzített forrás / tartalom | Bájtméret | SHA-256 |
+|---|---|---:|---|
+| Történeti laborjelentés | `lab/RESULTS.md`, 10–10.6. fejezet | 37 178 | `d5ab8184c0531c6019cb2127d85fe0a57dc47848695a063e2378e89e1ebd42a5` |
+| Durva backtest | `lab/results/backtest-314475ab14e0.json`; 113 pár | 31 091 | `5c78271c1d4e9c075d5c31b5a820d6341f6356a7bcfd77e8d54b4d4dd95e36b6` |
+| Megfigyelt kernel | `lab/results/kernel-backtest-both-observed-314475ab14e0.json`; 113 sor | 32 656 | `09b120e403a17fa1da75aa04b04ee1d5f9b15a48f656f993319996479430f349` |
+| Megfigyelt shadow-ellenőrzés | `lab/results/shadow-check-both-314475ab14e0.json` | 423 | `239fe68563448b37d21f6113bd27278a38ec2c68e887d92c239adfadf58a9677` |
+| Go, javított kernel mutáns-shadow | `lab/results/mutant-shadow-fixed-c70bea9.json.gz`; 329 mutáns | 264 236 | `bac2ab17f7b0b7f374217d9b835ba93aa59156f14f468ceb435fcb5bf40a3ea6` |
+| Go, legacy kontroll mutáns-shadow | `lab/results/mutant-shadow-control-c70bea9.json.gz` | 262 922 | `026471d0ac04a5ca8846d616ceaa26f8fb7705cf82a8fee9f773861d8217e1` |
+| Rust, javított kernel mutáns-shadow | `lab/results/mutant-shadow-rust-fixed-c70bea9.json.gz`; 106 mutáns | 145 340 | `39d8a75d389dd4aab6ff47940adf52f9ac5cec54d415895bf81193797328c110` |
+| Rust, legacy kontroll mutáns-shadow | `lab/results/mutant-shadow-rust-control-c70bea9.json.gz` | 64 282 | `b157af95ade6d91d513ea58e3216f87b806b25c859fc61709415068e4b7292e9` |
+
+Minden fájl a `CentralInfraCore/cic-primitive-forms@5531111278ec6cf78a2c5446a46b1f9c1d210524` revízióhoz van kötve. A két commitpár-JSON-t soronként egyeztettük (113/113; partíciós eltérés nélkül). A gzip-kimenetek digestje a tömörített bájtokra vonatkozik; a kibontott tartalmat külön is ellenőriztük.
 A reprodukcióhoz szükséges a rögzített forrásfa, a jelentésben megadott történeti Go/Rust eszközlánc és extractor-verzió, valamint az eredeti szkriptek. Egy történeti adatfájl visszajátszása nem azonos a laborvizsgálat újrafuttatásával. A Click-kísérlet nem történt meg.
 
 ## Hivatkozások
