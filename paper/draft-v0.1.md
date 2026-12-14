@@ -56,11 +56,56 @@ Accordingly, the existing CIC mechanisms are provenance and integrity context, n
 
 ## 5. Results and available evidence
 
-### 5.1 Earlier exploratory figures
+### 5.1 Historical laboratory evidence: replay and injected changes
 
-Historical CIC source material has now been located in the `lab/verification` branch of `CentralInfraCore/cic-primitive-forms`, pinned here to commit [`5531111278ec6cf78a2c5446a46b1f9c1d210524`](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/RESULTS.md). The report and tracked machine outputs identify 113 parent–child commit pairs and 29,096 test executions through the repository history ending at `314475a`. The data-edge output records 24,973 potentially reusable test executions (85.8%), compared with 16,110 (55.4%) under the coarser rule that reruns on any data change. A separate mutant-history output covers 92 pairs and 183,219 Go plus 97,370 Rust mutant verdict executions, totaling 280,589 verdict executions; these are not 280,589 distinct mutants. The linked report and files are primary source artifacts for the reported counts, but this manuscript has not independently replayed them.
+The source is the lab/verification branch of CentralInfraCore/cic-primitive-forms, pinned at [5531111278ec6cf78a2c5446a46b1f9c1d210524](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/RESULTS.md). It is a laboratory branch, not the main CI gate. The report explicitly says no CI result was skipped or reused. The directly inspected machine outputs include the [observed kernel decisions](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/kernel-backtest-both-observed-314475ab14e0.json), [child-outcome comparison](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/shadow-check-both-314475ab14e0.json), [Go](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/mutant-shadow-fixed-c70bea9.json.gz) and [Rust](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/mutant-shadow-rust-fixed-c70bea9.json.gz) mutant outputs, and their counterfactual controls. The [evidence record](../experiments/evidence/CIR-01-HISTORICAL-LAB-RECORD-001.md) lists the output identities, category counts, exclusions, and interpretation limits. The following are repository-history analyses and controlled mutant experiments, not measured CI speed-ups.
 
-These are exploratory repository-history measurements on a lab branch, not CI behavior: the report states that no result was skipped or reused in CI and that analysis cost was not compared with time saved. The 85.8% figure was initially affected by a known implicit-`iota` dependency gap. The report separately gives a conservative 12,689/29,096 (43.6%) subset when exposed Go runs are withheld, and a later const-group rule that reproduced the same 24,973 eligible-run list on that history. That follow-up is not an independent sample or proof of general safety. The 113-pair figures remain separate from the prospective Click study. Mutation verdict executions, distinct mutants, test executions, and commit-pair counts are different units.
+#### Rules and qualification stages
+
+The report gives several stages over the same nominal 29,096 historical Go/Rust test-execution denominator. They use different dependency rules and evidence requirements; they are not interchangeable estimates of one fixed policy.
+
+| Historical rule or stage | REUSE_ELIGIBLE | Interpretation |
+|---|---:|---|
+| Coarse rule: any data change forces rerun | 16,110 / 29,096 (55.4%) | Earlier exploratory backtest |
+| Initial data-edge rule | 24,973 / 29,096 (85.8%) | Potential reuse under the then-current closure; known iota gap |
+| Conservative iota exclusion | 12,689 / 29,096 (43.6%) | Exposed Go runs withheld; constructed lower bound, not observed loss |
+| First qualified kernel | 18,733 / 29,096 (64.4%) | Unsupported constructs withheld |
+| After alias probes | 19,361 / 29,096 (66.5%) | Three tested alias mechanisms qualified; generic probe still failed |
+| After dispatch correction | 23,372 / 29,096 (80.3%) | Eleven dispatch cases informed the correction |
+| Observed-outcome kernel | 23,168 / 29,096 (79.6%) | Final reported eligibility after observed verdicts and qualification |
+
+The initial 85.8% and 55.4% came from an earlier cache. The erratum in §10.6 says its keys may have been produced by multiple processes with different PYTHONHASHSEED values; those two figures were not remeasured after deterministic key construction and could be underestimates. The iota exposure pass reproduced the same cached list, establishing internal consistency, not deterministic reproduction. The later qualified-kernel stages are distinct analyses and should not be read as a single monotonic validation curve.
+
+The final observed-outcome machine output reports Go decisions of 12,782 REUSE_ELIGIBLE, 1,995 RERUN_REQUIRED, and 126 UNVERIFIABLE; Rust reports 10,386, 1,520, and 1,770 respectively. The shadow-check output reports 23,168 consistent reuse-eligible decisions, zero FALSE_REUSE, and 12 Rust NO_STABLE_OUTCOME cases. The category totals sum to 28,579, not 29,096. The source states that tests first appearing in a child are excluded, but these summaries do not provide a row-level reconciliation of the 517 difference. Accordingly, 79.6% is the report’s ratio to its nominal all-run denominator, not a verified conditional rate among fully reconciled decision opportunities.
+
+This zero-false-reuse history is weak as a falsification test: the Go history is green, and no stable parent-pass/child-fail case occurs. A model that made unsafe decisions could still produce zero false reuse on such a history. Rust also has a timing-sensitive test whose unstable outcomes are withheld as UNVERIFIABLE.
+
+#### Injected semantic changes
+
+To create failing outcomes, the lab mutated product code and ran parent and mutant tests. The fixed-model outputs report:
+
+| Fixed measured assurance | Go | Rust |
+|---|---:|---:|
+| Mutants generated / evaluated / dropped | 329 / 316 / 13 | 106 / 106 / 0 |
+| Mutants killed / survived | 268 / 48 | 94 / 12 |
+| Stable failing mutant–test pairs | 2,714 | 1,454 |
+| RERUN_REQUIRED among stable failures | 2,685 | 1,415 |
+| UNVERIFIABLE among stable failures | 29 | 39 |
+| False REUSE_ELIGIBLE among stable failures | 0 | 0 |
+| Unstable pairs | 9 | 2 |
+| No outcome after repeated/isolated execution | 554 pairs in four mutants | 0 |
+
+For Go, 13 mutants were dropped for compile failure or timeout; 48 survived, and 554 test–mutant pairs in four mutants still had no outcome after the 120-second limit. The earlier run observed only 1,819 failing tests because panic/fatal termination prevented later tests from running; the corrected rounds observed 2,714 stable failures. The 48 survivors, including 12 of 18 targeted iota mutants, show lack of test sensitivity for those changes, not a safe reuse decision.
+
+For Rust, only six mutants were inside a trait implementation, so the targeted class was small. The sample is textual and does not cover data-file or environment mutations. The report identifies 1,435 proptest runs as incomplete-analysis UNVERIFIABLE and 73 timing-test runs as nondeterministic in the earlier rule.
+
+The old-model “everything vouched” controls are counterfactual controls, not the behavior of the measured assurance path: the Go control produced 12 false reuse decisions across three iota mutants; the Rust control produced 17 across 17 mutants. The targeted honest-assurance controls instead withheld all observed failing cases: Go had 35 UNVERIFIABLE failures (with 12 unchanged keys), and Rust had seven UNVERIFIABLE failures (with four unchanged-key cases). These are different samples and should not be treated as a paired estimate of comparative performance.
+
+#### Deterministic-key erratum and evidentiary boundary
+
+Section 10.6 found that cycle edges were hashed in Python set iteration order. The same graph could receive different keys across processes, causing unnecessary reruns, not false reuse. Sorting fixed the instability, and an eight-hash-seed test distinguished the fixed implementation from the old one. Re-running the kernel backtest with deterministic keys left its reported decision categories unchanged (Go 12,782 / 1,995 / 126; Rust 10,386 / 1,520 / 1,770). The older 55.4% and 85.8% cache-based backtests were not independently rebuilt.
+
+These outputs are source-retrieved and machine-readable, but this study did not independently replay them. The mutation experiments are bounded falsification evidence for the sampled changes and pinned builds; they do not prove dependency completeness, establish behavior on Click, demonstrate CI acceleration, or generalize to other projects. The report itself says analysis cost was not set against saved execution time. Historical environment details also differ from the pinned CI toolchain (the replay used Go 1.26.9 and Rust 1.99.1; CI used Go 1.27.2).
 
 ### 5.2 Bounded synthetic predictive control
 

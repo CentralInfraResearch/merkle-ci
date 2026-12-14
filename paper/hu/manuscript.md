@@ -56,11 +56,56 @@ A meglévő CIC-mechanizmusok ezért eredet- és integritási kontextust adnak, 
 
 ## 5. Eredmények és rendelkezésre álló evidencia
 
-### 5.1 Korábbi, feltáró mérési számok
+### 5.1 Történeti laboratóriumi evidencia: visszajátszás és injektált változások
 
-A korábbi CIC-forrásanyag előkerült a `CentralInfraCore/cic-primitive-forms` repository `lab/verification` ágáról; a jelentés itt rögzített revíziója a [`5531111278ec6cf78a2c5446a46b1f9c1d210524` commit](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/RESULTS.md). A jelentés és a verziózott gépi kimenetek 113 szülő–gyermek commitpárt és 29 096 tesztvégrehajtást tartalmaznak a repository `314475a` revízióig terjedő előzményeiből. Az adat-élű kimenet 24 973 potenciálisan újrafelhasználható tesztvégrehajtást (85,8%) rögzít, szemben azzal a durvább szabállyal, amely bármely adatváltozásnál újrafuttat: ez 16 110 esetet (55,4%) adott. A külön mutációs előzmény 92 commitpárt fed le; 183 219 Go- és 97 370 Rust-mutánsítélet-futtatást, összesen 280 589 ítélet-végrehajtást tartalmaz. Ez nem 280 589 különálló mutáns. A jelentés és a hivatkozott fájlok elsődleges forrásállományok a közölt számokhoz, de e kézirat nem futtatta vissza azokat függetlenül.
+A forrás a CentralInfraCore/cic-primitive-forms repository lab/verification ága, az [5531111278ec6cf78a2c5446a46b1f9c1d210524 revízióhoz](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/RESULTS.md) kötve. Ez laborág, nem a main CI-kapuja. A jelentés szerint a CI egyetlen eredményt sem hagyott ki és használt újra. A közvetlenül ellenőrzött gépi kimenetek: a [megfigyelt kernel-döntések](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/kernel-backtest-both-observed-314475ab14e0.json), a [gyermekeredmények összevetése](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/shadow-check-both-314475ab14e0.json), a [Go](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/mutant-shadow-fixed-c70bea9.json.gz) és [Rust](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/mutant-shadow-rust-fixed-c70bea9.json.gz) mutációs kimenetek, valamint ellenpélda-kontrolljaik. Az [evidenciarekord](../experiments/evidence/CIR-01-HISTORICAL-LAB-RECORD-001.md) felsorolja a kimenetek azonosítóit, a döntési kategóriákat, kizárásokat és értelmezési korlátokat. Az alábbi adatok repository-előzmény-elemzésekből és kontrollált mutációs vizsgálatokból származnak, nem mért CI-gyorsulások.
 
-Ezek egy laborágon végzett, feltáró repository-előzményvizsgálat adatai, nem CI-viselkedés: a jelentés szerint a CI egyetlen eredményt sem hagyott ki és használt újra, továbbá az elemzés költségét nem vetették össze a megtakarított idővel. A 85,8%-os értéket kezdetben ismert, implicit `iota` függőségi hiány befolyásolta. A jelentés külön 12 689/29 096-os (43,6%) konzervatív részhalmazt közöl az érintett Go-futtatások visszatartásával, majd egy későbbi const-group szabály ugyanazon előzményen ugyanazt a 24 973 jogosult futtatást reprodukálta. Ez nem független minta és nem általános biztonsági bizonyíték. A 113 commitpár eredményeit elkülönítjük a prospektív Click-vizsgálattól. A mutációs ítélet-végrehajtások, az egyedi mutánsok, a tesztvégrehajtások és a commitpárok külön mérési egységek.
+#### Szabályok és minősítési szakaszok
+
+A jelentés több szakaszt közöl ugyanazon, névlegesen 29 096 Go/Rust tesztvégrehajtásos történeti nevezővel. A függőségi szabályok és az evidenciafeltételek eltérnek; ezek nem ugyanannak a rögzített szabálynak felcserélhető becslései.
+
+| Történeti szabály vagy szakasz | REUSE_ELIGIBLE | Értelmezés |
+|---|---:|---|
+| Durva szabály: bármely adatváltozás újrafuttatást kényszerít ki | 16 110 / 29 096 (55,4%) | Korábbi feltáró visszajátszás |
+| Kezdeti adatél-szabály | 24 973 / 29 096 (85,8%) | Az akkori lezárás szerinti lehetséges újrafelhasználás; ismert iota-hiány |
+| Konzervatív iota-kizárás | 12 689 / 29 096 (43,6%) | Az érintett Go-futtatások visszatartása; konstrukcióból adódó alsó korlát, nem megfigyelt veszteség |
+| Első minősített kernel | 18 733 / 29 096 (64,4%) | A nem támogatott konstrukciók visszatartva |
+| Alias-próbák után | 19 361 / 29 096 (66,5%) | Három vizsgált alias-mechanizmus minősítve; a generikus próba még hibázott |
+| Dispatch-korrekció után | 23 372 / 29 096 (80,3%) | Tizenegy dispatch-eset támasztotta alá a korrekciót |
+| Megfigyelt eredményekkel számoló kernel | 23 168 / 29 096 (79,6%) | Végső jelentett jogosultság a megfigyelt verdiktek és minősítés után |
+
+A kezdeti 85,8% és 55,4% egy korábbi cache-ből származik. A 10.6. szakasz hibajegyzete szerint a kulcsok több, eltérő PYTHONHASHSEED értékű folyamatban készülhettek; ezt a két számot a determinisztikus kulcsképzés után nem mérték újra, és alulbecslés lehet. Az iota-kitettségi futás ugyanazt a cache-listát reprodukálta, ami belső konzisztenciát mutat, nem determinisztikus reprodukciót. A későbbi minősített kernel-szakaszok külön elemzések, nem egyetlen, monoton validációs görbe pontjai.
+
+A végső, megfigyelt eredményeket tartalmazó gépi kimenet Go esetén 12 782 REUSE_ELIGIBLE, 1 995 RERUN_REQUIRED és 126 UNVERIFIABLE döntést, Rust esetén 10 386, 1 520 és 1 770 döntést rögzít. A shadow-check kimenete 23 168 konzisztens, újrafelhasználásra jogosult döntést, nulla FALSE_REUSE esetet és 12 Rust NO_STABLE_OUTCOME esetet mutat. A kategóriák összege 28 579, nem 29 096. A forrás kimondja, hogy a gyermekrevízión először megjelenő teszteket kizárja, de az összefoglaló nem ad tételes egyeztetést az 517-es különbségre. Ezért a 79,6% a jelentés névleges, összes történeti futtatásra vetített aránya; nem igazolt, teljesen egyeztetett döntési lehetőségek közötti feltételes arány.
+
+A nulla téves újrafelhasználás ebben a történeti visszajátszásban gyenge cáfolati próba: a Go-előzmény zöld, és nincs stabil szülői siker–gyermekkori bukás eset. Egy nem biztonságos döntéseket hozó modell is nulla téves újrafelhasználást mutathat ilyen előzményen. A Rust-előzményben egy időzítésérzékeny teszt instabil eredményeit szintén visszatartják UNVERIFIABLE státusszal.
+
+#### Injektált szemantikai változások
+
+A labor termékkód-mutációkkal hozott létre hibás kimeneteket, majd a szülő- és mutánsállapot tesztjeit futtatta. A javított modell kimenetei:
+
+| Mért evidenciafeltétel melletti eredmény | Go | Rust |
+|---|---:|---:|
+| Létrehozott / értékelt / eldobott mutáns | 329 / 316 / 13 | 106 / 106 / 0 |
+| Megölt / túlélő mutáns | 268 / 48 | 94 / 12 |
+| Stabilan hibázó mutáns–teszt párok | 2 714 | 1 454 |
+| RERUN_REQUIRED a stabil hibák között | 2 685 | 1 415 |
+| UNVERIFIABLE a stabil hibák között | 29 | 39 |
+| Téves REUSE_ELIGIBLE a stabil hibák között | 0 | 0 |
+| Instabil pár | 9 | 2 |
+| Többszöri vagy izolált futtatás után is eredménytelen | 554 pár négy mutánsban | 0 |
+
+Go esetén 13 mutánst fordítási hiba vagy időtúllépés miatt eldobtak; 48 túlélte a tesztkészletet, és négy mutánsban 554 teszt–mutáns párnak a 120 másodperces limit után sem volt eredménye. Az első futás csak 1 819 hibázó tesztet figyelt meg, mert a panic vagy végzetes hiba megszakította a tesztbinárist, így a későbbi tesztek nem futottak le; a javított ismétlések 2 714 stabil hibát észleltek. A 48 túlélő — köztük 18 célzott iota-mutációból 12 — a tesztérzékenység hiányát mutatja ezekre a változásokra, nem biztonságos újrafelhasználási döntést.
+
+Rust esetén csak hat mutáns érintett trait-implementációt, ezért a célzott osztály kicsi volt. A minta szöveges mutánsokból áll, és nem fedi le az adatfájl- vagy környezeti változásokat. A jelentés 1 435 proptest futást hiányos elemzés miatt UNVERIFIABLE-ként, 73 időzítési tesztet pedig az előző szabály szerint nemdeterminisztikusként azonosít.
+
+A régi modell „mindent igazoltnak tekintő” kontrolljai ellenpéldaként szolgáló kontrollok; nem a mért evidenciaútvonal viselkedését mutatják. A Go-kontroll 12 téves újrafelhasználást adott három iota-mutánson; a Rust-kontroll 17-et, 17 mutánson. A célzott, becsületes evidenciafeltételt használó kontrollok ezzel szemben minden megfigyelt hibás esetet visszatartottak: Go esetén 35 UNVERIFIABLE hiba volt (12 változatlan kulccsal), Rust esetén hét (négy változatlan kulcsú esettel). Ezek különböző minták, ezért nem tekinthetők párosított összehasonlításnak.
+
+#### Determinisztikus kulcsképzési hibajegy és az evidencia határa
+
+A 10.6. szakasz megállapította, hogy a cikluson belüli éleket a Python-halmaz bejárási sorrendjében hashelték. Ugyanaz a gráf különböző folyamatokban eltérő kulcsot kaphatott, ami fölösleges újrafuttatást, nem téves újrafelhasználást okozhatott. A rendezett feldolgozás és egy nyolc hash-seeddel futó teszt javította, illetve kimutatta az eltérést. A determinisztikus kulcsokkal végzett kernel-visszajátszás döntéskategóriái változatlanok maradtak (Go: 12 782 / 1 995 / 126; Rust: 10 386 / 1 520 / 1 770). A régebbi, 55,4%-os és 85,8%-os cache-alapú visszajátszást nem építették újra függetlenül.
+
+Ezek verziózott forrásból származó, géppel olvasható eredmények, de e tanulmány nem játszotta vissza őket függetlenül. A mutációs kísérletek a mintába vett változásokra és rögzített build-ekre vonatkozó, korlátozott cáfolati evidenciát adnak; nem bizonyítják a függőségek teljességét, a Click viselkedését, a CI gyorsulását vagy más projektekre való általánosíthatóságot. A jelentés maga sem vetette össze az elemzés költségét a megtakarított futtatási idővel. A visszajátszás környezete is eltért a rögzített CI-toolchaintől (Go 1.26.9 és Rust 1.99.1, míg a CI Go 1.27.2-t használt).
 
 ### 5.2 Korlátozott szintetikus előrejelzési kontroll
 
