@@ -7,11 +7,11 @@
   "baseline_files": {
     "english": {
       "path": "paper/draft-v0.1.md",
-      "blob_sha": "35892ae18a28bd265cd990899e848445e6caff0f"
+      "blob_sha": "84cef0029337b29558e29663a863ad856ee88569"
     },
     "hungarian": {
       "path": "paper/hu/manuscript.md",
-      "blob_sha": "4d4d5e9f2a8118474a403fdbb6774a2ea10dcad1"
+      "blob_sha": "ef78318c7068be8d6e29944ad2c337919bad890f"
     }
   },
   "review_date": "2026-12-14",
