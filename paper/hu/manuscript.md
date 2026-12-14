@@ -157,6 +157,23 @@ A rögzített CIC-Relay-manifest és a ProofTrace konkrét builderedet-igazolás
 
 A CIR-01-C001 státusza proposed. Claim promotion vagy megerősítő eredmény nincs.
 
+## Reprodukálhatóság
+
+A történeti laborjelentés forrása a rögzített `cic-primitive-forms@5531111278ec6cf78a2c5446a46b1f9c1d210524` revízió. A 113 párt tartalmazó observed-kernel JSON, valamint a Go/Rust observed és legacy kontroll gzip-kimenetek ennek a repository-revíziónak az elsődleges artifactjai; a `lab/RESULTS.md` tartalmazza a történeti parancsokat, eszközláncokat, kizárásokat és az erratumot. A két backtesttábla commitazonosító szerint egyezik: 113/113 pár, összesen 29 096 teszt-döntési egység, 517 új teszt és 28 579 döntést tartalmazó egység. A döntési nevező nem cserélhető fel a teljes nevezővel.
+
+A letöltött fájlokon helyi bájtszintű SHA-256-, gzip- és JSON-ellenőrzés történt. Ezek a digestek a letöltött bájtokat azonosítják; nem aláírt forráshitelesítések. A történeti futásokat itt nem futtattuk újra. A mutáns- és kontrollpopulációk nem párosítottak, Go esetén 554 párnak timeout után sincs eredménye, az instabil párok pedig kimaradnak a stabil hibás esetek összehasonlításából. Ezért az adatok korlátozott történeti karakterizációt támasztanak alá, nem független reprodukciót, ténylegesen kihagyott tesztekre vagy futásidő-megtakarításra vonatkozó állítást, illetve általános biztonsági garanciát.
+
+## Kiegészítő artifactok
+
+| Artifact | Rögzített forrás / tartalom | Állapot |
+|---|---|---|
+| Történeti laborjelentés | `cic-primitive-forms@5531111278ec6cf78a2c5446a46b1f9c1d210524:lab/RESULTS.md` | Letöltve; a bájtok SHA-256 értéke az evidencia-dossziéban |
+| Páronkénti backtest | `lab/results/kernel-backtest-both-observed-314475ab14e0.json` | Letöltve; 113 sor; 32 656 bájt; SHA-256 `09b120e403a17fa1da75aa04b04ee1d5f9b15a48f656f993319996479430f349` |
+| Shadow check | `lab/results/shadow-check-both-314475ab14e0.json` | Letöltve; SHA-256 `239fe68563448b37d21f6113bd27278a38ec2c68e887d92c239adfadf58a9677` |
+| Go/Rust mutáns- és legacy kontrollkimenetek | gzip JSON a rögzített revízió `lab/results/` könyvtárában | Letöltve és kibontva; bájtdigestek és dekódolt összesítések a review-csomagban; független aláírás nincs |
+
+A reprodukcióhoz szükséges a rögzített forrásfa, a jelentésben megadott történeti Go/Rust eszközlánc és extractor-verzió, valamint az eredeti szkriptek. Egy történeti adatfájl visszajátszása nem azonos a laborvizsgálat újrafuttatásával. A Click-kísérlet nem történt meg.
+
 ## Hivatkozások
 
 - [CIR-01-EXP-001 v1.2.0 protokoll és vizsgálati anyagok](https://github.com/CentralInfraResearch/merkle-ci/tree/1b848a77b0d19265e0bc80fad84e755895f6d878/experiments).
