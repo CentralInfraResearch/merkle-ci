@@ -35,6 +35,11 @@ Mansky and Gunter prove safety for a class-used RTS algorithm: safety means ever
 
 Accordingly, any CIC contribution cannot be “the first safe reuse of prior computation” or “the first dependency-based regression selection.” The remaining candidate is narrower: a test-outcome cache whose pre-execution reuse decision carries explicit, inspectable validity evidence and can abstain as UNVERIFIABLE, evaluated separately from post-decision outcome agreement and cost. The cited formalisms may already cover some or all of that semantics; a direct definition-level comparison is still required. The historical CIC results are retrospective evidence for a pinned implementation and mutation population, not an independent proof or a Click performance result.
 
+
+### Gap-closure finding: dynamic build dependencies are already formally handled
+
+A particularly close counterexample is Pluto, which models reusable builders that report dynamically required and produced files. Its rebuild algorithm interleaves dependency discovery and execution, checks dependency-graph invariants, and is proved sound and optimal relative to the prior dependency graph; the paper also reports an implementation with more than 25 builders and an Ant migration comparison (Erdweg, Lichter, & Weiel, OOPSLA 2015, §§1, 4–6, [DOI 10.1145/2814270.2814316](https://doi.org/10.1145/2814270.2814316); [author-hosted full text](https://www.mathematik.uni-marburg.de/~seba/publications/pluto-incremental-build.pdf)). This is stronger prior art than a generic build-cache analogy: it already treats dynamic dependency discovery as part of the soundness argument. Its object, however, is build outputs and builder execution, not a test verdict plus a pre-execution, test-specific evidence-validity decision. The distinction does not establish novelty by itself. A definition-level comparison must still determine whether DC-001's sealed prediction, explicit abstention, and separated post-decision outcome check add semantics beyond Pluto and formal RTS safety results. The historical data remain retrospective, and cannot establish general tracer completeness or external performance.
+
 ## 3. Method and study design
 
 The accepted prospective protocol CIR-01-EXP-001 v1.2.0 compares:
@@ -206,3 +211,5 @@ Reproduction requires the pinned source tree, the historical Go/Rust toolchains 
 - Mokhov, A., Mitchell, N., & Peyton Jones, S. (2018). Build Systems à la Carte. *Proceedings of the ACM on Programming Languages*, 2(ICFP), Article 79. https://doi.org/10.1145/3236774.
 - Mansky, S., & Gunter, E. L. (2020). Safety of a Smart Classes-Used Regression Test Selection Algorithm. *Electronic Notes in Theoretical Computer Science*, 351, 51–73. https://doi.org/10.1016/j.entcs.2020.08.004.
 - Acar, U. A., Blume, M., & Donham, J. (2013). A Consistent Semantics of Self-Adjusting Computation. *Journal of Functional Programming*. https://doi.org/10.1017/S0956796813000099.
+- Erdweg, S., Lichter, M., & Weiel, M. (2015). A Sound and Optimal Incremental Build System with Dynamic Dependencies. *Proceedings of OOPSLA 2015*, 89–106. https://doi.org/10.1145/2814270.2814316.
+
