@@ -1,6 +1,6 @@
 # CIR-01 — Test Evidence Validity: Predictive Dependency Closure for Test Reuse
 
-**Working manuscript v0.11 · 2026-12-14**  
+**Working manuscript v0.12 · 2026-12-14**  
 **Claim:** CIR-01-C001 — proposed  
 **Study status:** confirmatory Click measurement not started  
 **Review status:** draft; not peer reviewed
@@ -165,13 +165,20 @@ A local byte-level SHA-256 and gzip/JSON parse check was performed on the retrie
 
 ## Supplementary Artifacts
 
-| Artifact | Pinned source / contents | Status |
-|---|---|---|
-| Historical report | `cic-primitive-forms@5531111278ec6cf78a2c5446a46b1f9c1d210524:lab/RESULTS.md` | Retrieved; byte SHA-256 recorded in the evidence dossier |
-| Pair-level backtest | `lab/results/kernel-backtest-both-observed-314475ab14e0.json` | Retrieved; 113 rows; 32,656 bytes; SHA-256 `09b120e403a17fa1da75aa04b04ee1d5f9b15a48f656f993319996479430f349` |
-| Shadow check | `lab/results/shadow-check-both-314475ab14e0.json` | Retrieved; SHA-256 `239fe68563448b37d21f6113bd27278a38ec2c68e887d92c239adfadf58a9677` |
-| Go/Rust mutant and legacy-control outputs | gzip JSON under the pinned revision's `lab/results/` | Retrieved and decompressed; byte digests and decoded summaries are in the review package; no independent signature |
+The byte digests below are SHA-256 over files retrieved from the pinned source commit. The gzip digests cover the compressed files; the decoded JSON was also parsed and checked. These hashes identify retrieved bytes and are not signed source attestations.
 
+| Artifact | Pinned source / contents | Raw bytes | SHA-256 |
+|---|---|---:|---|
+| Historical report | `lab/RESULTS.md`, §§10–10.6 | 37,178 | `d5ab8184c0531c6019cb2127d85fe0a57dc47848695a063e2378e89e1ebd42a5` |
+| Coarse backtest | `lab/results/backtest-314475ab14e0.json`; 113 pairs | 31,091 | `5c78271c1d4e9c075d5c31b5a820d6341f6356a7bcfd77e8d54b4d4dd95e36b6` |
+| Observed kernel | `lab/results/kernel-backtest-both-observed-314475ab14e0.json`; 113 rows | 32,656 | `09b120e403a17fa1da75aa04b04ee1d5f9b15a48f656f993319996479430f349` |
+| Observed shadow check | `lab/results/shadow-check-both-314475ab14e0.json` | 423 | `239fe68563448b37d21f6113bd27278a38ec2c68e887d92c239adfadf58a9677` |
+| Go corrected-kernel mutant shadow | `lab/results/mutant-shadow-fixed-c70bea9.json.gz`; 329 mutants | 264,236 | `bac2ab17f7b0b7f374217d9b835ba93aa59156f14f468ceb435fcb5bf40a3ea6` |
+| Go legacy-control mutant shadow | `lab/results/mutant-shadow-control-c70bea9.json.gz` | 262,922 | `026471d0ac04a5ca8846d616ceaa26f8fb7705cf82a8fee9f773861d8217e1` |
+| Rust corrected-kernel mutant shadow | `lab/results/mutant-shadow-rust-fixed-c70bea9.json.gz`; 106 mutants | 145,340 | `39d8a75d389dd4aab6ff47940adf52f9ac5cec54d415895bf81193797328c110` |
+| Rust legacy-control mutant shadow | `lab/results/mutant-shadow-rust-control-c70bea9.json.gz` | 64,282 | `b157af95ade6d91d513ea58e3216f87b806b25c859fc61709415068e4b7292e9` |
+
+All files are pinned to `CentralInfraCore/cic-primitive-forms@5531111278ec6cf78a2c5446a46b1f9c1d210524`. The two commit-pair JSON files were reconciled row by row (113/113, no partition mismatches). The gzip outputs were hashed in compressed form and separately decompressed for content checks.
 Reproduction requires the pinned source tree, the historical Go/Rust toolchains and extractor versions recorded in the report, and the original scripts. Replaying a historical data file is not the same as rerunning the laboratory experiment. The Click experiment remains unperformed.
 
 ## References
