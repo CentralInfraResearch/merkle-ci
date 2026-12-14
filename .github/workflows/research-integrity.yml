@@ -6,6 +6,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
+  actions: read
   contents: read
 concurrency:
   group: research-${{ github.workflow }}-${{ github.ref }}
@@ -25,9 +26,13 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: CentralInfraResearch/research-core
-          ref: 5e9d787183be08386d1c8386f83b164577222aa0
+          ref: 5d53b649b17497a03f91e8a198687f363588b8ae
           path: core
           persist-credentials: false
+      - name: Install pinned Research MCP SDK
+        run: |
+          python3 -m venv "$RUNNER_TEMP/research-core-venv"
+          "$RUNNER_TEMP/research-core-venv/bin/python" -m pip install --disable-pip-version-check -r core/mcp/requirements.txt
       - name: Check out the accepted research-core dependency
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -40,14 +45,14 @@ jobs:
           TOPIC_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           test "$(git -C topic rev-parse HEAD)" = "$TOPIC_SHA"
-          test "$(git -C core rev-parse HEAD)" = "5e9d787183be08386d1c8386f83b164577222aa0"
+          test "$(git -C core rev-parse HEAD)" = "5d53b649b17497a03f91e8a198687f363588b8ae"
           python3 -IB topic/tools/check_core.py
           python3 -IB topic/tools/check_core.py --source core-dep
       - name: Run pinned Core regressions and mutation suite
         working-directory: core
         run: |
-          python3 -IB tools/run_tests.py
-          python3 -IB tools/mutations.py
+          "$RUNNER_TEMP/research-core-venv/bin/python" -IB tools/run_tests.py
+          "$RUNNER_TEMP/research-core-venv/bin/python" -IB tools/mutations.py
       - name: Set up pinned pytest runtime for OS-tracer conformance
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
@@ -95,17 +100,20 @@ jobs:
           if-no-files-found: error
           retention-days: 90
           compression-level: 0
-      - name: Download snapshot for same-run readback
-        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
-        with:
-          artifact-ids: ${{ steps.upload_snapshot.outputs.artifact-id }}
-          path: ${{ runner.temp }}/snapshot-readback
-      - name: Verify artifact readback against exact repository revision
+      - name: Read back and verify the exact uploaded snapshot
         env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TOPIC_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          python3 -I core/tools/research_ci.py verify-snapshot \
-            --file "$RUNNER_TEMP/snapshot-readback/research-snapshot.json" \
-            --project-index core/research-index.json \
+          python3 -I core/tools/readback_artifact.py \
             --repository "$GITHUB_REPOSITORY" \
-            --commit "$TOPIC_SHA"
+            --artifact-id "${{ steps.upload_snapshot.outputs.artifact-id }}" \
+            --artifact-name "cir-research-snapshot-${{ github.repository_id }}-${{ github.event.pull_request.head.sha || github.sha }}" \
+            --artifact-digest "${{ steps.upload_snapshot.outputs.artifact-digest }}" \
+            --run-id "$GITHUB_RUN_ID" \
+            --repository-id "${{ github.repository_id }}" \
+            --head "$TOPIC_SHA" \
+            --project-index core/research-index.json \
+            --output "$RUNNER_TEMP/snapshot-readback/research-snapshot.json" \
+            --timeout-seconds 30 \
+            --poll-interval-seconds 1

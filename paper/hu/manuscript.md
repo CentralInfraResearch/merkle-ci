@@ -1,6 +1,6 @@
 # CIR-01 — A tesztbizonyítékok érvényessége: előrejelző függőségi lezárás a teszteredmények újrafelhasználásához
 
-**Munkakézirat v0.10 · 2026-12-14**  
+**Munkakézirat v0.13 · 2026-12-14**  
 **Állítás:** CIR-01-C001 — javasolt  
 **A vizsgálat állapota:** a megerősítő Click-mérés nem kezdődött meg  
 **Review-státusz:** draft; szakmai lektorálás még nem történt
@@ -23,7 +23,7 @@ A CIR-01-C001 javasolt állítás, nem igazolt eredmény. A releváns hibamódok
 
 ## 2. Kapcsolódó kutatások
 
-A regressziós tesztkiválasztásnak jelentős szakirodalma van. Rothermel és Harrold a módszerek biztonságosságának és hatékonyságának értékelési szempontjait tárgyalja ([1996-os tanulmány](https://userweb.cs.txstate.edu/~rp31/papersSQ/RothermelHarroldtse96.pdf)). Az Ekstazi dinamikus fájlfüggőségeket használ, és 32 nyílt forrású Java-projekt 615 revízióján végzett értékelésről számol be ([Gligoric és mtsai., ICSE 2015](https://doi.org/10.1109/ICSE.2015.230); [tanulmány](https://users.ece.utexas.edu/~gligoric/papers/GligoricETAL15Ekstazi.pdf)). Négy Java-alapú regressziósteszteszköz későbbi összehasonlítása az átfutási idő csökkenéséről, ugyanakkor a teljes tesztkészlethez képest gyengébb hibafelderítési képességről számol be; ez indokolja a költség és az érvényesség együttes mérését ([Shin, Ghosh és Vijayasarathy, 2022](https://doi.org/10.1016/j.jss.2021.111174)).
+A regressziós tesztkiválasztásnak jelentős szakirodalma van. Rothermel és Harrold a módszerek biztonságosságának és hatékonyságának értékelési szempontjait tárgyalja ([1996-os tanulmány](https://userweb.cs.txstate.edu/~rp31/papersSQ/RothermelHarroldtse96.pdf)). Az Ekstazi dinamikus fájlfüggőségeket követ; empirikus értékelése 32 nyílt forrású Java-projekt 615 revízióját fedi le ([Gligoric, Eloussi és Marinov, ISSTA 2015](https://doi.org/10.1145/2771783.2771784)). Egy külön ICSE 2015 eszköz-/demonstrációs tanulmány írja le a könnyű tesztkiválasztást; az ISSTA empirikus eredmény nem abból a közleményből származik. Négy Java-alapú regressziósteszteszköz későbbi összehasonlítása az átfutási idő csökkenéséről, ugyanakkor a teljes tesztkészlethez képest gyengébb hibafelderítési képességről számol be; ez indokolja a költség és az érvényesség együttes mérését ([Shin, Ghosh és Vijayasarathy, 2022](https://doi.org/10.1016/j.jss.2021.111174)).
 
 Ezek a munkák releváns előzményeket jelentenek, de a DC-001-et nem validálják. A jelen vizsgálati terv a gyermektesztek előtti, rögzített előrejelzésre, az ettől elkülönített utólagos bizonyíték-érvényességi értékelésre, az explicit `UNVERIFIABLE` kimenetre és a teljes döntési költségre helyezi a hangsúlyt. A szakirodalmi keresés előzetes, nem szisztematikus áttekintés; újdonsági vagy fölényre vonatkozó állítást nem teszünk.
 
@@ -68,7 +68,7 @@ Az adatkontrollok bemeneteket rontottak el, majd összevetették a tényleges hi
 
 Egy külön, 92 párra kiterjedő mutációs ítélet-visszajátszás 280 589 verdiktvégrehajtást tartalmazott (183 219 Go, 97 370 Rust); ez nem az egyedi mutánsok száma. A szigorú átvitel Go esetén 56%, Rust esetén 59% volt; a lazább kill-szabály 82%/81%-os felső korlátot adott. A Rust költséggel súlyozott értéke 53%, de a költségtábla a mutánsoknak csak 43%-át fedte le. Az átvitt verdiktek becslésére használt minták egy commitpárból származtak; a jelentés körülbelül 73% Go és 79% Rust értéket becsült erre a mintára, nem általános rátaként.
 
-Az éldobási, dispatch-, kihagyottadat-, ismeretlen tesztcsomópont- és relatív fájlmegnyitási mesterséges kontrollok előre megadott hiányosságokat tártak fel, amelyeket az ellenőrzések jeleztek. A 2026-11-01-i külső review egy ismeretlen lezárás elfogadását és egy könyvtár-fájlazonosítós útvonalvesztést is feltárt és javított. Ezek dokumentált labor-korrekciók, nem független biztonsági tanúsítás.
+Az éldobási, dispatch-, kihagyottadat-, ismeretlen tesztcsomópont- és relatív fájlmegnyitási kontrollok előre megadott hiányosságokat tártak fel, amelyeket az ellenőrzések jeleztek. A laborjelentés szerint egy 2026-11-01-i review azonosította az ismeretlen lezárás elfogadását és a könyvtár-fájlazonosítós útvonalvesztést, amelyeket később javítottak. A megőrzött elsődleges rekord nem igazolja a reviewer személyét vagy függetlenségét; ezek dokumentált labor-korrekciók, nem független biztonsági tanúsítás.
 
 Az iota-elemzés az idősebb szabály által újrafelhasználhatónak minősített Go-futtatások közül 12 284-et talált kitettségben a 13 073-ból (94,0%). Nulla szemantikai változásjelöltet és nulla igazolt történeti hibát talált; négy releváns változáskor a lezárás más kódja is megváltozott, ezért az előzmény nem izolálta az iota okozta téves újrafelhasználást. A const-group szabályt három próbán minősítették, majd ugyanazt a 24 973 jogosult futtatásból álló előzménylistát kapták újra. A mesterséges régi-modell próbák ettől még demonstrálnak hiányosságot. Ez az adott előzményről és próbákról szól, nem a konstrukció egyetemes biztonságának bizonyítéka.
 
@@ -131,6 +131,12 @@ A fejlesztési rekord a sikertelen próbálkozásokat is megőrzi, köztük egy 
 
 Egy kizárólag dokumentációs változás szemlélteti a módszerek eltérő felbontását: a CC-001 minden repositorytartalom-változás esetén megváltozik, míg a DC-001 csak akkor használhatná újra a tesztet, ha bizonyítható, hogy a módosított fájl nem része a teszt végrehajtási bemeneteinek. A dokumentációt generált fixture, csomagolási lépés, segédprogram vagy teszt is felhasználhatja, ezért a példa fogalmi, nem megfigyelt Click-eredmény.
 
+## Történeti evidencia integrálása
+
+A rögzített CIC-labor története 113 commitpár 29 096 tesztdöntési egységét tartalmazza. A szigorúbb, megfigyelt eredményekkel számoló kernel 23 168 `REUSE_ELIGIBLE` döntést rögzít (az összes egység 79,63%-a; az 517 új tesztet kizáró 28 579 döntés 81,07%-a), 3 515 `RERUN_REQUIRED` és 1 896 `UNVERIFIABLE` eredmény mellett. Külön Go- és Rust-hibainjektálásos mintákban a korrigált szabály az észlelt, stabilan hibás tesztek között nem mutatott téves újrafelhasználást; a régi, feltétel nélkül megbízható kontroll 12 Go- és 17 Rust-esetet adott. A minták nem teljesen párosítottak. Ez korlátozott történeti jellemzés, nem független reprodukció, általános biztonsági garancia vagy mért CI-gyorsulás. A determinisztikus hash-képzési hibát és a javított visszajátszást is megőrizzük a forrástörténetben.
+
+A tételenkénti eredet, hatókör, kapcsolat, forrásrevízió, deduplikációs család és korlát a [történeti evidencia-dossziéban](../../artifacts/CIR-01-E001-dossier.json) található. A dosszié evidenciaindex, nem helyettesíti a rögzített upstream forrásokat. Az ebben a körben nem ellenőrzött nyers upstream SHA-256 értékek UNKNOWN státuszban maradnak.
+
 ## 6. Diszkusszió
 
 A rendelkezésre álló evidencia szűk implementációs karakterizációt támaszt alá: a szintetikus döntési útvonal a fixture explicit feltételezése mellett képes újrafelhasználási és újrafuttatási döntést is kiadni, miközben a hiányos valós tracer-evidenciát elutasítja. Ez pozitív evidencia arra, hogy a prototípus nem minden esetben elutasító döntési szabály. Nem bizonyítja azonban, hogy a valós függőségek teljesek, hogy egy valós újrafelhasználás érvényes, vagy hogy a módszer gazdaságos.
@@ -150,6 +156,32 @@ A v1.2-es költségszabály a vizsgálat közvetlen döntési költségeit méri
 A rögzített CIC-Relay-manifest és a ProofTrace konkrét builderedet-igazolási mechanizmusok, de nem valósítják meg az előrejelző, tesztszintű újrafelhasználást. Egy korlátozott szintetikus kontroll bemutatja, hogy a prototípus zárt világot feltételező fixture mellett `REUSE`, függőségváltozás esetén pedig `RERUN` döntést hoz. A valós tracer teljessége és a hitelesített függőségi evidencia továbbra is megoldatlan; a Click megerősítő mérése HOLD állapotban marad.
 
 A CIR-01-C001 státusza proposed. Claim promotion vagy megerősítő eredmény nincs.
+
+## Reprodukálhatóság
+
+A történeti laborjelentés forrása a rögzített `cic-primitive-forms@5531111278ec6cf78a2c5446a46b1f9c1d210524` revízió. A 113 párt tartalmazó observed-kernel JSON, valamint a Go/Rust observed és legacy kontroll gzip-kimenetek ennek a repository-revíziónak az elsődleges artifactjai; a `lab/RESULTS.md` tartalmazza a történeti parancsokat, eszközláncokat, kizárásokat és az erratumot. A két JSON-fájl 113 egyedi commitazonosítója azonos sorrendben egyezik. A `new` mező mind a 113 sorban azonos. A kihagyott nulla kategóriákat nullának kezelve minden sorban teljesül a `tests = new + go_RERUN_REQUIRED + go_REUSE_ELIGIBLE + go_UNVERIFIABLE + rust_RERUN_REQUIRED + rust_REUSE_ELIGIBLE + rust_UNVERIFIABLE` egyenlet; hiányzó, duplikált vagy eltérő sor nincs. Az összesítés 29 096 teszt, 517 új teszt és 28 579 döntés: 23 168 REUSE_ELIGIBLE, 3 515 RERUN_REQUIRED és 1 896 UNVERIFIABLE. A 79,63% a teljes nevezőt, a 81,07% a döntést tartalmazó eseteket használja. Ez meglévő kimenetek konzisztencia-ellenőrzése, nem a labor újrafuttatása vagy új kísérlet.
+
+A letöltött fájlokon helyi bájtszintű SHA-256-, gzip- és JSON-ellenőrzés történt. Ezek a digestek a letöltött bájtokat azonosítják; nem aláírt forráshitelesítések. A történeti futásokat itt nem futtattuk újra. A mutáns- és kontrollpopulációk nem párosítottak, Go esetén 554 párnak timeout után sincs eredménye, az instabil párok pedig kimaradnak a stabil hibás esetek összehasonlításából. Ezért az adatok korlátozott történeti karakterizációt támasztanak alá, nem független reprodukciót, ténylegesen kihagyott tesztekre vagy futásidő-megtakarításra vonatkozó állítást, illetve általános biztonsági garanciát.
+
+A helyi archívum 25 gépi kimeneti fájlt őriz a rögzített fából. A fájlonkénti nyers SHA-256- és Git-blobazonosítókat a [manifest](../supplementary/CIR-01-lab-results-manifest.json) tartalmazza. A manifest része ennek a draftnak; a bináris archívum helyi munkapéldány, nem külső, változtathatatlan letét.
+
+## Kiegészítő artifactok
+
+Az alábbi SHA-256 értékek a rögzített forrásrevízióból letöltött fájlok pontos bájtjaira vonatkoznak. A gzip-digestek a tömörített fájlokat azonosítják; a kibontott JSON-t külön is beolvastuk és ellenőriztük. Ezek a hash-ek a letöltött bájtokat azonosítják, nem aláírt forráshitelesítések.
+
+| Artifact | Rögzített forrás / tartalom | Bájtméret | SHA-256 |
+|---|---|---:|---|
+| Történeti laborjelentés | `lab/RESULTS.md`, 10–10.6. fejezet | 37 178 | `d5ab8184c0531c6019cb2127d85fe0a57dc47848695a063e2378e89e1ebd42a5` |
+| Durva backtest | `lab/results/backtest-314475ab14e0.json`; 113 pár | 31 091 | `5c78271c1d4e9c075d5c31b5a820d6341f6356a7bcfd77e8d54b4d4dd95e36b6` |
+| Megfigyelt kernel | `lab/results/kernel-backtest-both-observed-314475ab14e0.json`; 113 sor | 32 656 | `09b120e403a17fa1da75aa04b04ee1d5f9b15a48f656f993319996479430f349` |
+| Megfigyelt shadow-ellenőrzés | `lab/results/shadow-check-both-314475ab14e0.json` | 423 | `239fe68563448b37d21f6113bd27278a38ec2c68e887d92c239adfadf58a9677` |
+| Go, javított kernel mutáns-shadow | `lab/results/mutant-shadow-fixed-c70bea9.json.gz`; 329 mutáns | 264 236 | `bac2ab17f7b0b7f374217d9b835ba93aa59156f14f468ceb435fcb5bf40a3ea6` |
+| Go, legacy kontroll mutáns-shadow | `lab/results/mutant-shadow-control-c70bea9.json.gz` | 262 922 | `026471d0ac04a5ca8846d616ceaa26f8fb7705cf82a8fee9f773861d8217e1` |
+| Rust, javított kernel mutáns-shadow | `lab/results/mutant-shadow-rust-fixed-c70bea9.json.gz`; 106 mutáns | 145 340 | `39d8a75d389dd4aab6ff47940adf52f9ac5cec54d415895bf81193797328c110` |
+| Rust, legacy kontroll mutáns-shadow | `lab/results/mutant-shadow-rust-control-c70bea9.json.gz` | 64 282 | `b157af95ade6d91d513ea58e3216f87b806b25c859fc61709415068e4b7292e9` |
+
+Minden fájl a `CentralInfraCore/cic-primitive-forms@5531111278ec6cf78a2c5446a46b1f9c1d210524` revízióhoz van kötve. A két commitpár-JSON-t soronként egyeztettük (113/113; partíciós eltérés nélkül). A gzip-kimenetek digestje a tömörített bájtokra vonatkozik; a kibontott tartalmat külön is ellenőriztük.
+A reprodukcióhoz szükséges a rögzített forrásfa, a jelentésben megadott történeti Go/Rust eszközlánc és extractor-verzió, valamint az eredeti szkriptek. Egy történeti adatfájl visszajátszása nem azonos a laborvizsgálat újrafuttatásával. A Click-kísérlet nem történt meg.
 
 ## Hivatkozások
 

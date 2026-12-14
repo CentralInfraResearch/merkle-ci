@@ -1,6 +1,6 @@
 # CIR-01 — Test Evidence Validity: Predictive Dependency Closure for Test Reuse
 
-**Working manuscript v0.10 · 2026-12-14**  
+**Working manuscript v0.13 · 2026-12-14**  
 **Claim:** CIR-01-C001 — proposed  
 **Study status:** confirmatory Click measurement not started  
 **Review status:** draft; not peer reviewed
@@ -23,7 +23,7 @@ CIR-01-C001 is a proposed claim, not an established result. Relevant failure mod
 
 ## 2. Related work
 
-Regression-test selection has a substantial history. Rothermel and Harrold describe evaluation criteria for the safety and efficiency of test-selection techniques ([1996 paper](https://userweb.cs.txstate.edu/~rp31/papersSQ/RothermelHarroldtse96.pdf)). Ekstazi uses dynamic file dependencies and reports evaluation across 615 revisions from 32 open-source Java projects ([Gligoric et al., ICSE 2015](https://doi.org/10.1109/ICSE.2015.230); [paper](https://users.ece.utexas.edu/~gligoric/papers/GligoricETAL15Ekstazi.pdf)). A later comparison of four Java regression-test-selection tools reports reduced end-to-end time alongside lower fault-detection ability than full-suite execution, motivating joint measurement of cost and validity ([Shin, Ghosh & Vijayasarathy, 2022](https://doi.org/10.1016/j.jss.2021.111174)).
+Regression-test selection has a substantial history. Rothermel and Harrold describe evaluation criteria for safety and efficiency ([1996 paper](https://userweb.cs.txstate.edu/~rp31/papersSQ/RothermelHarroldtse96.pdf)). Ekstazi tracks dynamic file dependencies; its empirical evaluation covers 615 revisions from 32 open-source Java projects ([Gligoric, Eloussi & Marinov, ISSTA 2015](https://doi.org/10.1145/2771783.2771784)). A separate ICSE 2015 tool/demo paper describes lightweight test selection; it is not the source of the ISSTA empirical result. A later comparison of four Java RTS tools reports reduced end-to-end time alongside lower fault-detection ability than full-suite execution, motivating joint measurement of cost and validity ([Shin, Ghosh & Vijayasarathy, 2022](https://doi.org/10.1016/j.jss.2021.111174)).
 
 These studies establish relevant prior art but do not validate DC-001. The present design emphasizes a pre-child sealed prediction, a distinct post-decision evidence-validity assessment, an explicit `UNVERIFIABLE` outcome, and full decision cost. The literature search remains preliminary and is not a systematic review; no novelty or superiority claim is made.
 
@@ -68,7 +68,7 @@ The data controls corrupted inputs and compared observed failures with traced re
 
 A separate 92-pair mutation-verdict backtest counted 280,589 verdict executions (183,219 Go; 97,370 Rust), not unique mutants. The strict carry rule reported 56% Go and 59% Rust; a looser kill rule was an upper bound of 82%/81%. The Rust cost-weighted figure was 53%, but the cost table covered only 43% of mutants. Samples used to estimate carried verdicts came from one commit pair; the report estimates about 73% Go and 79% Rust under that sample, not a general rate.
 
-Planted-edge-drop, dispatch, omitted-data, unknown-test-node, and relative-open controls exposed specified gaps and were detected by their checks. The 2026-11-01 external review also found and fixed an unknown-closure acceptance and a directory-fd path-resolution omission. These are documented lab corrections, not independent security certification.
+Planted-edge-drop, dispatch, omitted-data, unknown-test-node, and relative-open controls exposed specified gaps and were detected by their checks. The lab history reports that a review dated 2026-11-01 identified an unknown-closure acceptance and a directory-fd path-resolution omission, followed by fixes. The retained primary record does not establish the reviewer’s identity or independence; these are documented lab corrections, not independent security certification.
 
 The iota analysis found 12,284 of 13,073 older-rule-reusable Go runs (94.0%) reached an exposed const. It found zero semantic-change candidates and zero verified historical failures; four changes also changed other closure code, so the historical sequence did not isolate an iota-induced wrong reuse. A const-group rule was qualified on three probes and rekeyed the history with the same 24,973 eligible-run list, but the synthetic old-model probes still demonstrate a gap. This is a result about this history and these probes, not proof that the construct is universally safe.
 
@@ -131,6 +131,12 @@ The development record retains failed attempts, including a changed-dependency c
 
 A documentation-only change illustrates the methods’ different granularity: CC-001 changes when any repository content changes, whereas DC-001 could reuse a test only if the changed file is demonstrably outside that test’s execution inputs. Documentation can still affect generated fixtures, packaging, helpers, or tests, so the example is conceptual rather than an observed Click outcome.
 
+## Historical evidence integration
+
+The pinned CIC laboratory history contains a 113-pair backtest over 29,096 test-decision units. The stricter observed-kernel classification records 23,168 `REUSE_ELIGIBLE` decisions (79.63% of all units; 81.07% of the 28,579 decisions excluding 517 new tests), 3,515 `RERUN_REQUIRED`, and 1,896 `UNVERIFIABLE`. In separate Go and Rust injected-failure populations, the corrected rule recorded no false reuse among the observed stable failures; the legacy trusted control recorded 12 Go and 17 Rust false reuse cases. These populations are not fully paired. The result is a bounded historical characterization, not independent reproduction, a general safety guarantee, or measured CI speedup. The deterministic hash-formation erratum and corrected replay are retained in the source history.
+
+The item-level provenance, scope, relation, source revision, deduplication family and limitations are recorded in [the historical evidence dossier](../artifacts/CIR-01-E001-dossier.json). The dossier is an evidence index, not a substitute for the pinned upstream records. Raw upstream SHA-256 values not available in this pass remain marked UNKNOWN.
+
 ## 6. Discussion
 
 The available evidence supports a narrow implementation characterization: the synthetic decision path can emit both reuse and rerun decisions under an explicit fixture assumption, while incomplete real-tracer evidence is rejected. This is useful positive evidence that the prototype is not simply an always-rejecting decision rule. It is not evidence that real dependencies are complete, that a real reuse is valid, or that the method is economical.
@@ -150,6 +156,32 @@ The v1.2 cost rule measures direct study decision costs, but does not estimate t
 The pinned CIC-Relay manifest and ProofTrace provide concrete build-provenance mechanisms, but they do not implement predictive test-level reuse. A bounded synthetic control demonstrates both `REUSE` and dependency-triggered `RERUN` in the prototype under a test-supplied closed-world assumption. Real-tracer completeness and authenticated dependency evidence remain unresolved, and the Click confirmatory measurement remains on hold.
 
 CIR-01-C001 remains proposed. No claim promotion or confirmatory result is reported.
+
+## Reproducibility
+
+The historical laboratory record is pinned to `cic-primitive-forms@5531111278ec6cf78a2c5446a46b1f9c1d210524`. The 113-pair observed-kernel JSON and the Go/Rust observed and legacy-control gzip outputs are primary artifacts from that repository revision; the accompanying `lab/RESULTS.md` states the historical commands, toolchains, exclusions, and erratum. The two JSON files have the same 113 unique commit identifiers in the same order. The `new` count matches on all 113 rows. Treating omitted zero-valued categories as zero, every row satisfies `tests = new + go_RERUN_REQUIRED + go_REUSE_ELIGIBLE + go_UNVERIFIABLE + rust_RERUN_REQUIRED + rust_REUSE_ELIGIBLE + rust_UNVERIFIABLE`; there are no missing, duplicate, or mismatched rows. Aggregate totals are 29,096 tests, 517 new tests, and 28,579 decisions: 23,168 REUSE_ELIGIBLE, 3,515 RERUN_REQUIRED, and 1,896 UNVERIFIABLE. Thus 79.63% uses the full denominator, while 81.07% uses decision-bearing cases. This row-level reconciliation is a consistency check of existing outputs, not a lab replay or new experiment.
+
+A local byte-level SHA-256 and gzip/JSON parse check was performed on the retrieved files. Those digests identify the retrieved bytes; they are not signed source attestations. The archived runs were not re-executed here. The mutant/control populations are not paired, 554 Go pairs have no outcome after the timeout, and unstable pairs are excluded from the stable-failure comparison. Consequently these data support a bounded historical characterization, not independent replication, a claim of tests actually skipped, runtime savings, or general safety.
+
+The local archive contains 25 machine-output files from the pinned tree. The per-file raw SHA-256 and Git blob identifiers are listed in [the archive manifest](supplementary/CIR-01-lab-results-manifest.json). The manifest is part of this draft; the binary archive remains a local working copy, not an external immutable deposit.
+
+## Supplementary Artifacts
+
+The byte digests below are SHA-256 over files retrieved from the pinned source commit. The gzip digests cover the compressed files; the decoded JSON was also parsed and checked. These hashes identify retrieved bytes and are not signed source attestations.
+
+| Artifact | Pinned source / contents | Raw bytes | SHA-256 |
+|---|---|---:|---|
+| Historical report | `lab/RESULTS.md`, §§10–10.6 | 37,178 | `d5ab8184c0531c6019cb2127d85fe0a57dc47848695a063e2378e89e1ebd42a5` |
+| Coarse backtest | `lab/results/backtest-314475ab14e0.json`; 113 pairs | 31,091 | `5c78271c1d4e9c075d5c31b5a820d6341f6356a7bcfd77e8d54b4d4dd95e36b6` |
+| Observed kernel | `lab/results/kernel-backtest-both-observed-314475ab14e0.json`; 113 rows | 32,656 | `09b120e403a17fa1da75aa04b04ee1d5f9b15a48f656f993319996479430f349` |
+| Observed shadow check | `lab/results/shadow-check-both-314475ab14e0.json` | 423 | `239fe68563448b37d21f6113bd27278a38ec2c68e887d92c239adfadf58a9677` |
+| Go corrected-kernel mutant shadow | `lab/results/mutant-shadow-fixed-c70bea9.json.gz`; 329 mutants | 264,236 | `bac2ab17f7b0b7f374217d9b835ba93aa59156f14f468ceb435fcb5bf40a3ea6` |
+| Go legacy-control mutant shadow | `lab/results/mutant-shadow-control-c70bea9.json.gz` | 262,922 | `026471d0ac04a5ca8846d616ceaa26f8fb7705cf82a8fee9f773861d8217e1` |
+| Rust corrected-kernel mutant shadow | `lab/results/mutant-shadow-rust-fixed-c70bea9.json.gz`; 106 mutants | 145,340 | `39d8a75d389dd4aab6ff47940adf52f9ac5cec54d415895bf81193797328c110` |
+| Rust legacy-control mutant shadow | `lab/results/mutant-shadow-rust-control-c70bea9.json.gz` | 64,282 | `b157af95ade6d91d513ea58e3216f87b806b25c859fc61709415068e4b7292e9` |
+
+All files are pinned to `CentralInfraCore/cic-primitive-forms@5531111278ec6cf78a2c5446a46b1f9c1d210524`. The two commit-pair JSON files were reconciled row by row (113/113, no partition mismatches). The gzip outputs were hashed in compressed form and separately decompressed for content checks.
+Reproduction requires the pinned source tree, the historical Go/Rust toolchains and extractor versions recorded in the report, and the original scripts. Replaying a historical data file is not the same as rerunning the laboratory experiment. The Click experiment remains unperformed.
 
 ## References
 
