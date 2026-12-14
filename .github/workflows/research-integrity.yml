@@ -29,7 +29,9 @@ jobs:
           path: core
           persist-credentials: false
       - name: Install pinned Research MCP SDK
-        run: python3 -m pip install --disable-pip-version-check -r core/mcp/requirements.txt
+        run: |
+          python3 -m venv "$RUNNER_TEMP/research-core-venv"
+          "$RUNNER_TEMP/research-core-venv/bin/python" -m pip install --disable-pip-version-check -r core/mcp/requirements.txt
       - name: Check out the accepted research-core dependency
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -48,8 +50,8 @@ jobs:
       - name: Run pinned Core regressions and mutation suite
         working-directory: core
         run: |
-          python3 -IB tools/run_tests.py
-          python3 -IB tools/mutations.py
+          "$RUNNER_TEMP/research-core-venv/bin/python" -IB tools/run_tests.py
+          "$RUNNER_TEMP/research-core-venv/bin/python" -IB tools/mutations.py
       - name: Set up pinned pytest runtime for OS-tracer conformance
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
