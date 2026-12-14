@@ -5,6 +5,15 @@
 **Review activity:** report sections 4, 9–10.6 read; selected JSON outputs parsed, including gzip-compressed Go/Rust mutant shadow outputs. No lab script, test suite, or backtest was rerun.
 **Evidence status:** source-retrieved and machine-output-checked; not independent reproduction, not Click measurement, not a CI speed-up result.
 
+
+## A 10. fejezet előtti kontextus (3–9. fejezet)
+
+- A 8b0ccc1 fára végzett typed-graph/coverage összevetés 0,59 Go és 0,58 Rust átlagos lezáráspontosságot, illetve 13%/6% és 16%/6% medián újrafuttatási arányt közöl; a korábbi navigációs gráf 248 Go-tesztet hagyott ki. Ez szerkezeti összevetés, nem teljes regression-selection összehasonlító mérés.
+- Az adatkontrollokban 15/36 rontás okozott teszthibát; a hibázó teszt rekordjából egy esetben sem hiányzott az érintett fájl. A corpus/patch/vectors.yaml kihagyása 37 eltérést adott. A javított tracer 38 szülőrevízión 24 973 jogosult futtatást, 205 megváltozott olvasáskészletet és nulla átlátszatlan olvasást jelentett.
+- A 92-páros korábbi mutációs verdikt-visszajátszás 280 589 verdiktvégrehajtást (183 219 Go, 97 370 Rust; nem egyedi mutáns) közölt. Szigorú szabállyal 56%/59%, a lazább felső korlát 82%/81%; a Rust költségsúlyozott értéke 53%, a mutánsok 43%-ára kiterjedő költségtáblával. Az átvitelbecslések egy commitpárból származó mintákra épültek.
+- A planted-edge, dispatch, omitted-data, graphless-test és openat kontrollok, valamint a 2026-11-01-i külső review két konkrét hibája szerepel a jelentésben és a javított tesztekben; ezek nem független biztonsági tanúsítások.
+- Az iota-kitettségi elemzés 12 284/13 073 (94,0%) régi szabály szerint jogosult Go-futtatást talált kitettségben, de nulla izolált történeti szemantikai jelöltet és nulla igazolt hibát. A const-group szabály a megadott próbákon minősült, és az előzményben ugyanazt a 24 973-as listát adta; a mesterséges próbák továbbra is mutattak régi modellbeli hiányt.
+
 ## 1. Historical eligibility stages
 
 The report uses a nominal history denominator of 29,096 Go/Rust test executions. The stages use different rules/evidence requirements and must not be collapsed into one estimate:
