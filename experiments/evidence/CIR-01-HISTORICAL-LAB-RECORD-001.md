@@ -23,6 +23,8 @@ The 55.4% and 85.8% figures come from an earlier cache. Section 10.6 reports tha
 
 ## 2. Observed historical outcomes
 
+Stage outputs also directly inspected: [initial kernel backtest](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/kernel-backtest-314475ab14e0.json), [iota exposure](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/iota-exposure-314475ab14e0.json), [alias qualification](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/kernel-backtest-alias-qualified-314475ab14e0.json), [dispatch correction](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/kernel-backtest-dispatch-fixed-314475ab14e0.json), [observed kernel](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/kernel-backtest-observed-314475ab14e0.json), [Go replay verdicts](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/shadow-replay-verdicts-314475ab14e0.json), [Rust replay verdicts](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/shadow-replay-rust-verdicts-314475ab14e0.json.gz), and [keys moved by dispatch correction](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/moved-by-the-dispatch-fix-314475ab14e0.json).
+
 Machine outputs: [kernel-backtest-both-observed](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/kernel-backtest-both-observed-314475ab14e0.json) (Git blob `2abead85e16b418f016ba32ab937fd0e815bfa9a`) and [shadow-check-both](https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/shadow-check-both-314475ab14e0.json) (Git blob `1f46947510dba5634f57808a5ce17dbab6edac7b`).
 
 | Language | REUSE_ELIGIBLE | RERUN_REQUIRED | UNVERIFIABLE |
@@ -34,6 +36,18 @@ Machine outputs: [kernel-backtest-both-observed](https://github.com/CentralInfra
 The shadow check reports all eligible decisions as consistent, zero FALSE_REUSE, and 12 Rust NO_STABLE_OUTCOME cases. The category totals equal 28,579, which is 517 below the nominal 29,096 denominator. The report says tests first appearing on a child revision are excluded, but these summary outputs do not provide a row-level reconciliation of all 517. Thus 79.6% is the reported eligible count divided by the nominal all-run denominator; it is not established as the conditional eligibility rate among fully reconciled decision opportunities.
 
 The zero false-reuse result on ordinary history has little falsification power: the Go history is green and has no stable parent-pass/child-fail case. Rust also withholds a timing-sensitive test when its outcome is unstable. This historical replay does not validate safety by itself.
+
+## 2.1 Qualification probes and dispatch correction
+
+Section 10.1 qualified three tested alias mechanisms (alias retargeting, a method change behind an unchanged alias, and formatting an alias value); a negative control without conversions failed the third. The generic-function probe remained unqualified: formatting a type parameter can dispatch to a changed String method without moving the test key. The report says 87% of the then-withheld 4,700 Go runs involved generic functions, so the hypothetical 80.5% if all were qualified was not reached.
+
+Section 10.2 used eleven Go dispatch source pairs. Nine showed a failing test with an unchanged key before correction. The fix added 225 graph edges on 117 declarations and removed none. It moved keys in 61 historical runs previously reused by the older rule. On isolated parent/child checks, 59 passed on both sides, two were inconclusive because the upstream registry checkout was absent, and zero were parent-pass/child-fail. This characterizes the tested dispatch cases; it does not establish reflection completeness or all external package methods.
+
+The Rust characterization used eleven implicit-call probes; ten keys moved, while the Drop implementation for a parameterized type did not until the qualification rule was corrected. The report says the fix added 65 edges on nine types. These probes are targeted controls, not prevalence estimates.
+
+### Ordinary-history replay details
+
+The Go replay ran each suite twice at each of 114 commits. The two runs agreed; no build failed. Four TestDump helpers were skipped, so a skip did not count as a pass. The Rust replay also ran each test binary twice; 12 cases lacked stable outcomes. The shadow-check reports zero false reuse, but the green history supplies no stable failing child outcome against which to test that error class. The stable-failure evidence therefore comes from the injected-mutant analysis below, not the ordinary-history replay.
 
 ## 3. Injected semantic changes
 
