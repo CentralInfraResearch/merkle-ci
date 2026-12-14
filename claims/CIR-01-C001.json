@@ -2,7 +2,9 @@
   "id": "CIR-01-C001",
   "statement": "Can content-addressed dependency closure conservatively determine whether prior test evidence remains applicable?",
   "status": "proposed",
-  "evidence_refs": [],
+  "evidence_refs": [
+    "CIR-01-E001"
+  ],
   "review_refs": [],
   "falsification_criteria": "False reuse, unnecessary reruns, closure cost, independent baseline; reproduce on external projects."
 }

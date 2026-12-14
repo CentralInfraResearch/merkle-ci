@@ -151,6 +151,12 @@ A rögzített CIC-Relay-manifest és a ProofTrace konkrét builderedet-igazolás
 
 A CIR-01-C001 státusza proposed. Claim promotion vagy megerősítő eredmény nincs.
 
+## Történeti evidencia integrálása
+
+A rögzített CIC-labor története 113 commitpár 29 096 tesztdöntési egységét tartalmazza. A szigorúbb, megfigyelt eredményekkel számoló kernel 23 168 `REUSE_ELIGIBLE` döntést rögzít (az összes egység 79,63%-a; az 517 új tesztet kizáró 28 579 döntés 81,07%-a), 3 515 `RERUN_REQUIRED` és 1 896 `UNVERIFIABLE` eredmény mellett. Külön Go- és Rust-hibainjektálásos mintákban a korrigált szabály az észlelt, stabilan hibás tesztek között nem mutatott téves újrafelhasználást; a régi, feltétel nélkül megbízható kontroll 12 Go- és 17 Rust-esetet adott. A minták nem teljesen párosítottak. Ez korlátozott történeti jellemzés, nem független reprodukció, általános biztonsági garancia vagy mért CI-gyorsulás. A determinisztikus hash-képzési hibát és a javított visszajátszást is megőrizzük a forrástörténetben.
+
+A tételenkénti eredet, hatókör, kapcsolat, forrásrevízió, deduplikációs család és korlát a [történeti evidencia-dossziéban](../../artifacts/CIR-01-E001-dossier.json) található. A dosszié evidenciaindex, nem helyettesíti a rögzített upstream forrásokat. Az ebben a körben nem ellenőrzött nyers upstream SHA-256 értékek UNKNOWN státuszban maradnak.
+
 ## Hivatkozások
 
 - [CIR-01-EXP-001 v1.2.0 protokoll és vizsgálati anyagok](https://github.com/CentralInfraResearch/merkle-ci/tree/1b848a77b0d19265e0bc80fad84e755895f6d878/experiments).

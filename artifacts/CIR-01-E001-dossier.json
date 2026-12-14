@@ -1,0 +1,97 @@
+{
+  "schema": "cir-historical-evidence-dossier/1",
+  "as_of": "2026-12-14",
+  "topic": "CIR-01",
+  "claim_id": "CIR-01-C001",
+  "claim_relation": "partial",
+  "claim_scope": "The claim remains proposed. Relations below are item-specific; this aggregate relation does not promote or settle the claim.",
+  "evidence_family": "C1-historical-lab",
+  "original_purpose": "Historical backtest and injected-failure falsification of test-evidence reuse rules; not originally an external confirmatory study.",
+  "scope": "113 pinned commit pairs in the CIC lab; 29,096 test-decision units, including 517 new tests without prior evidence. Separate Go/Rust mutant-shadow sets.",
+  "measurement_unit": "test-decision unit; injected stable-failure case",
+  "metrics": {
+    "total_units": 29096,
+    "reuse_eligible": 23168,
+    "rerun_required": 3515,
+    "unverifiable": 1896,
+    "new_without_prior_evidence": 517,
+    "eligible_pct_full_denominator": 79.63,
+    "eligible_pct_decision_population": 81.07,
+    "corrected_false_reuse_observed": 0,
+    "legacy_control_false_reuse": {
+      "go": 12,
+      "rust": 17
+    }
+  },
+  "sources": [
+    {
+      "id": "C1-LAB-RESULTS",
+      "repository": "CentralInfraCore/cic-primitive-forms",
+      "commit": "5531111278ec6cf78a2c5446a46b1f9c1d210524",
+      "path": "lab/RESULTS.md §§10–10.6",
+      "url": "https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/RESULTS.md",
+      "family": "C1-historical-lab",
+      "role": "historical results and erratum",
+      "raw_sha256": "UNKNOWN:not rehashed in this integration pass",
+      "relation": "partial"
+    },
+    {
+      "id": "C1-COARSE-JSON",
+      "repository": "CentralInfraCore/cic-primitive-forms",
+      "commit": "5531111278ec6cf78a2c5446a46b1f9c1d210524",
+      "path": "lab/results/backtest-314475ab14e0.json",
+      "url": "https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/backtest-314475ab14e0.json",
+      "family": "C1-historical-lab",
+      "role": "113-pair coarse backtest and denominator reconciliation",
+      "raw_sha256": "UNKNOWN:not rehashed in this integration pass",
+      "relation": "partial"
+    },
+    {
+      "id": "C1-OBSERVED-KERNEL",
+      "repository": "CentralInfraCore/cic-primitive-forms",
+      "commit": "5531111278ec6cf78a2c5446a46b1f9c1d210524",
+      "path": "lab/results/kernel-backtest-both-observed-314475ab14e0.json",
+      "url": "https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/kernel-backtest-both-observed-314475ab14e0.json",
+      "family": "C1-historical-lab",
+      "role": "observed verdict categories and eligible reuse",
+      "raw_sha256": "UNKNOWN:not rehashed in this integration pass",
+      "relation": "partial"
+    },
+    {
+      "id": "C1-MUTANT-SHADOW",
+      "repository": "CentralInfraCore/cic-primitive-forms",
+      "commit": "5531111278ec6cf78a2c5446a46b1f9c1d210524",
+      "path": "lab/results/*mutant-shadow* Go/Rust outputs",
+      "url": "https://github.com/CentralInfraCore/cic-primitive-forms/tree/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results",
+      "family": "C1-injected-failure",
+      "role": "corrected-vs-legacy false-reuse controls",
+      "raw_sha256": "UNKNOWN:compressed outputs not rehashed here",
+      "relation": "partial"
+    }
+  ],
+  "deduplication": {
+    "family": "C1-historical-lab",
+    "rule": "Multiple files, CI logs, artifact manifests, retries, or repeat runs from the same source family are not counted as independent studies. The listed source rows retain their distinct roles but may share one underlying run/population."
+  },
+  "trust_assumptions": [
+    "Single historical CIC lab and its recorded observed verdicts",
+    "Closed-world and tracer/coverage assumptions apply only to this lab model",
+    "No independent reproduction"
+  ],
+  "counterevidence_and_negative_results": [
+    "Eligible reuse fraction is not runtime speedup or net savings",
+    "Corrected and legacy injected samples are not fully paired",
+    "Zero observed false reuse is bounded to the recorded mutation/input population",
+    "Hash-formation erratum and corrected replay remain part of the evidence history"
+  ],
+  "known_limitations": [
+    "Eligible reuse fraction is not runtime speedup or net savings",
+    "Corrected and legacy injected samples are not fully paired",
+    "Zero observed false reuse is bounded to the recorded mutation/input population",
+    "Hash-formation erratum and corrected replay remain part of the evidence history"
+  ],
+  "raw_primary_artifact_digests": "UNKNOWN unless a full SHA-256 value is explicitly recorded per source; source Git commits and immutable URLs pin the referenced revision but are not substitutes for raw-file SHA-256.",
+  "interpretation": "The historical experiment supports a bounded in-repository characterization; the external Click study remains a generalization and cost question, not the first demonstration.",
+  "minimum_future_protocol": "External prospective comparison on a frozen project/profile; preselect commit pairs before outcomes; compare full rerun, CC-001, DC-001 and one existing test-selection baseline; record validity separately from outcome agreement and include setup, collection, storage and validation costs. Do not start until protocol and eligibility criteria are accepted.",
+  "executed_in_this_package": false
+}

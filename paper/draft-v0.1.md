@@ -151,6 +151,12 @@ The pinned CIC-Relay manifest and ProofTrace provide concrete build-provenance m
 
 CIR-01-C001 remains proposed. No claim promotion or confirmatory result is reported.
 
+## Historical evidence integration
+
+The pinned CIC laboratory history contains a 113-pair backtest over 29,096 test-decision units. The stricter observed-kernel classification records 23,168 `REUSE_ELIGIBLE` decisions (79.63% of all units; 81.07% of the 28,579 decisions excluding 517 new tests), 3,515 `RERUN_REQUIRED`, and 1,896 `UNVERIFIABLE`. In separate Go and Rust injected-failure populations, the corrected rule recorded no false reuse among the observed stable failures; the legacy trusted control recorded 12 Go and 17 Rust false reuse cases. These populations are not fully paired. The result is a bounded historical characterization, not independent reproduction, a general safety guarantee, or measured CI speedup. The deterministic hash-formation erratum and corrected replay are retained in the source history.
+
+The item-level provenance, scope, relation, source revision, deduplication family and limitations are recorded in [the historical evidence dossier](../artifacts/CIR-01-E001-dossier.json). The dossier is an evidence index, not a substitute for the pinned upstream records. Raw upstream SHA-256 values not available in this pass remain marked UNKNOWN.
+
 ## References
 
 - [CIR-01-EXP-001 v1.2.0 protocol and study artifacts](https://github.com/CentralInfraResearch/merkle-ci/tree/1b848a77b0d19265e0bc80fad84e755895f6d878/experiments).
