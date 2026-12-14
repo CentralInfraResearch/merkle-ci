@@ -28,11 +28,11 @@
       "id": "C1-LAB-RESULTS",
       "repository": "CentralInfraCore/cic-primitive-forms",
       "commit": "5531111278ec6cf78a2c5446a46b1f9c1d210524",
-      "path": "lab/RESULTS.md §§10–10.6",
+      "path": "lab/RESULTS.md",
       "url": "https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/RESULTS.md",
       "family": "C1-historical-lab",
-      "role": "historical results and erratum",
-      "raw_sha256": "UNKNOWN:not rehashed in this integration pass",
+      "role": "historical results and deterministic hash-formation erratum",
+      "raw_sha256": "d5ab8184c0531c6019cb2127d85fe0a57dc47848695a063e2378e89e1ebd42a5",
       "relation": "partial"
     },
     {
@@ -43,7 +43,7 @@
       "url": "https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/backtest-314475ab14e0.json",
       "family": "C1-historical-lab",
       "role": "113-pair coarse backtest and denominator reconciliation",
-      "raw_sha256": "UNKNOWN:not rehashed in this integration pass",
+      "raw_sha256": "5c78271c1d4e9c075d5c31b5a820d6341f6356a7bcfd77e8d54b4d4dd95e36b6",
       "relation": "partial"
     },
     {
@@ -53,19 +53,63 @@
       "path": "lab/results/kernel-backtest-both-observed-314475ab14e0.json",
       "url": "https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/kernel-backtest-both-observed-314475ab14e0.json",
       "family": "C1-historical-lab",
-      "role": "observed verdict categories and eligible reuse",
-      "raw_sha256": "UNKNOWN:not rehashed in this integration pass",
+      "role": "observed verdict categories, reuse eligibility and per-pair rows",
+      "raw_sha256": "09b120e403a17fa1da75aa04b04ee1d5f9b15a48f656f993319996479430f349",
       "relation": "partial"
     },
     {
-      "id": "C1-MUTANT-SHADOW",
+      "id": "C1-SHADOW-CHECK",
       "repository": "CentralInfraCore/cic-primitive-forms",
       "commit": "5531111278ec6cf78a2c5446a46b1f9c1d210524",
-      "path": "lab/results/*mutant-shadow* Go/Rust outputs",
-      "url": "https://github.com/CentralInfraCore/cic-primitive-forms/tree/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results",
+      "path": "lab/results/shadow-check-both-314475ab14e0.json",
+      "url": "https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/shadow-check-both-314475ab14e0.json",
       "family": "C1-injected-failure",
-      "role": "corrected-vs-legacy false-reuse controls",
-      "raw_sha256": "UNKNOWN:compressed outputs not rehashed here",
+      "role": "aggregate observed shadow verdict check",
+      "raw_sha256": "239fe68563448b37d21f6113bd27278a38ec2c68e887d92c239adfadf58a9677",
+      "relation": "partial"
+    },
+    {
+      "id": "C1-GO-MUTANT-SHADOW-FIXED",
+      "repository": "CentralInfraCore/cic-primitive-forms",
+      "commit": "5531111278ec6cf78a2c5446a46b1f9c1d210524",
+      "path": "lab/results/mutant-shadow-fixed-c70bea9.json.gz",
+      "url": "https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/mutant-shadow-fixed-c70bea9.json.gz",
+      "family": "C1-injected-failure",
+      "role": "Go observed corrected-kernel mutant-shadow output",
+      "raw_sha256": "bac2ab17f7b0b7f374217d9b835ba93aa59156f14f468ceb435fcb5bf40a3ea6",
+      "relation": "partial"
+    },
+    {
+      "id": "C1-GO-MUTANT-SHADOW-CONTROL",
+      "repository": "CentralInfraCore/cic-primitive-forms",
+      "commit": "5531111278ec6cf78a2c5446a46b1f9c1d210524",
+      "path": "lab/results/mutant-shadow-control-c70bea9.json.gz",
+      "url": "https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/mutant-shadow-control-c70bea9.json.gz",
+      "family": "C1-injected-failure",
+      "role": "Go legacy-control mutant-shadow output",
+      "raw_sha256": "026471d0ac04a5ca8846d616ceaa26f8fb7705cf82a8fee9f773861d8217e1",
+      "relation": "partial"
+    },
+    {
+      "id": "C1-RUST-MUTANT-SHADOW-FIXED",
+      "repository": "CentralInfraCore/cic-primitive-forms",
+      "commit": "5531111278ec6cf78a2c5446a46b1f9c1d210524",
+      "path": "lab/results/mutant-shadow-rust-fixed-c70bea9.json.gz",
+      "url": "https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/mutant-shadow-rust-fixed-c70bea9.json.gz",
+      "family": "C1-injected-failure",
+      "role": "Rust observed corrected-kernel mutant-shadow output",
+      "raw_sha256": "39d8a75d389dd4aab6ff47940adf52f9ac5cec54d415895bf81193797328c110",
+      "relation": "partial"
+    },
+    {
+      "id": "C1-RUST-MUTANT-SHADOW-CONTROL",
+      "repository": "CentralInfraCore/cic-primitive-forms",
+      "commit": "5531111278ec6cf78a2c5446a46b1f9c1d210524",
+      "path": "lab/results/mutant-shadow-rust-control-c70bea9.json.gz",
+      "url": "https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/mutant-shadow-rust-control-c70bea9.json.gz",
+      "family": "C1-injected-failure",
+      "role": "Rust legacy-control mutant-shadow output",
+      "raw_sha256": "b157af95ade6d91d513ea58e3216f87b806b25c859fc61709415068e4b7292e9",
       "relation": "partial"
     }
   ],
@@ -90,8 +134,9 @@
     "Zero observed false reuse is bounded to the recorded mutation/input population",
     "Hash-formation erratum and corrected replay remain part of the evidence history"
   ],
-  "raw_primary_artifact_digests": "UNKNOWN unless a full SHA-256 value is explicitly recorded per source; source Git commits and immutable URLs pin the referenced revision but are not substitutes for raw-file SHA-256.",
+  "raw_primary_artifact_digests": "Raw SHA-256 values are recorded per listed file and were computed from bytes fetched at the pinned source commit; these hashes identify retrieved bytes and are not signed source attestations.",
   "interpretation": "The historical experiment supports a bounded in-repository characterization; the external Click study remains a generalization and cost question, not the first demonstration.",
   "minimum_future_protocol": "External prospective comparison on a frozen project/profile; preselect commit pairs before outcomes; compare full rerun, CC-001, DC-001 and one existing test-selection baseline; record validity separately from outcome agreement and include setup, collection, storage and validation costs. Do not start until protocol and eligibility criteria are accepted.",
-  "executed_in_this_package": false
+  "executed_in_this_package": false,
+  "raw_digest_method": "SHA-256 over exact raw file bytes; gzip outputs were hashed in compressed form and separately decompressed for JSON/content checks."
 }
