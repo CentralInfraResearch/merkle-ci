@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: CentralInfraResearch/research-core
-          ref: f262e1dcfa16739af14e2da9d6b769b69fbc2c4e
+          ref: 9190b44b798ad54e06c1bde69cf35777f54448a8
           path: core
           persist-credentials: false
       - name: Install pinned Research MCP SDK
@@ -45,7 +45,7 @@ jobs:
           TOPIC_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           test "$(git -C topic rev-parse HEAD)" = "$TOPIC_SHA"
-          test "$(git -C core rev-parse HEAD)" = "f262e1dcfa16739af14e2da9d6b769b69fbc2c4e"
+          test "$(git -C core rev-parse HEAD)" = "9190b44b798ad54e06c1bde69cf35777f54448a8"
           python3 -IB topic/tools/check_core.py
           python3 -IB topic/tools/check_core.py --source core-dep
       - name: Run pinned Core regressions and mutation suite
