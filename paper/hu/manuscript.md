@@ -1,6 +1,6 @@
 # CIR-01 — A tesztbizonyítékok érvényessége: előrejelző függőségi lezárás a teszteredmények újrafelhasználásához
 
-**Munkakézirat v0.14 · 2026-12-14**  
+**Munkakézirat v0.15 · 2026-12-14**  
 **Állítás:** CIR-01-C001 — javasolt  
 **A vizsgálat állapota:** a megerősítő Click-mérés nem kezdődött meg  
 **Review-státusz:** draft; szakmai lektorálás még nem történt
@@ -166,7 +166,7 @@ A v1.2-es költségszabály a vizsgálat közvetlen döntési költségeit méri
 
 ## 8. Következtetés
 
-A rögzített CIC-Relay-manifest és a ProofTrace konkrét builderedet-igazolási mechanizmusok, de nem valósítják meg az előrejelző, tesztszintű újrafelhasználást. Egy korlátozott szintetikus kontroll bemutatja, hogy a prototípus zárt világot feltételező fixture mellett `REUSE`, függőségváltozás esetén pedig `RERUN` döntést hoz. A valós tracer teljessége és a hitelesített függőségi evidencia továbbra is megoldatlan; a Click megerősítő mérése HOLD állapotban marad.
+A történeti labor kimenetei szerint a végső, megfigyelt eredményeken alapuló kernel 29 096 tesztvégrehajtásból 23 168-at `REUSE_ELIGIBLE` kategóriába sorolt, a javított modell pedig a jelentett stabilan hibázó teszt–mutáns párok között nulla téves újrafelhasználást adott. Ezek egy repository-történetből és meghatározott hibainjektálási populációkból származó retrospektív eredmények; a régi kontroll és a javított modell mintái eltérnek, ezért nem alkotnak párosított összehasonlítást. Nem bizonyítanak elkerült CI-időt, külső reprodukciót vagy általánosan teljes tracert. Ettől elkülönülten, egy korlátozott szintetikus kontroll a teszt által megadott, zárt világú receipt mellett `REUSE` és függőségváltozáskor `RERUN` döntést is bemutat; ez nem igazolja a valós tracer teljességét vagy a függőségi evidencia hitelesítését. A kézirat ezért korlátozott történeti karakterizációt és prototípusműködést dokumentál, nem általános biztonsági vagy hatékonysági eredményt. A Click megerősítő mérés továbbra is HOLD.
 
 A CIR-01-C001 státusza proposed. Claim promotion vagy megerősítő eredmény nincs.
 
