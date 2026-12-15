@@ -9,7 +9,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "CentralInfraResearch/research-core"
-PIN = "2eaedc0a679dbf62988c8770b7fd07c91c34fa6f"
+PIN = "fe0ea0da9e5f08832562e310279b471891702ece"
 FILES = ("tools/validate.py", "schemas/claims.schema.json",
          "schemas/evidence.schema.json", "schemas/reviews.schema.json")
 LOCK = "research-core.lock.json"
