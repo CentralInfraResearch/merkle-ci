@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: CentralInfraResearch/research-core
-          ref: 5d53b649b17497a03f91e8a198687f363588b8ae
+          ref: fe0ea0da9e5f08832562e310279b471891702ece
           path: core
           persist-credentials: false
       - name: Install pinned Research MCP SDK
@@ -37,7 +37,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: CentralInfraResearch/research-core
-          ref: 2eaedc0a679dbf62988c8770b7fd07c91c34fa6f
+          ref: fe0ea0da9e5f08832562e310279b471891702ece
           path: core-dep
           persist-credentials: false
       - name: Verify both revisions and all four files
@@ -45,7 +45,7 @@ jobs:
           TOPIC_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           test "$(git -C topic rev-parse HEAD)" = "$TOPIC_SHA"
-          test "$(git -C core rev-parse HEAD)" = "5d53b649b17497a03f91e8a198687f363588b8ae"
+          test "$(git -C core rev-parse HEAD)" = "fe0ea0da9e5f08832562e310279b471891702ece"
           python3 -IB topic/tools/check_core.py
           python3 -IB topic/tools/check_core.py --source core-dep
       - name: Run pinned Core regressions and mutation suite
