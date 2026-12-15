@@ -1,0 +1,13 @@
+{
+  "evidence_refs": [
+    "CIR-01-E005",
+    "CIR-01-E006",
+    "CIR-01-E007",
+    "CIR-01-E008"
+  ],
+  "falsification_criteria": "Decompression and row-level recounting of the four exact source files disagrees with any stated count, or a corrected-model output contains a false-reuse case.",
+  "id": "CIR-01-C003",
+  "review_refs": [],
+  "statement": "In the retained Go and Rust mutant-shadow outputs, the corrected model recorded zero false reuse among 2,714 and 1,454 stable-failure pairs; the legacy controls recorded 12 Go and 17 Rust false-reuse test cases. The Go and Rust comparisons are not fully paired controls.",
+  "status": "proposed"
+}
