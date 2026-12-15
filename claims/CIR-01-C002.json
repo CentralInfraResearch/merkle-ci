@@ -7,6 +7,6 @@
   "falsification_criteria": "A commit-keyed reconstruction finds a missing/duplicate pair, a row-level tests = new + decisions violation, different new-test counts between files, or aggregate totals that do not equal the stated counts.",
   "id": "CIR-01-C002",
   "review_refs": [],
-  "statement": "At cic-primitive-forms revision 5531111278ec6cf78a2c5446a46b1f9c1d210524, the historical observed-kernel dataset contains 29,096 test-decision units across 113 commit pairs: 23,168 REUSE_ELIGIBLE, 3,515 RERUN_REQUIRED, 1,896 UNVERIFIABLE and 517 new tests without prior evidence. REUSE_ELIGIBLE is 79.63% of all units or 81.07% of decision-bearing units.",
+  "statement": "At cic-primitive-forms revision 5531111278ec6cf78a2c5446a46b1f9c1d210524, the historical observed-kernel dataset contains 29,096 test units across 113 commit pairs: 23,168 REUSE_ELIGIBLE, 3,515 RERUN_REQUIRED, 1,896 UNVERIFIABLE and 517 new tests without prior evidence. Of the 28,579 decision-bearing units, REUSE_ELIGIBLE is 81.07%; it is 79.63% of all 29,096 test units.",
   "status": "proposed"
 }

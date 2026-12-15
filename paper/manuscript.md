@@ -189,7 +189,7 @@ The byte digests below are SHA-256 over files retrieved from the pinned source c
 | Observed kernel | `lab/results/kernel-backtest-both-observed-314475ab14e0.json`; 113 rows | 32,656 | `09b120e403a17fa1da75aa04b04ee1d5f9b15a48f656f993319996479430f349` |
 | Observed shadow check | `lab/results/shadow-check-both-314475ab14e0.json` | 423 | `239fe68563448b37d21f6113bd27278a38ec2c68e887d92c239adfadf58a9677` |
 | Go corrected-kernel mutant shadow | `lab/results/mutant-shadow-fixed-c70bea9.json.gz`; 329 mutants | 264,236 | `bac2ab17f7b0b7f374217d9b835ba93aa59156f14f468ceb435fcb5bf40a3ea6` |
-| Go legacy-control mutant shadow | `lab/results/mutant-shadow-control-c70bea9.json.gz` | 262,922 | `026471d0ac04a5ca8846d616ceaa26f8fb7705cf82a8fee9f773861d8217e1` |
+| Go legacy-control mutant shadow | `lab/results/mutant-shadow-control-c70bea9.json.gz` | 262,922 | `026471d0ac04a5ca8846d61667ceaa26f8fb7705cf82a8fee9f773861d8217e1` |
 | Rust corrected-kernel mutant shadow | `lab/results/mutant-shadow-rust-fixed-c70bea9.json.gz`; 106 mutants | 145,340 | `39d8a75d389dd4aab6ff47940adf52f9ac5cec54d415895bf81193797328c110` |
 | Rust legacy-control mutant shadow | `lab/results/mutant-shadow-rust-control-c70bea9.json.gz` | 64,282 | `b157af95ade6d91d513ea58e3216f87b806b25c859fc61709415068e4b7292e9` |
 
