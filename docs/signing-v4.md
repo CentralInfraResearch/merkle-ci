@@ -1,7 +1,7 @@
 # CIC commit-signature v4
 
 This repository adopts the CIC `cic-tree-manifest/v4` commit-signing method from
-`CentralInfraCore/base-repo@71db9d354857ca7598fe3d808fe4721824935649`.
+`CentralInfraCore/base-repo@7297d5f58e3ad36bfdaee5cd8f12a1d923db93bd`.
 The corresponding source and implementation SHA-256 values, adaptations, and
 MIT license are recorded in `tools/signing-v4/source-provenance.json`.
 
