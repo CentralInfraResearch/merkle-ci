@@ -12,6 +12,10 @@ concurrency:
   group: research-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  signature-integrity-v4:
+    uses: CentralInfraResearch/.github/.github/workflows/signature-integrity-v4.yml@46b957d63fefc2588023c5ed4fe878931e38302f
+    permissions:
+      contents: read
   integrity:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
