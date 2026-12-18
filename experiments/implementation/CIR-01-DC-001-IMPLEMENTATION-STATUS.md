@@ -112,7 +112,54 @@ The first new filesystem-probe control initially failed because `Path.exists()` 
 
 At that HEAD, GitHub Actions reported 37/37 local prototype regressions PASS. The pinned accepted Core ran its 24-test regression suite and 18 targeted mutations successfully. This confirms only these synthetic controls and does not complete the collector/tracer readiness gates listed above.
 
+## P2 synthetic conformance follow-up
+
+The focused P2 work adds a create-once decision-packet writer and targeted
+controls for deterministic packet bytes/digest, attempted packet replacement,
+shared profile/suite changes, a referenced but unmapped wheel member, and
+post-decision traces exposing omitted file, subprocess, clock, entropy, or
+network inputs. The accepted EXP-001 v1.2.0 and DC-001 v1.1.0 files remain
+unchanged and their SHA-256 digests are recorded in
+`CIR-01-DC-001-SYNTHETIC-CONFORMANCE-001.md`.
+
+The focused synthetic run reported 24/24 PASS under Python 3.14.4 and pytest
+8.4.2 with the pinned direct dependencies. One initial attempt did not execute
+the synthetic integration fixture because pytest was absent; the rerun after
+installing the pinned dependencies passed. Hosted CI under the repository's
+pinned Python 3.13.7 runtime remains the exact-HEAD acceptance gate.
+
+This follow-up does not close study readiness. The collector, independently
+verified exhaustive wheel inventory, complete real-runtime trace provenance,
+and measured cost instrumentation remain incomplete. No external-project
+source, tests, outcomes, CI, or commit-pair data were inspected or executed;
+no Click measurement or claim promotion occurred.
+
 The later snapshot-artifact workflow is in a separate draft PR #7. It pins the P1 Research CI Core draft at `ec140b9991b9b4c57af997a490928a90a230356e`; that does not change the accepted dependency pin used by this prototype.
+
+## EXP-001 v1.2.0 post-validation conformance correction
+
+At the request for Merkle CI #20, `validate_prediction` was corrected so the
+post-decision evidence-validity verdict (`VALID`/`INVALID`/`UNVERIFIABLE`) and
+the stable empirical outcome comparison (`AGREEMENT`/`FALSE_REUSE`/
+`UNVERIFIABLE`) are computed independently. Validation schema v2 accepts three
+trace records and three terminal-result records per reused test. Parent result
+runs are copied into the sealed decision packet when supplied by the
+integrity-bound parent input; the prediction remains unchanged during
+post-validation.
+
+The summary reports every `REUSE` in the validity denominator, partitions that
+denominator by validity, and separately counts invalid reuse. Its empirical
+denominator includes only reuse decisions with stable parent and child
+terminal outcomes. False reuse is the stable differing-outcome count divided
+by that empirical denominator. Missing or unstable outcomes remain empirical
+`UNVERIFIABLE`; they are not treated as trace gaps. Synthetic tests cover
+equal and different stable outcomes under each of the three validity verdicts,
+incomplete and unstable parent/child outcomes, and independent trace gaps.
+
+The implementation does not collect or prove complete suite-level normalized
+test-ID vectors across isolated executions. The controls establish only the
+per-test synthetic semantics and arithmetic; no external project data was
+accessed, and no scientific claim or protocol was changed.
 
 ## Synthetic decision-path result
 
