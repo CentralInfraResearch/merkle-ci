@@ -30,13 +30,26 @@ def member(path, source, source_bytes, member_bytes=None):
             "source_sha256": sha(source_bytes)}
 
 
-def test_record(test_id, source_path, source_bytes, package_ref, status="PASSED"):
+def result_runs(test_id, statuses):
+    return [{"run": index, "status": status,
+             "result_sha256": sha(f"{test_id}:run:{index}:{status}")}
+            for index, status in enumerate(statuses, start=1)]
+
+
+def trace_runs(test_id, inputs_by_run, coverages=None):
+    coverages = coverages or ["complete"] * len(inputs_by_run)
+    return [{"run": index, "trace_coverage": coverage, "inputs": inputs}
+            for index, (coverage, inputs) in enumerate(zip(coverages, inputs_by_run), start=1)]
+
+
+def make_test_record(test_id, source_path, source_bytes, package_ref, status="PASSED"):
+    runs = result_runs(test_id, [status] * dc.VALIDATION_REPETITIONS)
     return {"test_id": test_id, "supported": True,
             "files": [{"path": source_path, "mode": 0o100644,
                        "sha256": sha(source_bytes)}],
             "package_members": [package_ref], "pre_inputs": {},
             "complete": True, "status": status, "node_id": test_id,
-            "result_sha256": sha(test_id + status)}
+            "result_sha256": dc.digest(runs), "result_runs": runs}
 
 
 def child_record(test_id, source_path, source_bytes, package_ref):
@@ -61,8 +74,8 @@ def inputs():
               "trace": {"coverage": "complete", "sha256": sha("trace"),
                         "policy_sha256": sha("trace-policy"),
                         "tests": {"test_p": {}, "test_q": {}}},
-              "tests": {"test_p": test_record("test_p", "src/p.py", pmod, "pkg/p.py"),
-                        "test_q": test_record("test_q", "src/q.py", qmod, "pkg/q.py")}}
+              "tests": {"test_p": make_test_record("test_p", "src/p.py", pmod, "pkg/p.py"),
+                        "test_q": make_test_record("test_q", "src/q.py", qmod, "pkg/q.py")}}
     child = {"schema": dc.SCHEMA, "revision": "2" * 40,
              "suite_sha256": sha("suite"), "profile_sha256": sha("profile"),
              "uv_lock_sha256": sha("uv-lock"), "build_lock_sha256": sha("build-lock"),
@@ -188,17 +201,152 @@ class PredictiveClosureTests(unittest.TestCase):
         prediction = dc.predict(parent, child)
         before = copy.deepcopy(prediction)
         validation = {"schema": dc.VALIDATION_SCHEMA, "child_revision": child["revision"],
-                      "tests": {"test_p": {"trace_coverage": "complete",
-                                             "inputs": {"runtime:data.txt": {
-                                                 "state": "PINNED", "sha256": sha("new")}},
-                                             "status": "PASSED"}}}
+                      "tests": {"test_p": {
+                          "trace_runs": trace_runs("test_p", [{
+                              "runtime:data.txt": {"state": "PINNED", "sha256": sha("new")}
+                          }] * dc.VALIDATION_REPETITIONS),
+                          "result_runs": result_runs(
+                              "test_p", ["PASSED"] * dc.VALIDATION_REPETITIONS),
+                      }}}
         verdict = dc.validate_prediction(prediction, validation)
         self.assertEqual(verdict["verdicts"]["test_p"]["validity"], "INVALID")
-        self.assertEqual(verdict["verdicts"]["test_p"]["empirical"], "UNVERIFIABLE")
+        self.assertEqual(verdict["verdicts"]["test_p"]["empirical"], "AGREEMENT")
         self.assertEqual(prediction, before)
         self.assertNotIn("child_validation", inspect.signature(dc.predict).parameters)
         with self.assertRaises(TypeError):
             dc.predict(parent, child, validation)
+
+    def test_validity_and_empirical_axes_are_independent_for_all_outcome_pairs(self):
+        parent, child = inputs()
+        prediction = dc.predict(parent, child)
+        omitted = {"runtime:unlisted": {"state": "PINNED", "sha256": sha("unlisted")}}
+        for validity in ("VALID", "INVALID", "UNVERIFIABLE"):
+            for matches in (True, False):
+                with self.subTest(validity=validity, matches=matches):
+                    if validity == "VALID":
+                        traces = trace_runs("test_p", [{}] * dc.VALIDATION_REPETITIONS)
+                    elif validity == "INVALID":
+                        traces = trace_runs("test_p", [omitted] * dc.VALIDATION_REPETITIONS)
+                    else:
+                        traces = trace_runs(
+                            "test_p", [{}] * dc.VALIDATION_REPETITIONS,
+                            ["complete", "incomplete", "complete"])
+                    statuses = (["PASSED"] * dc.VALIDATION_REPETITIONS if matches
+                                else ["FAILED"] * dc.VALIDATION_REPETITIONS)
+                    verdict = dc.validate_prediction(prediction, {
+                        "schema": dc.VALIDATION_SCHEMA,
+                        "child_revision": child["revision"],
+                        "tests": {"test_p": {
+                            "trace_runs": traces,
+                            "result_runs": result_runs("test_p", statuses),
+                        }},
+                    })
+                    item = verdict["verdicts"]["test_p"]
+                    self.assertEqual(item["validity"], validity)
+                    self.assertEqual(item["empirical"], "AGREEMENT" if matches else "FALSE_REUSE")
+                    self.assertEqual(verdict["summary"]["empirical_denominator"], 1)
+                    self.assertEqual(verdict["summary"]["false_reuse_count"], int(not matches))
+
+    def test_incomplete_or_unstable_results_are_not_trace_gaps(self):
+        parent, child = inputs()
+        prediction = dc.predict(parent, child)
+        complete_traces = trace_runs("test_p", [{}] * dc.VALIDATION_REPETITIONS)
+        for statuses, reason in ((["PASSED", "PASSED"], "incomplete"),
+                                 (["PASSED", "PASSED", "FAILED"], "unstable")):
+            with self.subTest(reason=reason):
+                verdict = dc.validate_prediction(prediction, {
+                    "schema": dc.VALIDATION_SCHEMA,
+                    "child_revision": child["revision"],
+                    "tests": {"test_p": {
+                        "trace_runs": complete_traces,
+                        "result_runs": result_runs("test_p", statuses),
+                    }},
+                })
+                item = verdict["verdicts"]["test_p"]
+                self.assertEqual(item["validity"], "VALID")
+                self.assertEqual(item["validity_reason"], None)
+                self.assertEqual(item["empirical"], "UNVERIFIABLE")
+                self.assertIn(reason, item["empirical_reason"])
+                self.assertEqual(verdict["summary"]["empirical_denominator"], 0)
+                self.assertEqual(verdict["summary"]["false_reuse_count"], 0)
+
+        stable_runs = result_runs("test_p", ["PASSED"] * dc.VALIDATION_REPETITIONS)
+        gap = dc.validate_prediction(prediction, {
+            "schema": dc.VALIDATION_SCHEMA,
+            "child_revision": child["revision"],
+            "tests": {"test_p": {
+                "trace_runs": trace_runs("test_p", [{}] * 3,
+                                          ["complete", "incomplete", "complete"]),
+                "result_runs": stable_runs,
+            }},
+        })
+        self.assertEqual(gap["verdicts"]["test_p"]["validity"], "UNVERIFIABLE")
+        self.assertEqual(gap["verdicts"]["test_p"]["empirical"], "AGREEMENT")
+        self.assertEqual(gap["summary"]["empirical_denominator"], 1)
+
+        parent, child = inputs()
+        parent_runs = result_runs("test_p", ["PASSED", "FAILED", "PASSED"])
+        parent["tests"]["test_p"]["result_runs"] = parent_runs
+        parent["tests"]["test_p"]["result_sha256"] = dc.digest(parent_runs)
+        prediction = dc.predict(parent, child)
+        parent_unstable = dc.validate_prediction(prediction, {
+            "schema": dc.VALIDATION_SCHEMA,
+            "child_revision": child["revision"],
+            "tests": {"test_p": {
+                "trace_runs": complete_traces,
+                "result_runs": result_runs(
+                    "test_p", ["PASSED"] * dc.VALIDATION_REPETITIONS),
+            }},
+        })
+        self.assertEqual(parent_unstable["verdicts"]["test_p"]["validity"], "VALID")
+        self.assertEqual(parent_unstable["verdicts"]["test_p"]["empirical"], "UNVERIFIABLE")
+        self.assertIn("parent result for test_p repetitions unstable",
+                      parent_unstable["verdicts"]["test_p"]["empirical_reason"])
+        self.assertEqual(parent_unstable["summary"]["empirical_denominator"], 0)
+
+    def test_empirical_denominator_and_false_reuse_count_include_invalid_validity(self):
+        parent, child = inputs()
+        prediction = dc.predict(parent, child)
+        changed = {"runtime:omitted": {"state": "PINNED", "sha256": sha("omitted")}}
+        verdict = dc.validate_prediction(prediction, {
+            "schema": dc.VALIDATION_SCHEMA,
+            "child_revision": child["revision"],
+            "tests": {
+                "test_p": {
+                    "trace_runs": trace_runs("test_p", [{}] * 3),
+                    "result_runs": result_runs("test_p", ["PASSED"] * 3),
+                },
+                "test_q": {
+                    "trace_runs": trace_runs("test_q", [changed] * 3),
+                    "result_runs": result_runs("test_q", ["FAILED"] * 3),
+                },
+            },
+        })
+        summary = verdict["summary"]
+        self.assertEqual(summary["reuse_denominator"], 2)
+        self.assertEqual(summary["validity_counts"], {"VALID": 1, "INVALID": 1, "UNVERIFIABLE": 0})
+        self.assertEqual(summary["invalid_reuse_count"], 1)
+        self.assertEqual(summary["empirical_denominator"], 2)
+        self.assertEqual(summary["false_reuse_count"], 1)
+        self.assertEqual(summary["false_reuse_rate"], 0.5)
+
+        unstable = dc.validate_prediction(prediction, {
+            "schema": dc.VALIDATION_SCHEMA,
+            "child_revision": child["revision"],
+            "tests": {
+                "test_p": {
+                    "trace_runs": trace_runs("test_p", [{}] * 3),
+                    "result_runs": result_runs("test_p", ["PASSED"] * 3),
+                },
+                "test_q": {
+                    "trace_runs": trace_runs("test_q", [changed] * 3),
+                    "result_runs": result_runs("test_q", ["PASSED", "FAILED", "PASSED"]),
+                },
+            },
+        })
+        self.assertEqual(unstable["summary"]["empirical_denominator"], 1)
+        self.assertEqual(unstable["summary"]["false_reuse_count"], 0)
+        self.assertEqual(unstable["summary"]["empirical_unverifiable_count"], 1)
 
     def test_child_trace_exposes_each_preregistered_omitted_input_class(self):
         parent, child = inputs()
@@ -214,12 +362,15 @@ class PredictiveClosureTests(unittest.TestCase):
                     "schema": dc.VALIDATION_SCHEMA,
                     "child_revision": child["revision"],
                     "tests": {"test_p": {
-                        "trace_coverage": "complete",
-                        "inputs": {name: {"state": "PINNED", "sha256": sha(name)}},
-                        "status": "PASSED",
+                        "trace_runs": trace_runs("test_p", [{
+                            name: {"state": "PINNED", "sha256": sha(name)}
+                        }] * dc.VALIDATION_REPETITIONS),
+                        "result_runs": result_runs(
+                            "test_p", ["PASSED"] * dc.VALIDATION_REPETITIONS),
                     }},
                 })
                 self.assertEqual(result["verdicts"]["test_p"]["validity"], "INVALID")
+                self.assertEqual(result["verdicts"]["test_p"]["empirical"], "AGREEMENT")
                 self.assertEqual(prediction["decisions"]["test_p"]["decision"], "REUSE")
 
     def test_unmapped_or_incomplete_wheel_fails_closed(self):
@@ -295,14 +446,22 @@ class PredictiveClosureTests(unittest.TestCase):
     def test_complete_prior_failure_is_reused_only_as_failure(self):
         parent, child = inputs()
         parent["tests"]["test_p"]["status"] = "FAILED"
+        parent_runs = result_runs("test_p", ["FAILED"] * dc.VALIDATION_REPETITIONS)
+        parent["tests"]["test_p"]["result_runs"] = parent_runs
+        parent["tests"]["test_p"]["result_sha256"] = dc.digest(parent_runs)
         prediction = dc.predict(parent, child)
         self.assertEqual(prediction["decisions"]["test_p"]["prior_status"], "FAILED")
         validation = {"schema": dc.VALIDATION_SCHEMA, "child_revision": child["revision"],
-                      "tests": {"test_p": {"trace_coverage": "complete", "inputs": {},
-                                             "status": "FAILED"}}}
+                      "tests": {"test_p": {
+                          "trace_runs": trace_runs(
+                              "test_p", [{}] * dc.VALIDATION_REPETITIONS),
+                          "result_runs": result_runs(
+                              "test_p", ["FAILED"] * dc.VALIDATION_REPETITIONS),
+                      }}}
         self.assertEqual(dc.validate_prediction(prediction, validation)["verdicts"]["test_p"]["empirical"],
                          "AGREEMENT")
-        validation["tests"]["test_p"]["status"] = "PASSED"
+        validation["tests"]["test_p"]["result_runs"] = result_runs(
+            "test_p", ["PASSED"] * dc.VALIDATION_REPETITIONS)
         self.assertEqual(dc.validate_prediction(prediction, validation)["verdicts"]["test_p"]["empirical"],
                          "FALSE_REUSE")
 

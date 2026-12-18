@@ -62,6 +62,56 @@ The focused synthetic command reported **24/24 PASS**. This count includes the
 synthetic integration control. The wider repository CI is separately reported
 by the exact-HEAD GitHub Actions run linked from the draft PR.
 
+## P2 protocol-conformance correction: independent post-validation axes
+
+At the prior draft HEAD, `validate_prediction` coupled evidence validity to
+outcome evaluation: an absent/incomplete trace prevented empirical comparison,
+and a trace mismatch forced the empirical result to `UNVERIFIABLE`. That did
+not implement EXP-001 v1.2.0's separate validity and empirical axes. The
+correction changes only the implementation and synthetic validation schema;
+the accepted protocol, sealed prediction packet, original preregistered
+prediction, and claim status remain unchanged.
+
+Validation schema v2 represents three child trace runs separately from three
+terminal-result runs. For each `REUSE`, validity is `VALID` only when all three
+trace records are complete and equal the sealed dependency closure; a
+demonstrated omitted/different dependency is `INVALID`; a missing or incomplete
+trace without a demonstrated mismatch is `UNVERIFIABLE`. Independently,
+empirical evaluation compares the three parent terminal outcomes carried in
+the sealed prediction packet against the three child terminal outcomes.
+Exactly three present, well-formed runs with one repeated terminal status are
+stable. Missing/incomplete or disagreeing runs are empirical `UNVERIFIABLE`,
+with reasons distinct from trace gaps. Stable equal outcomes are `AGREEMENT`;
+stable different outcomes are `FALSE_REUSE`, including when the independent
+validity verdict is `INVALID` or `UNVERIFIABLE`.
+
+The protocol denominators are implemented directly: the validity denominator
+is every predicted `REUSE`, partitioned into `VALID`, `INVALID`, and
+`UNVERIFIABLE`; the empirical denominator is `REUSE` cases with stable parent
+and child outcomes (`AGREEMENT` plus `FALSE_REUSE`); and false-reuse rate is
+`FALSE_REUSE / empirical denominator`. Invalid reuse is reported separately
+as the `INVALID` validity count over all predicted `REUSE` decisions. Unstable or missing outcomes remain
+outside that empirical denominator and are counted as empirical
+`UNVERIFIABLE`. Tests include all six combinations of validity
+(`VALID`/`INVALID`/`UNVERIFIABLE`) and stable equal/different outcomes, plus
+independent incomplete/unstable parent and child results, incomplete traces,
+and an aggregate where an `INVALID` but empirically stable mismatch still
+counts as false reuse.
+
+After this correction, `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
+PYTHONDONTWRITEBYTECODE=1 /tmp/cir-p2-venv/bin/python -m pytest -q
+tests/test_dc_001.py` reported **26 passed**. `python3 -IB tools/validate.py`
+also passed. A local full `unittest discover -s tests` run reported 55 passed
+and one environment-dependent failure: the host's OS-trace bridge returned
+`UNVERIFIABLE` where that control requires `CAPTURED_SYNTHETIC`. The assertion
+was not weakened; hosted CI remains required.
+
+This remains a synthetic per-test evaluator. It does not collect or prove the
+complete suite's normalized test-ID vector across three isolated executions;
+therefore these controls validate the per-test protocol semantics and
+denominator arithmetic, not study readiness or real test stability. The
+accepted protocol files and their pinned digests above are unchanged.
+
 An additional local `unittest discover -s tests` run reported 52/53 passing;
 the existing `test_trace_prediction_bridge` control failed because this host's
 synthetic OS-trace capture returned `UNVERIFIABLE` rather than

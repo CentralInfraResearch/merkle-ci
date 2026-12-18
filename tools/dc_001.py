@@ -20,7 +20,9 @@ from typing import Any
 
 SCHEMA = "CIR-01-DC-001/decision-input-v1"
 PACKET_SCHEMA = "CIR-01-DC-001/prediction-v1"
-VALIDATION_SCHEMA = "CIR-01-DC-001/validation-v1"
+VALIDATION_SCHEMA = "CIR-01-DC-001/validation-v2"
+LEGACY_VALIDATION_SCHEMA = "CIR-01-DC-001/validation-v1"
+VALIDATION_REPETITIONS = 3
 HEX256 = re.compile(r"[0-9a-f]{64}\Z")
 HEX40 = re.compile(r"[0-9a-f]{40}\Z")
 GLOBAL_KEYS = ("suite_sha256", "profile_sha256", "uv_lock_sha256",
@@ -126,6 +128,27 @@ def _revision(value: Any, label: str) -> str:
     if type(value) is not str or not HEX40.fullmatch(value):
         fail(f"invalid commit SHA: {label}")
     return value
+
+
+def _result_runs(value: Any, label: str) -> tuple[str | None, str | None]:
+    """Return a stable three-run terminal status, or a specific gap reason."""
+    if type(value) is not list:
+        return None, f"{label} repetitions missing"
+    if len(value) != VALIDATION_REPETITIONS:
+        return None, f"{label} repetitions incomplete"
+    statuses = []
+    for index, run in enumerate(value, start=1):
+        if type(run) is not dict or set(run) != {"run", "status", "result_sha256"}:
+            return None, f"{label} repetition record malformed"
+        if (type(run["run"]) is not int or run["run"] != index
+                or type(run["status"]) is not str or run["status"] not in TERMINAL):
+            return None, f"{label} repetition record incomplete"
+        if type(run["result_sha256"]) is not str or not HEX256.fullmatch(run["result_sha256"]):
+            return None, f"{label} repetition digest invalid"
+        statuses.append(run["status"])
+    if len(set(statuses)) != 1:
+        return None, f"{label} repetitions unstable"
+    return statuses[0], None
 
 
 def _safe_path(value: Any, label: str) -> str:
@@ -550,13 +573,30 @@ def validate_decision_input(parent: dict[str, Any], child: dict[str, Any]) -> No
             expected_test_fields = {"test_id", "supported", "files", "package_members", "pre_inputs"}
             if label == "parent":
                 expected_test_fields |= {"complete", "status", "node_id", "result_sha256"}
-            if set(test) != expected_test_fields:
+            allowed_test_fields = {frozenset(expected_test_fields)}
+            if label == "parent":
+                allowed_test_fields.add(frozenset(expected_test_fields | {"result_runs"}))
+            if frozenset(test) not in allowed_test_fields:
                 fail(f"unknown or missing {label} test fields: {test_id}")
             if type(test.get("supported")) is not bool:
                 fail(f"missing static-analysis status: {test_id}")
             _file_list(test.get("files"), f"{label} {test_id} files")
             _package_content(item, test, f"{label} {test_id}")
             _input_bundle(test.get("pre_inputs", {}), f"{label} {test_id} pre_inputs")
+            if label == "parent" and "result_runs" in test:
+                if type(test["result_runs"]) is not list:
+                    fail(f"parent result runs must be an array: {test_id}")
+                if _hash(test.get("result_sha256"), "prior result") != digest(test["result_runs"]):
+                    fail(f"parent result-run digest mismatch: {test_id}")
+                # Validate records without requiring stability for a decision.
+                # Stability is an independent empirical-evaluation property.
+                for run in test["result_runs"]:
+                    if (type(run) is not dict
+                            or set(run) != {"run", "status", "result_sha256"}
+                            or type(run.get("run")) is not int
+                            or run.get("status") not in TERMINAL):
+                        fail(f"malformed parent result repetition: {test_id}")
+                    _hash(run.get("result_sha256"), f"parent result repetition {test_id}")
     if type(parent.get("evidence")) is not dict or type(parent["evidence"].get("complete")) is not bool:
         fail("invalid prior evidence record")
     if not parent["evidence"]["complete"]:
@@ -629,10 +669,20 @@ def predict(parent: dict[str, Any], child: dict[str, Any]) -> dict[str, Any]:
                                           "parent_fingerprint": parent_fp,
                                           "child_fingerprint": child_fp}
                 else:
-                    decisions[test_id] = {"decision": "REUSE", "reason": "complete matching pre-run fingerprint",
-                                          "fingerprint": child_fp,
-                                          "prior_status": previous["status"],
-                                          "dynamic_inputs": dynamic}
+                    reuse_decision = {
+                        "decision": "REUSE",
+                        "reason": "complete matching pre-run fingerprint",
+                        "fingerprint": child_fp,
+                        "prior_status": previous["status"],
+                        "dynamic_inputs": dynamic,
+                    }
+                    if "result_runs" in previous:
+                        # The parent run records are already covered by
+                        # parent_input_sha256. Carry them into the sealed packet
+                        # so post-decision empirical evaluation can test parent
+                        # stability without reopening or changing the prediction.
+                        reuse_decision["prior_result_runs"] = previous["result_runs"]
+                    decisions[test_id] = reuse_decision
         except (ValueError, KeyError, TypeError) as error:
             decisions[test_id] = {"decision": "UNVERIFIABLE", "reason": str(error)}
     payload = {
@@ -647,8 +697,10 @@ def predict(parent: dict[str, Any], child: dict[str, Any]) -> dict[str, Any]:
 
 
 def validate_prediction(packet: dict[str, Any], child_validation: dict[str, Any]) -> dict[str, Any]:
-    """Post-seal evaluator; returns verdicts separately and never mutates predictions."""
-    if packet.get("schema") != PACKET_SCHEMA or child_validation.get("schema") != VALIDATION_SCHEMA:
+    """Evaluate validity and empirical outcomes as independent post-seal axes."""
+    validation_schema = child_validation.get("schema")
+    if (packet.get("schema") != PACKET_SCHEMA
+            or validation_schema not in {VALIDATION_SCHEMA, LEGACY_VALIDATION_SCHEMA}):
         fail("unsupported validation packet schema")
     body = {k: v for k, v in packet.items() if k != "packet_sha256"}
     if _hash(packet.get("packet_sha256"), "prediction packet") != digest(body):
@@ -663,28 +715,96 @@ def validate_prediction(packet: dict[str, Any], child_validation: dict[str, Any]
         if prediction["decision"] != "REUSE":
             continue
         observed = observations.get(test_id)
-        if type(observed) is not dict or observed.get("trace_coverage") != "complete":
-            verdicts[test_id] = {"validity": "UNVERIFIABLE", "empirical": "UNVERIFIABLE",
-                                 "reason": "missing or incomplete child validation trace"}
-            continue
-        actual = _input_bundle(observed.get("inputs"), f"child validation {test_id}")
+        # Axis 1: did post-decision trace evidence validate the sealed closure?
+        trace_runs = []
+        if type(observed) is dict:
+            if validation_schema == LEGACY_VALIDATION_SCHEMA:
+                # Legacy one-run packets remain readable, but cannot establish
+                # three-run empirical stability.
+                trace_runs = [{"run": 1,
+                               "trace_coverage": observed.get("trace_coverage"),
+                               "inputs": observed.get("inputs")}]
+            elif type(observed.get("trace_runs")) is list:
+                trace_runs = observed["trace_runs"]
+
+        trace_incomplete = len(trace_runs) != VALIDATION_REPETITIONS
+        trace_mismatch = False
         expected = prediction.get("dynamic_inputs", {})
-        missing_or_extra = actual != expected
-        if missing_or_extra:
-            verdicts[test_id] = {"validity": "INVALID", "empirical": "UNVERIFIABLE",
-                                 "reason": "child trace differs from sealed dependency set"}
-            continue
-        parent_status = prediction.get("prior_status")
-        child_status = observed.get("status")
-        if child_status not in TERMINAL:
-            verdicts[test_id] = {"validity": "UNVERIFIABLE", "empirical": "UNVERIFIABLE",
-                                 "reason": "missing child terminal result"}
+        for index, trace_run in enumerate(trace_runs, start=1):
+            if (type(trace_run) is not dict
+                    or set(trace_run) != {"run", "trace_coverage", "inputs"}
+                    or type(trace_run.get("run")) is not int
+                    or trace_run.get("run") != index
+                    or trace_run.get("trace_coverage") != "complete"):
+                trace_incomplete = True
+                continue
+            try:
+                actual = _input_bundle(trace_run.get("inputs"),
+                                       f"child validation trace {test_id} run {index}")
+            except (ValueError, KeyError, TypeError):
+                trace_incomplete = True
+                continue
+            if actual != expected:
+                trace_mismatch = True
+
+        if trace_mismatch:
+            validity, validity_reason = "INVALID", "child trace differs from sealed dependency set"
+        elif trace_incomplete:
+            validity, validity_reason = "UNVERIFIABLE", "child validation trace repetitions missing or incomplete"
         else:
-            verdicts[test_id] = {"validity": "VALID",
-                                 "empirical": "AGREEMENT" if child_status == parent_status else "FALSE_REUSE",
-                                 "child_status": child_status}
-    return {"schema": "CIR-01-DC-001/post-validation-v1",
-            "prediction_packet_sha256": packet["packet_sha256"], "verdicts": verdicts}
+            validity, validity_reason = "VALID", None
+
+        # Axis 2: do stable parent and child terminal outcomes agree? This is
+        # evaluated even when Axis 1 is INVALID or UNVERIFIABLE.
+        parent_status, parent_result_reason = _result_runs(
+            prediction.get("prior_result_runs"), f"parent result for {test_id}")
+        child_status, child_result_reason = _result_runs(
+            observed.get("result_runs") if type(observed) is dict else None,
+            f"child result for {test_id}")
+        if parent_result_reason:
+            empirical, empirical_reason = "UNVERIFIABLE", parent_result_reason
+        elif child_result_reason:
+            empirical, empirical_reason = "UNVERIFIABLE", child_result_reason
+        elif parent_status != prediction.get("prior_status"):
+            empirical, empirical_reason = "UNVERIFIABLE", "parent stable result conflicts with sealed prior status"
+        elif child_status == parent_status:
+            empirical, empirical_reason = "AGREEMENT", None
+        else:
+            empirical, empirical_reason = "FALSE_REUSE", None
+
+        verdicts[test_id] = {
+            "validity": validity,
+            "validity_reason": validity_reason,
+            "empirical": empirical,
+            "empirical_reason": empirical_reason,
+            "parent_stable_status": parent_status,
+            "child_stable_status": child_status,
+        }
+
+    reuse_ids = {test_id for test_id, prediction in packet["decisions"].items()
+                 if prediction.get("decision") == "REUSE"}
+    validity_counts = {status: sum(v["validity"] == status for v in verdicts.values())
+                       for status in ("VALID", "INVALID", "UNVERIFIABLE")}
+    empirical_denominator = sum(v["empirical"] in {"AGREEMENT", "FALSE_REUSE"}
+                                for v in verdicts.values())
+    false_reuse_count = sum(v["empirical"] == "FALSE_REUSE" for v in verdicts.values())
+    return {
+        "schema": "CIR-01-DC-001/post-validation-v2",
+        "prediction_packet_sha256": packet["packet_sha256"],
+        "verdicts": verdicts,
+        "summary": {
+            "reuse_denominator": len(reuse_ids),
+            "validity_counts": validity_counts,
+            "invalid_reuse_count": validity_counts["INVALID"],
+            "empirical_denominator": empirical_denominator,
+            "empirical_agreement_count": sum(v["empirical"] == "AGREEMENT" for v in verdicts.values()),
+            "false_reuse_count": false_reuse_count,
+            "false_reuse_rate": (false_reuse_count / empirical_denominator
+                                  if empirical_denominator else None),
+            "empirical_unverifiable_count": sum(v["empirical"] == "UNVERIFIABLE"
+                                                 for v in verdicts.values()),
+        },
+    }
 
 
 def summarize_cost(rows: list[dict[str, Any]],

@@ -136,6 +136,31 @@ no Click measurement or claim promotion occurred.
 
 The later snapshot-artifact workflow is in a separate draft PR #7. It pins the P1 Research CI Core draft at `ec140b9991b9b4c57af997a490928a90a230356e`; that does not change the accepted dependency pin used by this prototype.
 
+## EXP-001 v1.2.0 post-validation conformance correction
+
+At the request for Merkle CI #20, `validate_prediction` was corrected so the
+post-decision evidence-validity verdict (`VALID`/`INVALID`/`UNVERIFIABLE`) and
+the stable empirical outcome comparison (`AGREEMENT`/`FALSE_REUSE`/
+`UNVERIFIABLE`) are computed independently. Validation schema v2 accepts three
+trace records and three terminal-result records per reused test. Parent result
+runs are copied into the sealed decision packet when supplied by the
+integrity-bound parent input; the prediction remains unchanged during
+post-validation.
+
+The summary reports every `REUSE` in the validity denominator, partitions that
+denominator by validity, and separately counts invalid reuse. Its empirical
+denominator includes only reuse decisions with stable parent and child
+terminal outcomes. False reuse is the stable differing-outcome count divided
+by that empirical denominator. Missing or unstable outcomes remain empirical
+`UNVERIFIABLE`; they are not treated as trace gaps. Synthetic tests cover
+equal and different stable outcomes under each of the three validity verdicts,
+incomplete and unstable parent/child outcomes, and independent trace gaps.
+
+The implementation does not collect or prove complete suite-level normalized
+test-ID vectors across isolated executions. The controls establish only the
+per-test synthetic semantics and arithmetic; no external project data was
+accessed, and no scientific claim or protocol was changed.
+
 ## Synthetic decision-path result
 
 At topic revision `7b475a6890a01a14871d5a37bc32d9f44117c886`, CI [49170546673](https://github.com/CentralInfraResearch/merkle-ci/actions/runs/49170546673) passed the new bounded synthetic positive/negative control: a byte-verified static closure and test-oracle closed-world receipt yield `REUSE` for an unchanged child; changing the imported source yields a pre-execution `RERUN`, followed by the expected failing child run. The test disables Python bytecode caching to ensure the rewritten source is executed. Earlier failures and their corrections are retained in [CIR-01-TRACER-ELIGIBILITY-001](../evidence/CIR-01-TRACER-ELIGIBILITY-001.md).
