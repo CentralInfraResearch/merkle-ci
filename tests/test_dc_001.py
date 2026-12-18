@@ -157,6 +157,16 @@ class PredictiveClosureTests(unittest.TestCase):
         result = dc.predict(parent, child)
         self.assertEqual({x["decision"] for x in result["decisions"].values()}, {"RERUN"})
 
+    def test_shared_profile_and_suite_changes_rerun_each_affected_test(self):
+        for field in ("profile_sha256", "suite_sha256"):
+            with self.subTest(field=field):
+                parent, child = inputs()
+                child[field] = sha("changed " + field)
+                result = dc.predict(parent, child)
+                self.assertEqual(
+                    {item["decision"] for item in result["decisions"].values()},
+                    {"RERUN"})
+
     def test_missing_prechild_binding_for_parent_input_is_unverifiable(self):
         parent, child = inputs()
         parent["trace"]["tests"]["test_p"] = {
@@ -190,6 +200,28 @@ class PredictiveClosureTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             dc.predict(parent, child, validation)
 
+    def test_child_trace_exposes_each_preregistered_omitted_input_class(self):
+        parent, child = inputs()
+        prediction = dc.predict(parent, child)
+        omitted = (
+            "runtime:file:omitted.txt", "runtime:subprocess:input",
+            "runtime:clock:wall", "runtime:entropy:bytes",
+            "runtime:network:socket",
+        )
+        for name in omitted:
+            with self.subTest(name=name):
+                result = dc.validate_prediction(prediction, {
+                    "schema": dc.VALIDATION_SCHEMA,
+                    "child_revision": child["revision"],
+                    "tests": {"test_p": {
+                        "trace_coverage": "complete",
+                        "inputs": {name: {"state": "PINNED", "sha256": sha(name)}},
+                        "status": "PASSED",
+                    }},
+                })
+                self.assertEqual(result["verdicts"]["test_p"]["validity"], "INVALID")
+                self.assertEqual(prediction["decisions"]["test_p"]["decision"], "REUSE")
+
     def test_unmapped_or_incomplete_wheel_fails_closed(self):
         parent, child = inputs()
         parent["wheel"]["inventory_complete"] = False
@@ -207,6 +239,12 @@ class PredictiveClosureTests(unittest.TestCase):
         result = dc.predict(parent, child)
         self.assertTrue(all(x["decision"] == "UNVERIFIABLE"
                             for x in result["decisions"].values()))
+
+    def test_test_reference_to_unmapped_wheel_member_fails_closed(self):
+        parent, child = inputs()
+        child["tests"]["test_p"]["package_members"] = ["pkg/missing.py"]
+        result = dc.predict(parent, child)
+        self.assertEqual(result["decisions"]["test_p"]["decision"], "UNVERIFIABLE")
 
     def test_generated_member_is_bound_to_all_source_inputs(self):
         parent, child = inputs()
@@ -270,7 +308,23 @@ class PredictiveClosureTests(unittest.TestCase):
 
     def test_prediction_deterministic(self):
         parent, child = inputs()
-        self.assertEqual(dc.predict(parent, child), dc.predict(parent, child))
+        first = dc.predict(parent, child)
+        second = dc.predict(parent, child)
+        self.assertEqual(first, second)
+        self.assertEqual(first["packet_sha256"], dc.digest({
+            key: value for key, value in first.items() if key != "packet_sha256"}))
+        self.assertEqual(dc.canonical_bytes(first), dc.canonical_bytes(second))
+
+    def test_prediction_output_is_created_once_and_not_overwritten(self):
+        packet = dc.predict(*inputs())
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "decision.json"
+            dc.write_sealed_packet_once(output, packet)
+            original = output.read_bytes()
+            altered = {**packet, "decisions": {"test_p": {"decision": "RERUN"}}}
+            with self.assertRaises(FileExistsError):
+                dc.write_sealed_packet_once(output, altered)
+            self.assertEqual(output.read_bytes(), original)
 
     def test_child_result_or_trace_fields_are_rejected_before_prediction(self):
         parent, child = inputs()
@@ -305,6 +359,8 @@ class PredictiveClosureTests(unittest.TestCase):
         summary = dc.summarize_cost([row], {edge: packet})
         self.assertEqual(summary["decision_cost_seconds"], 14)
         self.assertEqual(summary["validation_cost_seconds"], 60)
+        self.assertEqual(summary["decision_cost_components_seconds"],
+                         {key: 1.0 for key in dc.COST_KEYS})
         self.assertEqual(summary["net_estimated_saving_seconds"], -4)
         self.assertEqual(summary["edge_denominator"], 1)
 

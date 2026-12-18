@@ -11,6 +11,7 @@ import ast
 import hashlib
 import json
 import math
+import os
 import re
 import sys
 import unicodedata
@@ -93,6 +94,26 @@ def canonical_bytes(value: Any) -> bytes:
 
 def digest(value: Any) -> str:
     return hashlib.sha256(canonical_bytes(value)).hexdigest()
+
+
+def write_sealed_packet_once(path: Path, packet: dict[str, Any]) -> None:
+    """Create the canonical decision packet without replacing an earlier seal.
+
+    The digest detects later modification; exclusive creation prevents a second
+    decision invocation from silently replacing the first packet at that path.
+    This is an integrity guard, not an OS-level immutable-storage guarantee.
+    """
+    data = canonical_bytes(packet) + b"\n"
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    try:
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+    except Exception:
+        # Keep a partial file as a failed seal. A later invocation must choose a
+        # new path after inspecting/removing it explicitly; never overwrite it.
+        raise
 
 
 def _hash(value: Any, label: str) -> str:
@@ -745,7 +766,7 @@ def main() -> None:
     args = parser.parse_args()
     try:
         packet = predict(load_json(args.parent), load_json(args.child))
-        args.output.write_bytes(canonical_bytes(packet) + b"\n")
+        write_sealed_packet_once(args.output, packet)
         print(f"SEALED {packet['packet_sha256']}")
     except (ValueError, OSError, KeyError, TypeError) as error:
         print(f"UNVERIFIABLE: {error}", file=sys.stderr)
