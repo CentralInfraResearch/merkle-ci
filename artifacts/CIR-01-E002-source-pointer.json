@@ -1,0 +1,23 @@
+{
+  "evidence_family": "C1-historical-lab",
+  "evidence_id": "CIR-01-E002",
+  "integrity_note": "The evidence record SHA-256 covers this pointer JSON. source_artifact_sha256, when known, covers the separately identified upstream source bytes.",
+  "measurement_unit": "113 commit-pair rows; test-decision units",
+  "raw_bytes_in_this_repository": false,
+  "redistribution": "pointer only; upstream raw bytes are not copied",
+  "schema": "cir-evidence-pointer/1",
+  "source": {
+    "artifact_id": null,
+    "code_under_test_revision": null,
+    "commit": "5531111278ec6cf78a2c5446a46b1f9c1d210524",
+    "path": "lab/results/backtest-314475ab14e0.json",
+    "repository": "CentralInfraCore/cic-primitive-forms",
+    "run_id": null,
+    "url": "https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/backtest-314475ab14e0.json"
+  },
+  "source_artifact_note": null,
+  "source_artifact_sha256": "5c78271c1d4e9c075d5c31b5a820d6341f6356a7bcfd77e8d54b4d4dd95e36b6",
+  "source_git_blob_sha": null,
+  "source_license_status": "Apache-2.0 at the pinned source revision",
+  "topic": "CIR-01"
+}
