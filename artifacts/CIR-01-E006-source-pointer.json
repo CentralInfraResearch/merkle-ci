@@ -1,0 +1,23 @@
+{
+  "evidence_family": "C1-injected-failure",
+  "evidence_id": "CIR-01-E006",
+  "integrity_note": "The evidence record SHA-256 covers this pointer JSON. source_artifact_sha256, when known, covers the separately identified upstream source bytes.",
+  "measurement_unit": "Go mutant × stable-failing test pair; corrected model",
+  "raw_bytes_in_this_repository": false,
+  "redistribution": "pointer only; upstream raw bytes are not copied",
+  "schema": "cir-evidence-pointer/1",
+  "source": {
+    "artifact_id": null,
+    "code_under_test_revision": "c70bea9314ae59947a963397c7231154f5b79237",
+    "commit": "5531111278ec6cf78a2c5446a46b1f9c1d210524",
+    "path": "lab/results/mutant-shadow-fixed-c70bea9.json.gz",
+    "repository": "CentralInfraCore/cic-primitive-forms",
+    "run_id": null,
+    "url": "https://github.com/CentralInfraCore/cic-primitive-forms/blob/5531111278ec6cf78a2c5446a46b1f9c1d210524/lab/results/mutant-shadow-fixed-c70bea9.json.gz"
+  },
+  "source_artifact_note": null,
+  "source_artifact_sha256": "bac2ab17f7b0b7f374217d9b835ba93aa59156f14f468ceb435fcb5bf40a3ea6",
+  "source_git_blob_sha": null,
+  "source_license_status": "Apache-2.0 at the pinned source revision",
+  "topic": "CIR-01"
+}

@@ -1,0 +1,9 @@
+{
+  "description": "Version-pinned source pointer; this repository contains metadata only. Upstream raw SHA-256: 026471d0ac04a5ca8846d61667ceaa26f8fb7705cf82a8fee9f773861d8217e1. License: Apache-2.0 at the pinned source revision.",
+  "id": "CIR-01-E005",
+  "kind": "measurement",
+  "path": "artifacts/CIR-01-E005-source-pointer.json",
+  "sha256": "c9c0ac4f076669745ba4444885c0bcb6d7fcf89ec659a5add8bf031f2d555919",
+  "source_commit": "5531111278ec6cf78a2c5446a46b1f9c1d210524",
+  "source_repository": "CentralInfraCore/cic-primitive-forms"
+}
