@@ -284,7 +284,10 @@ def static_closure(root: Path, test_path: str,
             if isinstance(imported, ast.Import):
                 module = [alias.name for alias in imported.names]
             elif isinstance(imported, ast.ImportFrom):
-                module = [imported.module or ""]
+                # Relative imports are resolved against the local package below.
+                # Treating their module token as an external top-level import
+                # incorrectly rejects routine forms such as `from .value import x`.
+                module = [] if imported.level else [imported.module or ""]
             if module is not None:
                 for imported_name in module:
                     root_name = imported_name.split(".", 1)[0]

@@ -73,16 +73,18 @@ def collect(root: Path, output: Path, *, pytest_bin: str = "pytest",
     # The source tree is read-only, network namespace is absent, and only the
     # dedicated output directory is writable.  Plugin autoload is disabled so
     # undeclared ambient plugins cannot silently alter collection.
+    out_mount = "/tmp/out"
     inner = [strace_path, "-f", "-qq", "-e", "trace=%file,%process,%network,%clock",
-             "-o", "/out/collection.strace", pytest_path, "--collect-only", "-q",
+             "-o", f"{out_mount}/collection.strace", pytest_path, "--collect-only", "-q",
              "-p", "dc001_collect_plugin"]
     command = [bwrap_path, "--die-with-parent", "--unshare-net", "--ro-bind", "/", "/",
                "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp",
-               "--bind", str(output), "/out", "--ro-bind", str(root), "/project",
-               "--chdir", "/project", "--setenv", "PYTHONPATH", "/out",
+               "--dir", out_mount, "--bind", str(output), out_mount,
+               "--ro-bind", str(root), "/project",
+               "--chdir", "/project", "--setenv", "PYTHONPATH", f"{out_mount}:/project",
                "--setenv", "PYTEST_DISABLE_PLUGIN_AUTOLOAD", "1",
-               "--setenv", "DC001_COLLECTION_OUT", "/out/collection.json",
-               "--setenv", "DC001_COLLECTION_STATUS", "/out/collection-status.json",
+               "--setenv", "DC001_COLLECTION_OUT", f"{out_mount}/collection.json",
+               "--setenv", "DC001_COLLECTION_STATUS", f"{out_mount}/collection-status.json",
                "--", *inner]
     started = time.monotonic()
     completed = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE,

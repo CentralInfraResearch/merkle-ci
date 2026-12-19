@@ -166,3 +166,26 @@ accessed, and no scientific claim or protocol was changed.
 At topic revision `7b475a6890a01a14871d5a37bc32d9f44117c886`, CI [49170546673](https://github.com/CentralInfraResearch/merkle-ci/actions/runs/49170546673) passed the new bounded synthetic positive/negative control: a byte-verified static closure and test-oracle closed-world receipt yield `REUSE` for an unchanged child; changing the imported source yields a pre-execution `RERUN`, followed by the expected failing child run. The test disables Python bytecode caching to ensure the rewritten source is executed. Earlier failures and their corrections are retained in [CIR-01-TRACER-ELIGIBILITY-001](../evidence/CIR-01-TRACER-ELIGIBILITY-001.md).
 
 This does not change study readiness. The complete-trace assertion remains synthetic, the runtime tracer reports `UNVERIFIABLE` and `prediction_eligible=false`, and external-project collection, independent trace provenance, full cost instrumentation, and candidate-specific validation remain incomplete. Click measurement remains HOLD.
+
+## P2.2 synthetic input construction (draft; not study-ready)
+
+`tools/build_inputs.py` derives a DC-001 decision input from a pytest
+collection report for a clean, exact-revision local synthetic Python project.
+It independently verifies the generated pure-Python wheel's `py3-none-any`
+tag, ZIP member inventory, `RECORD` byte digests and sizes, then compares
+extracted member bytes. Source members, profile/configuration files, lockfiles,
+dependency artifact bytes, and static-closure files are bound to Git blobs at
+the pinned project revision. Dependency identity and digests must agree across
+project declarations, `uv.lock`, the separate artifact lock, wheel metadata,
+and the committed artifact bytes. Incomplete or contradictory inputs fail
+closed before a decision-input file is emitted.
+
+The resulting document is passed to the existing `predict()` function; the
+predictor and accepted EXP-001/DC-001 protocol are unchanged. The builder is
+restricted to a deterministic local synthetic wheel format, does not execute
+installer/build hooks, and does not provide a general PEP 517 build or
+dependency resolver. The collector trace remains `UNVERIFIED`, and generated
+provenance always sets `prediction_eligible: false`. Synthetic REUSE/RERUN
+controls do not establish study readiness or real-world dependency
+completeness. The implementation and limits are detailed in
+`CIR-01-P2.2-INPUT-BUILDER-001.md`; issue #4 remains open.
