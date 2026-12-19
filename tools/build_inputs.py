@@ -453,19 +453,21 @@ def build_input(project_root: Path, output_dir: Path, *, pytest_bin: str = "pyte
             config_raw = _read_regular(root, relative)
             _assert_revision_file(root, revision, relative, config_raw)
             profile_files[relative] = sha256(config_raw)
-    python_version = sys.version.split()[0]
-    pytest_version = subprocess.run([pytest_bin, "--version"], check=True,
+    python_version = capture["tool_versions"].get("python") or sys.version.split()[0]
+    pytest_version = capture["tool_versions"].get("pytest") or subprocess.run(
+        [pytest_bin, "--version"], check=True, stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT, text=True).stdout.strip()
+    strace_version = capture["tool_versions"].get("strace") or subprocess.run(
+        [strace_bin, "--version"], check=True, stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT, text=True).stdout.splitlines()[0]
+    bwrap_version = (subprocess.run([bwrap_bin, "--version"], check=True,
                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                     text=True).stdout.strip()
-    strace_version = subprocess.run([strace_bin, "--version"], check=True,
-                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                    text=True).stdout.splitlines()[0]
-    bwrap_version = subprocess.run([bwrap_bin, "--version"], check=True,
-                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                   text=True).stdout.strip()
+                     if capture["tool_versions"].get("bubblewrap_executable") else None)
     profile = {"python": python_version, "pytest": pytest_version,
                "strace": strace_version, "bubblewrap": bwrap_version,
                "collector_schema": capture["schema"],
+               "collection_image_id": capture["tool_versions"].get("collection_image_id"),
                "collector_plugin_sha256": sha256(collect_profile.PLUGIN.encode()),
                "command": [pytest_bin, "--collect-only", "-q", "-p", "dc001_collect_plugin"],
                "plugin_autoload": False,

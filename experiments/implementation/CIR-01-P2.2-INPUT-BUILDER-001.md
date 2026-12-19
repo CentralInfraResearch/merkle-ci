@@ -49,19 +49,22 @@ but this synthetic control does not install or execute their code.
 The collection trace remains `UNVERIFIED`, and every generated provenance
 record says `prediction_eligible: false`. The collector records the network
 namespace inode, visible interfaces and IPv4/IPv6 route tables from inside the
-pytest process. Hosted CI creates a fresh network namespace with
-`unshare --user --map-root-user --net`, then asks bubblewrap to `--share-net`
-inside that already isolated namespace. This avoids bubblewrap's attempt to
-configure loopback in the runner's restricted namespace; the collector still
-fails closed unless its namespace differs from the host and exposes no
-non-loopback interfaces or routes. The decision integration test adds a
+pytest process. Hosted CI builds a dedicated runtime image, then executes the
+collector in a Docker container with `--network none`, a read-only root and
+project mount, dropped capabilities, and only the capture directory writable.
+The collector fails closed unless its namespace differs from the host and
+exposes no non-loopback interfaces or non-loopback routes. The isolated
+container may retain local loopback routes. This avoids both runner
+restrictions encountered with bubblewrap's loopback setup and the denied
+`unshare` UID-map operation, without granting the project network access. The
+decision integration test adds a
 separate, explicit closed-world synthetic parent receipt as test-oracle data.
 That receipt is not runtime trace evidence. In this host environment the
 kernel disables unprivileged user namespaces, so the local integration test
 uses a test-only adapter that invokes actual pytest collection on disposable
 synthetic fixtures while retaining `trace_completeness: UNVERIFIED`. Hosted CI
 sets `CIR01_REQUIRE_COLLECTION_CAPTURE=1` and must exercise the real
-network-unshared bubblewrap collector; the adapter cannot satisfy that gate.
+Docker `--network none` collector; the adapter cannot satisfy that gate.
 
 No external project, test source, result, CI run, commit-pair measurement,
 Click data or candidate outcome was accessed or executed. No performance,
@@ -71,9 +74,13 @@ are unchanged.
 
 ## Reproduction
 
-On the pinned hosted runtime, with pytest 8.4.2, `strace`, and bubblewrap:
+On the pinned hosted runtime image, with pytest 8.4.2 and `strace`:
 
 ```sh
+docker build --file tests/collection-runtime.Dockerfile --tag cir01-collection-runtime:ci .
+export CIR01_NETWORK_ISOLATION=docker-network-none
+export CIR01_COLLECTION_IMAGE=cir01-collection-runtime:ci
+export CIR01_REQUIRE_COLLECTION_CAPTURE=1
 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 \
   python -m unittest -v tests.test_collector tests.test_build_inputs
 python3 -IB tools/check_core.py
@@ -100,7 +107,7 @@ collection capture, and the deterministic project wheel. A failed gate exits
 | Requirement | Control | Expected result |
 |---|---|---|
 | Actual collected test inventory, sorted and unique | `test_real_collection_wheel_verification_and_unchanged_predictor_integration`; `test_collector_duplicate_or_inconsistent_inventory_fails_closed` | Exact pytest node IDs become the DC-001 `tests` keys; inconsistent inventory emits no input |
-| Existing isolated capture remains network-unshared and output-writable | `test_collection_capture_is_bound_but_never_prediction_eligible` | `/tmp/out` is created after `/tmp` tmpfs, bound writable; project stays read-only and network namespace unshared |
+| Isolated capture remains network-disabled and output-writable | collector positive control and hosted strict test | Docker `--network none`; network namespace differs from host, only loopback is visible, routes (if any) use loopback only; project is read-only and only `/tmp/out` is writable |
 | Byte-complete wheel tags and source binding | `test_wheel_record_detects_byte_mutation_and_duplicate_members`; end-to-end project wheel control | Duplicate members, bad RECORD/digests or source mismatch fail; each emitted source mapping is checked against the exact Git blob |
 | Dependency, profile and lock binding | `test_missing_dependency_artifact_and_uv_lock_conflict_fail_closed`; end-to-end profile digests | Actual artifact bytes, artifact lock, `uv.lock`, profile and build-lock digests are bound; disagreement fails closed |
 | Static closure integration with unchanged DC-001 predictor | end-to-end integration control | Unchanged relevant inputs yield synthetic REUSE; irrelevant package wheel change preserves REUSE; relevant imported source change yields RERUN; `predict()` AST matches main |
@@ -108,11 +115,13 @@ collection capture, and the deterministic project wheel. A failed gate exits
 
 ## Open validations
 
-- Hosted exact-HEAD CI must pass with the real parent-user-namespace plus
-  bubblewrap capture path. The local host cannot create the required user
-  namespace. The earlier hosted run failed because bubblewrap could not
-  configure loopback (`RTM_NEWADDR: Operation not permitted`); this was a
-  failed validation attempt, not a passing result.
+- Hosted exact-HEAD CI must pass using the Docker network-none collector. The
+  local test sandbox cannot start a Docker network-none container or create
+  the required namespace. The first hosted
+  attempt failed because bubblewrap could not configure loopback
+  (`RTM_NEWADDR: Operation not permitted`); the second showed that the runner
+  also denies creation of the user namespace (`uid_map: Operation not
+  permitted`). Both attempts were failed validation runs, not passing results.
 - Research Core stdio MCP is not present in the active tool/configuration set;
   the exact-main-revision pinned query remains `UNVERIFIED` until that service
   is available.

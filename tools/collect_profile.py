@@ -19,8 +19,9 @@ import time
 from typing import Any
 
 
-PLUGIN = r'''import json, os
+PLUGIN = r'''import json, os, sys
 from pathlib import Path
+import pytest
 def pytest_collection_finish(session):
     ids = sorted(item.nodeid for item in session.items)
     Path(os.environ["DC001_COLLECTION_OUT"]).write_text(
@@ -37,6 +38,8 @@ def pytest_sessionfinish(session, exitstatus):
         routes[path] = lines[1:] if lines is not None and lines else None
     Path(os.environ["DC001_COLLECTION_STATUS"]).write_text(
         json.dumps({"exitstatus": exitstatus, "collected": len(session.items),
+                    "python_version": sys.version.split()[0],
+                    "pytest_version": pytest.__version__,
                     "network_namespace": os.readlink("/proc/self/ns/net"),
                     "network_interfaces": interfaces, "network_routes": routes},
                    sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")
@@ -53,23 +56,65 @@ def git(root: Path, *args: str) -> str:
     return result.stdout.decode("utf-8", "strict").strip()
 
 
+def _routes_are_loopback_only(routes: Any) -> bool:
+    if (type(routes) is not dict
+            or set(routes) != {"/proc/net/route", "/proc/net/ipv6_route"}):
+        return False
+    for path, entries in routes.items():
+        if type(entries) is not list:
+            return False
+        for entry in entries:
+            if type(entry) is not str or not entry.split():
+                return False
+            fields = entry.split()
+            interface = fields[0] if path == "/proc/net/route" else fields[-1]
+            if interface != "lo":
+                return False
+    return True
+
+
 def collect(root: Path, output: Path, *, pytest_bin: str = "pytest",
             strace_bin: str = "strace", bwrap_bin: str = "bwrap") -> dict[str, Any]:
     root = root.resolve(strict=True)
     if not root.is_dir() or root.is_symlink():
         raise ValueError("project root must be a real directory")
     output.mkdir(parents=True, exist_ok=False)
-    pytest_path = shutil.which(pytest_bin)
-    strace_path = shutil.which(strace_bin)
-    bwrap_path = shutil.which(bwrap_bin)
-    if not (pytest_path and strace_path and bwrap_path):
-        raise RuntimeError("required collector tool unavailable")
     network_mode = os.environ.get("CIR01_NETWORK_ISOLATION", "bwrap")
-    if network_mode not in {"bwrap", "parent-user-netns"}:
+    if network_mode not in {"bwrap", "docker-network-none"}:
         raise ValueError(f"unsupported collection network isolation mode: {network_mode}")
-    unshare_path = shutil.which("unshare") if network_mode == "parent-user-netns" else None
-    if network_mode == "parent-user-netns" and unshare_path is None:
-        raise RuntimeError("unshare is required for parent-user-netns collection")
+    docker_path = shutil.which("docker") if network_mode == "docker-network-none" else None
+    image = os.environ.get("CIR01_COLLECTION_IMAGE") if network_mode == "docker-network-none" else None
+    if network_mode == "docker-network-none":
+        if not docker_path or not image:
+            raise RuntimeError("docker and CIR01_COLLECTION_IMAGE are required for docker-network-none")
+        inspect = subprocess.run([docker_path, "image", "inspect", "--format", "{{.Id}}", image],
+                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                 text=True, timeout=30, check=False)
+        if inspect.returncode != 0 or not inspect.stdout.strip().startswith("sha256:"):
+            raise RuntimeError("collection container image is missing or has no immutable image ID")
+        image_id = inspect.stdout.strip()
+        version = subprocess.run([docker_path, "run", "--rm", "--network", "none", "--read-only",
+                                  "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true",
+                                  image, "strace", "--version"], stdout=subprocess.PIPE,
+                                 stderr=subprocess.PIPE, text=True, timeout=30, check=False)
+        if version.returncode != 0 or not version.stdout.strip():
+            raise RuntimeError("cannot verify strace inside the isolated collection image")
+        strace_version = version.stdout.splitlines()[0]
+        pytest_path = "pytest"
+        strace_path = "strace"
+        bwrap_path = None
+        unshare_path = None
+    else:
+        pytest_path = shutil.which(pytest_bin)
+        strace_path = shutil.which(strace_bin)
+        bwrap_path = shutil.which(bwrap_bin)
+        if not (pytest_path and strace_path and bwrap_path):
+            raise RuntimeError("required collector tool unavailable")
+        image_id = None
+        unshare_path = None
+        version = subprocess.run([strace_path, "--version"], stdout=subprocess.PIPE,
+                                 stderr=subprocess.STDOUT, text=True, timeout=30, check=True)
+        strace_version = version.stdout.splitlines()[0]
 
     revision = git(root, "rev-parse", "HEAD")
     if len(revision) != 40 or any(c not in "0123456789abcdef" for c in revision):
@@ -93,18 +138,29 @@ def collect(root: Path, output: Path, *, pytest_bin: str = "pytest",
     inner = [strace_path, "-f", "-qq", "-e", "trace=%file,%process,%network,%clock",
              "-o", f"{out_mount}/collection.strace", pytest_path, "--collect-only", "-q",
              "-p", "dc001_collect_plugin"]
-    network_prefix = ([unshare_path, "--user", "--map-root-user", "--net"]
-                      if network_mode == "parent-user-netns" else [])
-    network_option = "--share-net" if network_mode == "parent-user-netns" else "--unshare-net"
-    command = [*network_prefix, bwrap_path, "--die-with-parent", network_option, "--ro-bind", "/", "/",
-               "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp",
-               "--dir", out_mount, "--bind", str(output), out_mount,
-               "--ro-bind", str(root), "/project",
-               "--chdir", "/project", "--setenv", "PYTHONPATH", f"{out_mount}:/project",
-               "--setenv", "PYTEST_DISABLE_PLUGIN_AUTOLOAD", "1",
-               "--setenv", "DC001_COLLECTION_OUT", f"{out_mount}/collection.json",
-               "--setenv", "DC001_COLLECTION_STATUS", f"{out_mount}/collection-status.json",
-               "--", *inner]
+    env_values = ["--setenv", "PYTHONPATH", f"{out_mount}:/project",
+                  "--setenv", "PYTEST_DISABLE_PLUGIN_AUTOLOAD", "1",
+                  "--setenv", "PYTHONDONTWRITEBYTECODE", "1",
+                  "--setenv", "DC001_COLLECTION_OUT", f"{out_mount}/collection.json",
+                  "--setenv", "DC001_COLLECTION_STATUS", f"{out_mount}/collection-status.json"]
+    if network_mode == "docker-network-none":
+        docker_env = ["--env", "PYTHONPATH=/tmp/out:/project", "--env",
+                      "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1", "--env", "PYTHONDONTWRITEBYTECODE=1",
+                      "--env", "DC001_COLLECTION_OUT=/tmp/out/collection.json", "--env",
+                      "DC001_COLLECTION_STATUS=/tmp/out/collection-status.json"]
+        command = [docker_path, "run", "--rm", "--network", "none", "--read-only",
+                   "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true",
+                   "--pids-limit", "128", "--tmpfs", "/tmp:rw,noexec,nosuid,nodev,size=64m",
+                   "--mount", f"type=bind,src={root},dst=/project,readonly",
+                   "--mount", f"type=bind,src={output},dst=/tmp/out",
+                   "--workdir", "/project", "--user", f"{os.getuid()}:{os.getgid()}",
+                   *docker_env, image, *inner]
+    else:
+        command = [bwrap_path, "--die-with-parent", "--unshare-net", "--ro-bind", "/", "/",
+                   "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp",
+                   "--dir", out_mount, "--bind", str(output), out_mount,
+                   "--ro-bind", str(root), "/project",
+                   "--chdir", "/project", *env_values, "--", *inner]
     started = time.monotonic()
     completed = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                timeout=180, check=False)
@@ -124,10 +180,7 @@ def collect(root: Path, output: Path, *, pytest_bin: str = "pytest",
                                   and type(network_interfaces) is list
                                   and all(type(name) is str for name in network_interfaces)
                                   and not any(name != "lo" for name in network_interfaces)
-                                  and type(network_routes) is dict
-                                  and set(network_routes) == {"/proc/net/route", "/proc/net/ipv6_route"}
-                                  and all(type(entries) is list and not entries
-                                          for entries in network_routes.values()))
+                                  and _routes_are_loopback_only(network_routes))
     profile_files = {}
     for relative in ("pyproject.toml", "pytest.ini", "tox.ini", "setup.cfg", "uv.lock"):
         candidate = root / relative
@@ -148,10 +201,14 @@ def collect(root: Path, output: Path, *, pytest_bin: str = "pytest",
             separators=(",", ":")) + "\n").encode()) if valid_collection else None,
         "profile_file_sha256": profile_files,
         "tool_versions": {
-            "python": sys.version.split()[0],
+            "python": status.get("python_version") if isinstance(status, dict) else None,
+            "pytest": status.get("pytest_version") if isinstance(status, dict) else None,
+            "strace": strace_version,
             "pytest_executable": pytest_path,
             "strace_executable": strace_path,
             "bubblewrap_executable": bwrap_path,
+            "collection_image_id": image_id,
+            "docker_executable": docker_path,
         },
         "exit_code": completed.returncode,
         "duration_seconds": round(duration, 6),

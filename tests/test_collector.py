@@ -31,6 +31,12 @@ class CollectionCaptureTests(unittest.TestCase):
                 return subprocess.CompletedProcess(command, 0, stdout=b"a" * 40 + b"\n", stderr=b"")
             if command[:4] == ["git", "-C", str(root), "status"]:
                 return subprocess.CompletedProcess(command, 0, stdout=b"", stderr=b"")
+            if command[0] == "/usr/bin/docker" and command[1:3] == ["image", "inspect"]:
+                return subprocess.CompletedProcess(command, 0, stdout="sha256:" + "a" * 64 + "\n", stderr="")
+            if "/usr/bin/docker" in command and command[-2:] == ["strace", "--version"]:
+                return subprocess.CompletedProcess(command, 0, stdout="strace -- version 6.12\n", stderr="")
+            if command[-1:] == ["--version"] and command[0].endswith("strace"):
+                return subprocess.CompletedProcess(command, 0, stdout="strace -- version 6.12\n", stderr="")
             (output / "collection.json").write_text(
                 json.dumps({"nodeids": ["tests/test_a.py::test_a"]}), encoding="utf-8")
             (output / "collection-status.json").write_text(
@@ -64,13 +70,19 @@ class CollectionCaptureTests(unittest.TestCase):
         self.assertIn("/tmp/out", command)
         self.assertEqual(command[command.index("--bind") + 2], "/tmp/out")
 
-    def test_parent_user_netns_mode_shares_only_the_precreated_isolated_namespace(self):
-        result, _, commands = self.run_capture(network_mode="parent-user-netns")
+    def test_docker_network_none_mode_uses_read_only_no_capability_container(self):
+        with patch.dict(os.environ, {"CIR01_COLLECTION_IMAGE": "cir01-test:ci"}):
+            result, _, commands = self.run_capture(network_mode="docker-network-none")
         self.assertEqual(result["collection_status"], "CAPTURED")
-        command = commands[-1]
-        self.assertEqual(command[:4], ["/usr/bin/unshare", "--user", "--map-root-user", "--net"])
-        self.assertIn("--share-net", command)
-        self.assertNotIn("--unshare-net", command)
+        inspect, version, command = [item for item in commands if item[0] == "/usr/bin/docker"]
+        self.assertEqual(inspect[1:3], ["image", "inspect"])
+        self.assertIn("--network", command)
+        self.assertEqual(command[command.index("--network") + 1], "none")
+        self.assertIn("--read-only", command)
+        self.assertEqual(command[command.index("--cap-drop") + 1], "ALL")
+        self.assertIn("--security-opt", command)
+        self.assertEqual(command[command.index("cir01-test:ci") + 1], "strace")
+        self.assertEqual(version[-2:], ["strace", "--version"])
 
     def test_collection_fails_closed_when_network_namespace_is_not_distinct(self):
         result, _, _ = self.run_capture(network_namespace="net:[host-test]")

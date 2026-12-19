@@ -172,14 +172,15 @@ class CollectedInputBuilderTests(unittest.TestCase):
 
     def test_real_collection_wheel_verification_and_unchanged_predictor_integration(self):
         mode = os.environ.get("CIR01_NETWORK_ISOLATION", "bwrap")
-        if mode == "parent-user-netns":
-            command = ["unshare", "--user", "--map-root-user", "--net", "bwrap", "--share-net",
-                       "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--",
-                       "python3", "-c", "import json,os; print(json.dumps({"
-                       "'netns':os.readlink('/proc/self/ns/net'),"
-                       "'ifaces':sorted(os.listdir('/sys/class/net')),"
-                       "'routes':[open(p).read().splitlines()[1:] for p in "
-                       "('/proc/net/route','/proc/net/ipv6_route')]}))"]
+        if mode == "docker-network-none":
+            image = os.environ.get("CIR01_COLLECTION_IMAGE", "cir01-collection-runtime:ci")
+            command = ["docker", "run", "--rm", "--network", "none", "--read-only", "--cap-drop", "ALL",
+                       "--security-opt", "no-new-privileges:true", "--tmpfs",
+                       "/tmp:rw,noexec,nosuid,nodev,size=16m", "--user",
+                       f"{os.getuid()}:{os.getgid()}", image, "python", "-c",
+                       "import json,os; print(json.dumps({'netns':os.readlink('/proc/self/ns/net'),"
+                       "'ifaces':sorted(os.listdir('/sys/class/net')),'routes':[open(p).read().splitlines()[1:] "
+                       "for p in ('/proc/net/route','/proc/net/ipv6_route')]}))"]
         else:
             command = ["bwrap", "--unshare-net", "--ro-bind", "/", "/", "--dev", "/dev",
                        "--proc", "/proc", "--", "python3", "-c",
@@ -193,9 +194,16 @@ class CollectedInputBuilderTests(unittest.TestCase):
             try:
                 probe_result = json.loads(probe.stdout.decode("utf-8").splitlines()[-1])
                 host_namespace = os.readlink("/proc/self/ns/net")
+                route_tables = probe_result["routes"]
+                route_safe = (len(route_tables) == 2
+                              and all(all((line.split()[0] if index == 0 else line.split()[-1]) == "lo"
+                                           for line in entries if line.split())
+                                      for index, entries in enumerate(route_tables))
+                              and all(isinstance(line, str) and line.split()
+                                      for entries in route_tables for line in entries))
                 usable = (probe_result["netns"] != host_namespace
                           and set(probe_result["ifaces"]).issubset({"lo"})
-                          and not any(probe_result["routes"]))
+                          and route_safe)
             except (KeyError, IndexError, UnicodeDecodeError, json.JSONDecodeError, OSError):
                 usable = False
         else:
@@ -215,6 +223,12 @@ class CollectedInputBuilderTests(unittest.TestCase):
         self.assertEqual(parent_prov["project_wheel_record_and_materialized_bytes"], "PASS")
         self.assertEqual(parent_prov["trace_completeness"], "UNVERIFIED")
         self.assertIn("network_namespace_isolated", parent_prov["collection"])
+        if os.environ.get("CIR01_NETWORK_ISOLATION") == "docker-network-none":
+            self.assertTrue(parent_prov["collection"]["network_namespace_isolated"])
+            self.assertEqual(parent_prov["collection"]["network_isolation_mode"], "docker-network-none")
+            self.assertEqual(parent_prov["collection"]["network_interfaces"], ["lo"])
+            self.assertTrue(parent_prov["profile"]["collection_image_id"].startswith("sha256:"))
+            self.assertTrue(parent_prov["profile"]["network"]["isolated"])
         self.assertFalse(parent_prov["prediction_eligible"])
         self.assertEqual(len(parent["tests"]), 1)
         test_id = next(iter(parent["tests"]))
