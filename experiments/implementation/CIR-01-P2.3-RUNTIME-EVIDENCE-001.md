@@ -80,3 +80,13 @@ Two failed development attempts are retained as implementation history, not rese
 ## Protocol and claim status
 
 No protocol, algorithm, frozen candidate population, historical evidence, or claim record is changed. No Click code, tests, CI outcomes, or external-project data were inspected or executed. No scientific claim is promoted. The merkle-ci #4 issue remains open for its existing acceptance criteria and later approved external study.
+
+## Independent review corrections — PR #22
+
+The first review of this implementation reproduced two integrity defects. The original implementation read the report and Python audit JSON separately from the bytes used for their provenance digests; a file replacement between reads could therefore make the parsed record differ from the digest-bound record. It also checked the child Git revision during post-decision binding but omitted comparison of the sealed `child_input_sha256` to the canonical digest of the supplied child snapshot.
+
+Both defects have deterministic regression controls. `bind_capture()` now reads every raw capture artifact once into immutable `bytes`; report and audit parsing and provenance digests use those same byte objects. The race controls replace each JSON file immediately after its first read: the binding must retain the original digest and original parsed test/trace semantics. A separate control supplies a changed child input snapshot under the same child Git revision and requires rejection against the sealed prediction digest.
+
+The evidence archive now preserves `parent-decision-input.json`, the exact evidence-enriched parent object passed to the unchanged predictor. The archive-generation control independently reloads that file and recomputes the packet's `parent_input_sha256`, the embedded parent evidence digest, the observed-trace digest, each binding digest, and the links from binding raw-artifact digests to the preserved capture bytes. This establishes offline re-checkability of the packet's parent input from the included evidence package; it does not establish trace completeness. Trace status remains `UNVERIFIABLE` and prediction eligibility remains false.
+
+The three new targeted regressions first failed against the reviewed implementation and passed after the correction. The full hosted CI at the new signed exact HEAD is the required final validation; local P2.3 end-to-end rerun is unavailable in this environment because its host Python lacks pytest, while the repository's hosted workflow provides the pinned pytest and network-isolated collection runtime.

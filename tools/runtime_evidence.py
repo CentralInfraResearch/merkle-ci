@@ -25,7 +25,8 @@ def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def _read_json(path: Path) -> dict[str, Any]:
+def _parse_json_bytes(data: bytes, label: str) -> dict[str, Any]:
+    """Parse the exact immutable byte sequence retained for provenance."""
     def unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
         value: dict[str, Any] = {}
         for key, item in pairs:
@@ -33,11 +34,11 @@ def _read_json(path: Path) -> dict[str, Any]:
                 raise ValueError(f"duplicate JSON key: {key}")
             value[key] = item
         return value
-    result = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique,
+    result = json.loads(data.decode("utf-8"), object_pairs_hook=unique,
                         parse_constant=lambda value: (_ for _ in ()).throw(
                             ValueError(f"non-finite JSON value: {value}")))
     if type(result) is not dict:
-        raise ValueError(f"expected JSON object: {path.name}")
+        raise ValueError(f"expected JSON object: {label}")
     return result
 
 
@@ -73,9 +74,18 @@ def bind_capture(project_root: Path, capture_dir: Path, *,
             raise ValueError("prediction packet digest mismatch")
         if prediction_packet.get("child_revision") != source_revision:
             raise ValueError("runtime evidence revision differs from sealed prediction child")
+        if prediction_packet.get("child_input_sha256") != input_snapshot_sha256:
+            raise ValueError("child input digest differs from sealed prediction")
 
-    report_path = capture / "runtime-trace-report.json"
-    report = _read_json(report_path)
+    raw_bytes: dict[str, bytes] = {}
+    for name in RAW_ARTIFACTS:
+        path = capture / name
+        if path.is_symlink() or not path.is_file():
+            raise ValueError(f"missing or unsafe raw capture artifact: {name}")
+        raw_bytes[name] = path.read_bytes()
+
+    report_bytes = raw_bytes["runtime-trace-report.json"]
+    report = _parse_json_bytes(report_bytes, "runtime-trace-report.json")
     if (report.get("schema") != runtime_trace.SCHEMA
             or report.get("synthetic_only") is not True
             or report.get("trace_completeness") != "UNVERIFIABLE"
@@ -89,10 +99,7 @@ def bind_capture(project_root: Path, capture_dir: Path, *,
         raise ValueError("capture artifact inventory missing")
     raw: dict[str, dict[str, Any]] = {}
     for name in RAW_ARTIFACTS:
-        path = capture / name
-        if path.is_symlink() or not path.is_file():
-            raise ValueError(f"missing or unsafe raw capture artifact: {name}")
-        data = path.read_bytes()
+        data = raw_bytes[name]
         digest = sha256(data)
         if name != "runtime-trace-report.json":
             key = {"process-tree.strace": "os_trace_sha256",
@@ -103,7 +110,7 @@ def bind_capture(project_root: Path, capture_dir: Path, *,
                 raise ValueError(f"raw artifact digest mismatch: {name}")
         raw[name] = {"path": name, "sha256": digest, "bytes": len(data)}
 
-    audit = _read_json(capture / "python-audit.json")
+    audit = _parse_json_bytes(raw_bytes["python-audit.json"], "python-audit.json")
     if (audit.get("schema") != runtime_trace.SCHEMA
             or audit.get("trace_completeness") != "UNVERIFIABLE"
             or audit.get("prediction_eligible") is not False):

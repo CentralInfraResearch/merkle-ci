@@ -236,6 +236,136 @@ class CollectedInputBuilderTests(unittest.TestCase):
             with recorder.measure("setup"):
                 pass
 
+    def _minimal_runtime_evidence_fixture(self, name):
+        root = self.project(name)
+        node_id = "tests/test_value.py::test_value"
+        revision = subprocess.check_output(
+            ["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
+        static_inputs = {node_id: dc.static_closure(root, "tests/test_value.py")["files"]}
+        snapshot = {"schema": dc.SCHEMA, "revision": revision,
+                    "tests": {node_id: {"files": static_inputs[node_id]}}}
+        capture = self.base / f"{name}-capture"
+        capture.mkdir()
+        files = {
+            "process-tree.strace": b"100 openat(AT_FDCWD, 'tests/test_value.py', O_RDONLY) = 3\n",
+            "synthetic.stdout": b"1 passed\n",
+            "synthetic.stderr": b"",
+        }
+        audit = {"schema": runtime_trace.SCHEMA,
+                 "trace_completeness": "UNVERIFIABLE", "prediction_eligible": False,
+                 "tests": {node_id: {"started": True, "ended": True, "outcome": "PASSED",
+                                     "start_pid": 100, "started_wall_ns": 1,
+                                     "end_pid": 100, "ended_wall_ns": 2}},
+                 "python_audit_events": [{"test_id": node_id,
+                                          "path": str(root / "demo_pkg/value.py"),
+                                          "event": "open"}]}
+        files["python-audit.json"] = runtime_trace._json_bytes(audit)
+        for filename, data in files.items():
+            (capture / filename).write_bytes(data)
+        report_body = {
+            "schema": runtime_trace.SCHEMA, "synthetic_only": True,
+            "trace_completeness": "UNVERIFIABLE", "prediction_eligible": False,
+            "artifacts": {
+                "os_trace_sha256": sha(files["process-tree.strace"]),
+                "python_audit_sha256": sha(files["python-audit.json"]),
+                "stdout_sha256": sha(files["synthetic.stdout"]),
+                "stderr_sha256": sha(files["synthetic.stderr"]),
+            },
+        }
+        report = {**report_body, "report_sha256": sha(runtime_trace._json_bytes(report_body))}
+        report_bytes = runtime_trace._json_bytes(report)
+        (capture / "runtime-trace-report.json").write_bytes(report_bytes)
+        return root, capture, static_inputs, snapshot, node_id, report_bytes, files["python-audit.json"]
+
+    def test_p23_report_digest_and_parse_share_one_immutable_read(self):
+        root, capture, static_inputs, snapshot, _, original, audit_bytes = \
+            self._minimal_runtime_evidence_fixture("p23-report-read-once")
+        report_path = capture / "runtime-trace-report.json"
+        changed_body = {"schema": runtime_trace.SCHEMA, "synthetic_only": True,
+                        "trace_completeness": "COMPLETE", "prediction_eligible": True,
+                        "artifacts": {"os_trace_sha256": sha(b"changed"),
+                                      "python_audit_sha256": sha(audit_bytes),
+                                      "stdout_sha256": sha(b"1 passed\n"),
+                                      "stderr_sha256": sha(b"")}}
+        changed = runtime_trace._json_bytes({
+            **changed_body, "report_sha256": sha(runtime_trace._json_bytes(changed_body))})
+        read_bytes = Path.read_bytes
+        read_text = Path.read_text
+        swapped = False
+
+        def mutate_after_read(path, data):
+            nonlocal swapped
+            if path == report_path and not swapped:
+                swapped = True
+                Path.write_bytes(path, changed)
+            return data
+
+        def hooked_read_bytes(path):
+            return mutate_after_read(path, read_bytes(path))
+
+        def hooked_read_text(path, *args, **kwargs):
+            data = read_text(path, *args, **kwargs)
+            if path == report_path and not swapped:
+                mutate_after_read(path, data.encode(kwargs.get("encoding") or "utf-8"))
+            return data
+
+        with patch.object(Path, "read_bytes", hooked_read_bytes), \
+                patch.object(Path, "read_text", hooked_read_text):
+            binding = runtime_evidence.bind_capture(
+                root, capture, static_inputs=static_inputs, phase="PARENT_EVIDENCE",
+                source_revision=snapshot["revision"], input_snapshot=snapshot)
+        self.assertTrue(swapped)
+        self.assertEqual(binding["raw_artifacts"]["runtime-trace-report.json"]["sha256"], sha(original))
+        self.assertEqual((capture / "runtime-trace-report.json").read_bytes(), changed)
+        self.assertEqual(binding["trace_completeness"], "UNVERIFIABLE")
+        self.assertFalse(binding["prediction_eligible"])
+
+    def test_p23_audit_digest_and_json_share_one_immutable_read(self):
+        root, capture, static_inputs, snapshot, node_id, _, original = \
+            self._minimal_runtime_evidence_fixture("p23-audit-read-once")
+        audit_path = capture / "python-audit.json"
+        changed_audit = json.loads(original)
+        changed_audit["tests"][node_id]["outcome"] = "FAILED"
+        changed = runtime_trace._json_bytes(changed_audit)
+        read_bytes = Path.read_bytes
+        swapped = False
+
+        def hooked_read_bytes(path):
+            nonlocal swapped
+            data = read_bytes(path)
+            if path == audit_path and not swapped:
+                swapped = True
+                Path.write_bytes(path, changed)
+            return data
+
+        with patch.object(Path, "read_bytes", hooked_read_bytes):
+            binding = runtime_evidence.bind_capture(
+                root, capture, static_inputs=static_inputs, phase="PARENT_EVIDENCE",
+                source_revision=snapshot["revision"], input_snapshot=snapshot)
+        self.assertTrue(swapped)
+        self.assertEqual(binding["raw_artifacts"]["python-audit.json"]["sha256"], sha(original))
+        self.assertEqual(binding["tests"][node_id]["result"]["outcome"], "PASSED")
+        self.assertEqual((capture / "python-audit.json").read_bytes(), changed)
+
+    def test_p23_post_decision_rejects_changed_child_input_same_revision(self):
+        root, capture, static_inputs, actual_snapshot, _, _, _ = \
+            self._minimal_runtime_evidence_fixture("p23-child-input-bind")
+        expected_snapshot = json.loads(json.dumps(actual_snapshot))
+        expected_snapshot["tests"][next(iter(static_inputs))]["files"].append(
+            {"path": "unused-declared-input.txt", "sha256": "0" * 64, "mode": 0o100644})
+        packet_body = {
+            "schema": dc.PACKET_SCHEMA,
+            "child_revision": actual_snapshot["revision"],
+            "child_input_sha256": dc.digest(expected_snapshot),
+            "decisions": {},
+        }
+        packet = {**packet_body, "packet_sha256": dc.digest(packet_body)}
+        with self.assertRaisesRegex(ValueError, "child input digest differs from sealed prediction"):
+            runtime_evidence.bind_capture(
+                root, capture, static_inputs=static_inputs,
+                phase="POST_DECISION_VALIDATION", source_revision=actual_snapshot["revision"],
+                input_snapshot=actual_snapshot, prediction_packet=packet)
+
     @staticmethod
     def unisolated_synthetic_capture(root, output, *, pytest_bin="pytest", strace_bin="strace", bwrap_bin="bwrap"):
         """Test adapter for hosts whose kernel disables user namespaces.
@@ -690,7 +820,37 @@ class CollectedInputBuilderTests(unittest.TestCase):
             for index, binding in enumerate(child_bindings, start=1):
                 (evidence_out / f"child-runtime-binding-{index}.json").write_bytes(
                     dc.canonical_bytes(binding) + b"\n")
+            parent_decision_path = evidence_out / "parent-decision-input.json"
+            parent_decision_path.write_bytes(dc.canonical_bytes(parent_for_decision) + b"\n")
             dc.write_sealed_packet_once(evidence_out / "prediction-packet.json", packet)
+            # Independently re-derive the exact decision-input digest and the
+            # evidence links from the preserved package before indexing it.
+            archived_parent = dc.load_json(parent_decision_path)
+            archived_packet = dc.load_json(evidence_out / "prediction-packet.json")
+            self.assertEqual(dc.digest(archived_parent), archived_packet["parent_input_sha256"])
+            archived_evidence_digest = dc.digest({
+                "source_revision": archived_parent["revision"],
+                "test_ids": sorted(archived_parent["tests"]),
+                "result_digests": {
+                    node_id: archived_parent["tests"][node_id]["result_sha256"]
+                    for node_id in sorted(archived_parent["tests"])}})
+            self.assertEqual(archived_parent["evidence"]["sha256"], archived_evidence_digest)
+            archived_trace = archived_parent["trace"]["observed_trace_record"]
+            self.assertEqual(archived_parent["trace"]["sha256"], dc.digest(archived_trace))
+            for index in range(1, dc.VALIDATION_REPETITIONS + 1):
+                binding_path = evidence_out / f"parent-runtime-binding-{index}.json"
+                archived_binding = dc.load_json(binding_path)
+                binding_body = {key: value for key, value in archived_binding.items()
+                                if key != "binding_sha256"}
+                self.assertEqual(archived_binding["binding_sha256"], dc.digest(binding_body))
+                for node_id in sorted(archived_parent["tests"]):
+                    trace_run = archived_trace["tests"][node_id][index - 1]
+                    self.assertEqual(trace_run["binding_sha256"], archived_binding["binding_sha256"])
+                    self.assertEqual(trace_run["raw_artifacts"], archived_binding["raw_artifacts"])
+                capture_path = evidence_out / f"parent-runtime-capture-{index}"
+                for item in archived_binding["raw_artifacts"].values():
+                    raw_path = capture_path / item["path"]
+                    self.assertEqual(sha(raw_path.read_bytes()), item["sha256"])
             cost_measure.CostRecorder.write(evidence_out / "cost-observations.json", merged_cost)
             parent_source_tar = subprocess.check_output(
                 ["git", "-C", str(parent_root), "archive", "--format=tar", parent["revision"]])
