@@ -167,9 +167,10 @@ def static_closure(root: Path, test_path: str,
                    source_roots: tuple[str, ...] = (".", "src", "tests")) -> dict[str, Any]:
     """Resolve a conservative Python source closure for synthetic/approved inputs.
 
-    Local imports, ancestors' conftest.py files and named configuration files
-    are included. Dynamic imports and computed pytest plugin declarations are
-    reported unsupported; this helper does not execute collection code.
+    Local imports and the initializers of their regular-package ancestors,
+    ancestors' conftest.py files and named configuration files are included.
+    Dynamic imports and computed pytest plugin declarations are reported
+    unsupported; this helper does not execute collection code.
     """
     root = root.resolve(strict=True)
     roots = []
@@ -254,6 +255,24 @@ def static_closure(root: Path, test_path: str,
                     return candidate
         return None
 
+    def add_import(path: Path) -> None:
+        """Bind a local module and every regular-package initializer it executes."""
+        add(path)
+        source_root = next((base for base in sorted(roots, key=lambda x: len(x.parts), reverse=True)
+                            if path.is_relative_to(base)), None)
+        if source_root is None:
+            unsupported.append(f"unresolved-source-root:{path}")
+            return
+        ancestors = []
+        directory = path.parent
+        while directory != source_root and directory.is_relative_to(source_root):
+            ancestors.append(directory)
+            directory = directory.parent
+        for package_dir in reversed(ancestors):
+            initializer = package_dir / "__init__.py"
+            if initializer.exists() or initializer.is_symlink():
+                add(initializer)
+
     def call_name(node: ast.expr) -> str:
         if isinstance(node, ast.Name):
             return node.id
@@ -284,7 +303,10 @@ def static_closure(root: Path, test_path: str,
             if isinstance(imported, ast.Import):
                 module = [alias.name for alias in imported.names]
             elif isinstance(imported, ast.ImportFrom):
-                module = [imported.module or ""]
+                # Relative imports are resolved against the local package below.
+                # Treating their module token as an external top-level import
+                # incorrectly rejects routine forms such as `from .value import x`.
+                module = [] if imported.level else [imported.module or ""]
             if module is not None:
                 for imported_name in module:
                     root_name = imported_name.split(".", 1)[0]
@@ -344,7 +366,7 @@ def static_closure(root: Path, test_path: str,
             for name in names:
                 candidate = locate(name)
                 if candidate is not None:
-                    add(candidate)
+                    add_import(candidate)
             if isinstance(node, ast.ImportFrom) and any(alias.name == "*" for alias in node.names):
                 target = locate(base)
                 if target is not None and target.name == "__init__.py":
@@ -367,7 +389,7 @@ def static_closure(root: Path, test_path: str,
                     for plugin in plugin_names:
                         plugin_path = locate(plugin)
                         if plugin_path is not None:
-                            add(plugin_path)
+                            add_import(plugin_path)
                         else:
                             unsupported.append(f"unresolved-plugin:{plugin}:{rel}:{node.lineno}")
 
