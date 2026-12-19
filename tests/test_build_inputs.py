@@ -21,6 +21,7 @@ from tools import build_inputs as builder
 from tools import dc_001 as dc
 
 PYTEST_BIN = os.environ.get("CIR01_TEST_PYTEST", "pytest")
+ACCEPTED_PREDICT_AST_SHA256 = "424078b83d742ba8be08bfa4abf86cd41f19ad2e42153084123b10c2ad03da3f"
 
 
 def sha(data: bytes) -> str:
@@ -251,13 +252,13 @@ class CollectedInputBuilderTests(unittest.TestCase):
         self.assertEqual(changed["decisions"][test_id]["decision"], "RERUN")
         # The protocol implementation's predictor function remains byte-semantically unchanged.
         current_source = (ROOT / "tools/dc_001.py").read_text(encoding="utf-8")
-        baseline_source = subprocess.check_output(
-            ["git", "-C", str(ROOT), "show", "origin/main:tools/dc_001.py"], text=True)
         def predictor_ast(source):
             module = ast.parse(source)
             return next(ast.dump(node, include_attributes=False) for node in module.body
                         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == "predict")
-        self.assertEqual(predictor_ast(current_source), predictor_ast(baseline_source))
+        self.assertEqual(hashlib.sha256(predictor_ast(current_source).encode()).hexdigest(),
+                         ACCEPTED_PREDICT_AST_SHA256,
+                         "predict() AST differs from the accepted main baseline")
 
     def test_wheel_record_detects_byte_mutation_and_duplicate_members(self):
         root = self.project("wheel")
