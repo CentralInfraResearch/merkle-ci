@@ -97,6 +97,12 @@ jobs:
           python -m unittest -v tests.test_build_inputs
       - name: Validate topic and require executed tests
         working-directory: topic
+        env:
+          CIR01_REQUIRE_COLLECTION_CAPTURE: "1"
+          CIR01_NETWORK_ISOLATION: "docker-network-none"
+          CIR01_COLLECTION_IMAGE: "cir01-collection-runtime:ci"
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+          PYTHONDONTWRITEBYTECODE: "1"
         run: |
           python3 -IB tools/validate.py --index "$RUNNER_TEMP/research-index.json"
           python3 -IB -c 'from pathlib import Path; import sys; sys.path.insert(0, "../core/tools"); from run_tests import run; sys.exit(run(Path("tests").resolve()))'

@@ -32,7 +32,10 @@ top-level dependency before resolving it locally. The correction skips that
 external-name check for relative imports; the existing relative resolution
 still rejects missing or escaping local targets. The integration control
 checks a regular relative import and verifies the AST of `predict()` equals the
-accepted `origin/main` implementation.
+accepted main implementation. Collection-run namespace inode identifiers
+remain in per-run provenance but are excluded from the decision profile hash;
+the isolation mode, visible interfaces, routes, and isolated flag remain bound.
+This avoids treating distinct ephemeral namespaces as a changed test profile.
 
 ## Synthetic build and evidence limits
 
@@ -54,7 +57,9 @@ collector in a Docker container with `--network none`, a read-only root and
 project mount, dropped capabilities, and only the capture directory writable.
 The collector fails closed unless its namespace differs from the host and
 exposes no non-loopback interfaces or non-loopback routes. The isolated
-container may retain local loopback routes. This avoids both runner
+container may retain local loopback routes. The per-run namespace inode remains
+in provenance, but is deliberately not a decision-profile field because it is
+ephemeral across otherwise identical isolated captures. This avoids both runner
 restrictions encountered with bubblewrap's loopback setup and the denied
 `unshare` UID-map operation, without granting the project network access. The
 decision integration test adds a

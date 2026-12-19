@@ -472,7 +472,6 @@ def build_input(project_root: Path, output_dir: Path, *, pytest_bin: str = "pyte
                "command": [pytest_bin, "--collect-only", "-q", "-p", "dc001_collect_plugin"],
                "plugin_autoload": False,
                "network": {"mode": capture["network_isolation_mode"],
-                           "namespace": capture["network_namespace"],
                            "interfaces": capture["network_interfaces"],
                            "routes": capture["network_routes"],
                            "isolated": capture["network_namespace_isolated"]},

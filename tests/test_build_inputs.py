@@ -128,8 +128,8 @@ class CollectedInputBuilderTests(unittest.TestCase):
         """Test adapter for hosts whose kernel disables user namespaces.
 
         It still invokes pytest collection on the disposable synthetic fixture;
-        hosted CI sets CIR01_REQUIRE_COLLECTION_CAPTURE and uses the real bwrap
-        collector without this adapter.
+        hosted CI sets CIR01_REQUIRE_COLLECTION_CAPTURE and uses the real
+        network-none Docker collector without this adapter.
         """
         output.mkdir(parents=True)
         revision = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
@@ -240,7 +240,13 @@ class CollectedInputBuilderTests(unittest.TestCase):
 
         parent_for_decision = self.add_synthetic_parent_receipts(parent)
         irrelevant_root = self.project("irrelevant", irrelevant=99)
-        irrelevant, _, _ = self.build(irrelevant_root)
+        irrelevant, irrelevant_prov, _ = self.build(irrelevant_root)
+        if os.environ.get("CIR01_NETWORK_ISOLATION") == "docker-network-none":
+            self.assertIsInstance(parent_prov["collection"]["network_namespace"], str)
+            self.assertIsInstance(irrelevant_prov["collection"]["network_namespace"], str)
+            self.assertNotIn("namespace", parent_prov["profile"]["network"])
+            self.assertEqual(parent_prov["profile"]["network"],
+                             irrelevant_prov["profile"]["network"])
         unchanged = dc.predict(parent_for_decision, irrelevant)
         self.assertEqual(unchanged["decisions"][test_id]["decision"], "REUSE",
                          {"decisions": unchanged["decisions"], "closures": parent_prov["test_static_closures"]})
