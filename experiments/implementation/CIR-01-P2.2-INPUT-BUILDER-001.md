@@ -37,6 +37,15 @@ remain in per-run provenance but are excluded from the decision profile hash;
 the isolation mode, visible interfaces, routes, and isolated flag remain bound.
 This avoids treating distinct ephemeral namespaces as a changed test profile.
 
+For every resolved local import, the static closure now also includes each
+existing `__init__.py` between the resolved module and its selected source
+root, because Python executes those regular-package initializers during import.
+Unsafe or unreadable initializer paths fail closed. A synthetic two-revision
+control changes only a package initializer: the dependent test's observed
+result changes and its prediction becomes `RERUN`, while an unrelated test is
+`REUSE` and the shared suite/profile/lock inputs remain unchanged. This is a
+per-test invalidation, not a global one.
+
 ## Synthetic build and evidence limits
 
 The wheel builder is intentionally narrow: it constructs a deterministic

@@ -43,25 +43,40 @@ class CollectedInputBuilderTests(unittest.TestCase):
         self.artifact_name = "synthetic_dep-1.0.0-py3-none-any.whl"
 
     def project(self, name="p", *, value=7, irrelevant=1, with_dep=True,
-                uv_digest_mismatch=False, build_digest_mismatch=False):
+                uv_digest_mismatch=False, build_digest_mismatch=False,
+                initializer=None, value_module=None, test_source=None,
+                independent_test=False):
         root = self.base / name
         (root / "tests").mkdir(parents=True)
         (root / "demo_pkg").mkdir()
         (root / "dependency-artifacts").mkdir()
-        (root / "demo_pkg/__init__.py").write_text("from .value import value\n", encoding="utf-8")
-        (root / "demo_pkg/value.py").write_text(f"def value():\n    return {value}\n", encoding="utf-8")
+        (root / "demo_pkg/__init__.py").write_text(
+            initializer if initializer is not None else "from .value import value\n", encoding="utf-8")
+        (root / "demo_pkg/value.py").write_text(
+            value_module if value_module is not None else f"def value():\n    return {value}\n",
+            encoding="utf-8")
         (root / "demo_pkg/unused.py").write_text(f"VALUE = {irrelevant}\n", encoding="utf-8")
         (root / "tests/test_value.py").write_text(
+            test_source if test_source is not None else
             "from demo_pkg import value\n"
             "def test_value():\n"
             "    assert value() in (7, 8)\n", encoding="utf-8")
+        packages = ["demo_pkg"]
+        if independent_test:
+            (root / "independent_pkg").mkdir()
+            (root / "independent_pkg/__init__.py").write_text("from .worker import value\n", encoding="utf-8")
+            (root / "independent_pkg/worker.py").write_text("def value(): return 1\n", encoding="utf-8")
+            (root / "tests/test_unrelated.py").write_text(
+                "from independent_pkg.worker import value\n"
+                "def test_unrelated(): assert value() == 1\n", encoding="utf-8")
+            packages.append("independent_pkg")
         deps = ["synthetic-dep==1.0.0"] if with_dep else []
         dependencies_toml = "dependencies = [\"synthetic-dep==1.0.0\"]\n" if with_dep else ""
         (root / "pyproject.toml").write_text(
             "[project]\nname = \"synthetic-app\"\nversion = \"1.0.0\"\n"
             + dependencies_toml
             + "\n[tool.pytest.ini_options]\ntestpaths = [\"tests\"]\n"
-            + "\n[tool.cir01.synthetic]\npackages = [\"demo_pkg\"]\n",
+            + "\n[tool.cir01.synthetic]\npackages = " + json.dumps(packages) + "\n",
             encoding="utf-8")
         (root / "uv.lock").write_text(
             "version = 1\nrevision = 3\nrequires-python = \">=3.13\"\n\n"
@@ -93,6 +108,59 @@ class CollectedInputBuilderTests(unittest.TestCase):
         run(["git", "-C", str(root), "add", "."])
         run(["git", "-C", str(root), "commit", "-qm", "fixture"])
         return root
+
+    def test_package_initializer_change_reruns_only_its_dependent_test(self):
+        initializer_v1 = "EXPECTED = 7\n"
+        initializer_v2 = "EXPECTED = 8\n"
+        value_module = "from . import EXPECTED\ndef value(): return EXPECTED\n"
+        test_source = "from demo_pkg.value import value\ndef test_value(): assert value() == 7\n"
+        parent_root = self.project("initializer-parent", initializer=initializer_v1,
+                                   value_module=value_module, test_source=test_source,
+                                   independent_test=True)
+        child_root = self.project("initializer-child", initializer=initializer_v2,
+                                  value_module=value_module, test_source=test_source,
+                                  independent_test=True)
+        parent_files = set(subprocess.check_output(
+            ["git", "-C", str(parent_root), "ls-files", "-z"]).split(b"\0")) - {b""}
+        child_files = set(subprocess.check_output(
+            ["git", "-C", str(child_root), "ls-files", "-z"]).split(b"\0")) - {b""}
+        self.assertEqual(parent_files, child_files)
+        for raw_path in sorted(parent_files):
+            path = raw_path.decode("utf-8")
+            if path != "demo_pkg/__init__.py":
+                self.assertEqual((parent_root / path).read_bytes(), (child_root / path).read_bytes(), path)
+
+        def synthetic_env(root):
+            return {"PATH": os.environ.get("PATH", ""), "PYTHONPATH": str(root),
+                    "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1", "PYTHONDONTWRITEBYTECODE": "1"}
+
+        parent_run = subprocess.run([PYTEST_BIN, "-q", "tests/test_value.py"], cwd=parent_root,
+                                    env=synthetic_env(parent_root), stdout=subprocess.PIPE,
+                                    stderr=subprocess.PIPE, text=True, check=False)
+        child_run = subprocess.run([PYTEST_BIN, "-q", "tests/test_value.py"], cwd=child_root,
+                                   env=synthetic_env(child_root), stdout=subprocess.PIPE,
+                                   stderr=subprocess.PIPE, text=True, check=False)
+        self.assertEqual(parent_run.returncode, 0, parent_run.stdout + parent_run.stderr)
+        self.assertNotEqual(child_run.returncode, 0, child_run.stdout + child_run.stderr)
+        unrelated_run = subprocess.run([PYTEST_BIN, "-q", "tests/test_unrelated.py"], cwd=child_root,
+                                       env=synthetic_env(child_root), stdout=subprocess.PIPE,
+                                       stderr=subprocess.PIPE, text=True, check=False)
+        self.assertEqual(unrelated_run.returncode, 0, unrelated_run.stdout + unrelated_run.stderr)
+
+        parent, _, _ = self.build(parent_root)
+        child, _, _ = self.build(child_root)
+        affected = "tests/test_value.py::test_value"
+        unrelated = "tests/test_unrelated.py::test_unrelated"
+        closure_paths = {item["path"] for item in parent["tests"][affected]["files"]}
+        self.assertIn("demo_pkg/__init__.py", closure_paths)
+        for key in dc.GLOBAL_KEYS:
+            self.assertEqual(parent[key], child[key], key)
+        self.assertEqual(parent["dependency_artifacts"], child["dependency_artifacts"])
+        self.assertNotEqual(parent["wheel"]["artifact_sha256"], child["wheel"]["artifact_sha256"])
+
+        prediction = dc.predict(self.add_synthetic_parent_receipts(parent), child)
+        self.assertEqual(prediction["decisions"][affected]["decision"], "RERUN")
+        self.assertEqual(prediction["decisions"][unrelated]["decision"], "REUSE")
 
     @staticmethod
     def add_synthetic_parent_receipts(snapshot):

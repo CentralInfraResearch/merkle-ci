@@ -87,6 +87,25 @@ def inputs():
 
 
 class PredictiveClosureTests(unittest.TestCase):
+    def test_static_resolver_includes_each_imported_regular_package_initializer(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for path, text in {
+                "src/pkg/__init__.py": "ROOT_INIT = True\n",
+                "src/pkg/sub/__init__.py": "SUB_INIT = True\n",
+                "src/pkg/sub/mod.py": "VALUE = 1\n",
+                "tests/test_direct.py": "from pkg.sub.mod import VALUE\ndef test_value(): assert VALUE == 1\n",
+            }.items():
+                dest = root / path
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_text(text)
+            closure = dc.static_closure(root, "tests/test_direct.py")
+            paths = {item["path"] for item in closure["files"]}
+            self.assertTrue(closure["supported"], closure["unsupported"])
+            self.assertIn("src/pkg/__init__.py", paths)
+            self.assertIn("src/pkg/sub/__init__.py", paths)
+            self.assertIn("src/pkg/sub/mod.py", paths)
+
     def test_static_resolver_follows_local_imports_and_shared_conftest(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
