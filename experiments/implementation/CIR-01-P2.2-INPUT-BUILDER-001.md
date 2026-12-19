@@ -47,7 +47,14 @@ build hook executes. Dependency wheels are verified as locked binary inputs,
 but this synthetic control does not install or execute their code.
 
 The collection trace remains `UNVERIFIED`, and every generated provenance
-record says `prediction_eligible: false`. The decision integration test adds a
+record says `prediction_eligible: false`. The collector records the network
+namespace inode, visible interfaces and IPv4/IPv6 route tables from inside the
+pytest process. Hosted CI creates a fresh network namespace with
+`unshare --user --map-root-user --net`, then asks bubblewrap to `--share-net`
+inside that already isolated namespace. This avoids bubblewrap's attempt to
+configure loopback in the runner's restricted namespace; the collector still
+fails closed unless its namespace differs from the host and exposes no
+non-loopback interfaces or routes. The decision integration test adds a
 separate, explicit closed-world synthetic parent receipt as test-oracle data.
 That receipt is not runtime trace evidence. In this host environment the
 kernel disables unprivileged user namespaces, so the local integration test
@@ -101,8 +108,11 @@ collection capture, and the deterministic project wheel. A failed gate exits
 
 ## Open validations
 
-- Hosted exact-HEAD CI must pass with the real bubblewrap capture path. The
-  local host cannot create the required user namespace.
+- Hosted exact-HEAD CI must pass with the real parent-user-namespace plus
+  bubblewrap capture path. The local host cannot create the required user
+  namespace. The earlier hosted run failed because bubblewrap could not
+  configure loopback (`RTM_NEWADDR: Operation not permitted`); this was a
+  failed validation attempt, not a passing result.
 - Research Core stdio MCP is not present in the active tool/configuration set;
   the exact-main-revision pinned query remains `UNVERIFIED` until that service
   is available.

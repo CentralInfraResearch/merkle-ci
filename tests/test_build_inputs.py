@@ -163,19 +163,48 @@ class CollectedInputBuilderTests(unittest.TestCase):
                   "artifacts": {"trace_sha256": sha(trace), "stdout_sha256": sha(completed.stdout),
                                 "stderr_sha256": sha(completed.stderr)},
                   "trace_scope": "synthetic_test_adapter_only", "trace_completeness": "UNVERIFIED",
+                  "network_isolation_mode": "unisolated-test-adapter",
+                  "network_namespace": None, "network_namespace_isolated": False,
+                  "network_interfaces": None, "network_routes": None,
                   "prediction_eligible": False, "blocking_gaps": ["test-only unisolated adapter"]}
         (output / "collection-report.json").write_text(json.dumps(report, sort_keys=True) + "\n")
         return report
 
     def test_real_collection_wheel_verification_and_unchanged_predictor_integration(self):
-        probe = subprocess.run(["bwrap", "--unshare-net", "--ro-bind", "/", "/", "--", "true"],
+        mode = os.environ.get("CIR01_NETWORK_ISOLATION", "bwrap")
+        if mode == "parent-user-netns":
+            command = ["unshare", "--user", "--map-root-user", "--net", "bwrap", "--share-net",
+                       "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--",
+                       "python3", "-c", "import json,os; print(json.dumps({"
+                       "'netns':os.readlink('/proc/self/ns/net'),"
+                       "'ifaces':sorted(os.listdir('/sys/class/net')),"
+                       "'routes':[open(p).read().splitlines()[1:] for p in "
+                       "('/proc/net/route','/proc/net/ipv6_route')]}))"]
+        else:
+            command = ["bwrap", "--unshare-net", "--ro-bind", "/", "/", "--dev", "/dev",
+                       "--proc", "/proc", "--", "python3", "-c",
+                       "import json,os; print(json.dumps({'netns':os.readlink('/proc/self/ns/net'),"
+                       "'ifaces':sorted(os.listdir('/sys/class/net')),'routes':[open(p).read().splitlines()[1:] "
+                       "for p in ('/proc/net/route','/proc/net/ipv6_route')]}))"]
+        probe = subprocess.run(command,
                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
         strict_ci = os.environ.get("CIR01_REQUIRE_COLLECTION_CAPTURE") == "1"
+        if probe.returncode == 0:
+            try:
+                probe_result = json.loads(probe.stdout.decode("utf-8").splitlines()[-1])
+                host_namespace = os.readlink("/proc/self/ns/net")
+                usable = (probe_result["netns"] != host_namespace
+                          and set(probe_result["ifaces"]).issubset({"lo"})
+                          and not any(probe_result["routes"]))
+            except (KeyError, IndexError, UnicodeDecodeError, json.JSONDecodeError, OSError):
+                usable = False
+        else:
+            usable = False
         if strict_ci:
-            self.assertEqual(probe.returncode, 0, probe.stderr.decode("utf-8", "replace"))
+            self.assertTrue(usable, probe.stderr.decode("utf-8", "replace"))
         capture_patch = (patch.object(builder.collect_profile, "collect", side_effect=self.unisolated_synthetic_capture)
-                         if probe.returncode else patch.object(builder.collect_profile, "collect",
-                                                              wraps=builder.collect_profile.collect))
+                         if not usable else patch.object(builder.collect_profile, "collect",
+                                                         wraps=builder.collect_profile.collect))
         with capture_patch:
             self._assert_collected_input_integration()
 
@@ -185,6 +214,7 @@ class CollectedInputBuilderTests(unittest.TestCase):
         self.assertEqual(parent_prov["scope"], "local-synthetic-only")
         self.assertEqual(parent_prov["project_wheel_record_and_materialized_bytes"], "PASS")
         self.assertEqual(parent_prov["trace_completeness"], "UNVERIFIED")
+        self.assertIn("network_namespace_isolated", parent_prov["collection"])
         self.assertFalse(parent_prov["prediction_eligible"])
         self.assertEqual(len(parent["tests"]), 1)
         test_id = next(iter(parent["tests"]))

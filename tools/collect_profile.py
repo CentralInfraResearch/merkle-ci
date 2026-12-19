@@ -19,7 +19,7 @@ import time
 from typing import Any
 
 
-PLUGIN = r'''import json, os, time
+PLUGIN = r'''import json, os
 from pathlib import Path
 def pytest_collection_finish(session):
     ids = sorted(item.nodeid for item in session.items)
@@ -27,8 +27,18 @@ def pytest_collection_finish(session):
         json.dumps({"nodeids": ids}, sort_keys=True, separators=(",", ":")) + "\n",
         encoding="utf-8")
 def pytest_sessionfinish(session, exitstatus):
+    interfaces = sorted(os.listdir("/sys/class/net"))
+    routes = {}
+    for path in ("/proc/net/route", "/proc/net/ipv6_route"):
+        try:
+            lines = Path(path).read_text(encoding="ascii").splitlines()
+        except OSError:
+            lines = None
+        routes[path] = lines[1:] if lines is not None and lines else None
     Path(os.environ["DC001_COLLECTION_STATUS"]).write_text(
-        json.dumps({"exitstatus": exitstatus, "collected": len(session.items)},
+        json.dumps({"exitstatus": exitstatus, "collected": len(session.items),
+                    "network_namespace": os.readlink("/proc/self/ns/net"),
+                    "network_interfaces": interfaces, "network_routes": routes},
                    sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")
 '''
 
@@ -54,6 +64,12 @@ def collect(root: Path, output: Path, *, pytest_bin: str = "pytest",
     bwrap_path = shutil.which(bwrap_bin)
     if not (pytest_path and strace_path and bwrap_path):
         raise RuntimeError("required collector tool unavailable")
+    network_mode = os.environ.get("CIR01_NETWORK_ISOLATION", "bwrap")
+    if network_mode not in {"bwrap", "parent-user-netns"}:
+        raise ValueError(f"unsupported collection network isolation mode: {network_mode}")
+    unshare_path = shutil.which("unshare") if network_mode == "parent-user-netns" else None
+    if network_mode == "parent-user-netns" and unshare_path is None:
+        raise RuntimeError("unshare is required for parent-user-netns collection")
 
     revision = git(root, "rev-parse", "HEAD")
     if len(revision) != 40 or any(c not in "0123456789abcdef" for c in revision):
@@ -77,7 +93,10 @@ def collect(root: Path, output: Path, *, pytest_bin: str = "pytest",
     inner = [strace_path, "-f", "-qq", "-e", "trace=%file,%process,%network,%clock",
              "-o", f"{out_mount}/collection.strace", pytest_path, "--collect-only", "-q",
              "-p", "dc001_collect_plugin"]
-    command = [bwrap_path, "--die-with-parent", "--unshare-net", "--ro-bind", "/", "/",
+    network_prefix = ([unshare_path, "--user", "--map-root-user", "--net"]
+                      if network_mode == "parent-user-netns" else [])
+    network_option = "--share-net" if network_mode == "parent-user-netns" else "--unshare-net"
+    command = [*network_prefix, bwrap_path, "--die-with-parent", network_option, "--ro-bind", "/", "/",
                "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp",
                "--dir", out_mount, "--bind", str(output), out_mount,
                "--ro-bind", str(root), "/project",
@@ -96,6 +115,19 @@ def collect(root: Path, output: Path, *, pytest_bin: str = "pytest",
     collection = json.loads(collection_path.read_text(encoding="utf-8")) if collection_path.exists() else None
     status = json.loads(status_path.read_text(encoding="utf-8")) if status_path.exists() else None
     trace = trace_path.read_bytes() if trace_path.exists() else b""
+    network_namespace = status.get("network_namespace") if isinstance(status, dict) else None
+    network_interfaces = status.get("network_interfaces") if isinstance(status, dict) else None
+    network_routes = status.get("network_routes") if isinstance(status, dict) else None
+    network_namespace_isolated = (type(network_namespace) is str
+                                  and network_namespace.startswith("net:[")
+                                  and network_namespace != os.readlink("/proc/self/ns/net")
+                                  and type(network_interfaces) is list
+                                  and all(type(name) is str for name in network_interfaces)
+                                  and not any(name != "lo" for name in network_interfaces)
+                                  and type(network_routes) is dict
+                                  and set(network_routes) == {"/proc/net/route", "/proc/net/ipv6_route"}
+                                  and all(type(entries) is list and not entries
+                                          for entries in network_routes.values()))
     profile_files = {}
     for relative in ("pyproject.toml", "pytest.ini", "tox.ini", "setup.cfg", "uv.lock"):
         candidate = root / relative
@@ -105,7 +137,8 @@ def collect(root: Path, output: Path, *, pytest_bin: str = "pytest",
     valid_collection = (completed.returncode == 0 and isinstance(nodeids, list)
                         and bool(nodeids) and nodeids == sorted(set(nodeids))
                         and isinstance(status, dict) and status.get("exitstatus") == 0
-                        and status.get("collected") == len(nodeids) and bool(trace))
+                        and status.get("collected") == len(nodeids) and bool(trace)
+                        and network_namespace_isolated)
     report = {
         "schema": "CIR-01-DC-001/collection-capture-v1",
         "source_commit": revision,
@@ -122,6 +155,11 @@ def collect(root: Path, output: Path, *, pytest_bin: str = "pytest",
         },
         "exit_code": completed.returncode,
         "duration_seconds": round(duration, 6),
+        "network_isolation_mode": network_mode,
+        "network_namespace": network_namespace,
+        "network_interfaces": network_interfaces,
+        "network_routes": network_routes,
+        "network_namespace_isolated": network_namespace_isolated,
         "artifacts": {
             "trace_sha256": sha256(trace),
             "stdout_sha256": sha256(completed.stdout),

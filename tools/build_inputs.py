@@ -468,7 +468,13 @@ def build_input(project_root: Path, output_dir: Path, *, pytest_bin: str = "pyte
                "collector_schema": capture["schema"],
                "collector_plugin_sha256": sha256(collect_profile.PLUGIN.encode()),
                "command": [pytest_bin, "--collect-only", "-q", "-p", "dc001_collect_plugin"],
-               "plugin_autoload": False, "network": "unshared", "config_files": profile_files}
+               "plugin_autoload": False,
+               "network": {"mode": capture["network_isolation_mode"],
+                           "namespace": capture["network_namespace"],
+                           "interfaces": capture["network_interfaces"],
+                           "routes": capture["network_routes"],
+                           "isolated": capture["network_namespace_isolated"]},
+               "config_files": profile_files}
     suite_sha = dc.digest({"domain": "CIR-01-DC-001/suite-manifest/v1", "nodeids": nodeids})
     profile_sha = dc.digest({"domain": "CIR-01-DC-001/profile/v1", "profile": profile})
 
@@ -509,6 +515,11 @@ def build_input(project_root: Path, output_dir: Path, *, pytest_bin: str = "pyte
     provenance = {"schema": SCHEMA, "scope": "local-synthetic-only",
                   "source_revision": revision, "collection_report_sha256": sha256(
                       (output_dir / "capture" / "collection-report.json").read_bytes()),
+                  "collection": {"network_isolation_mode": capture["network_isolation_mode"],
+                                 "network_namespace": capture["network_namespace"],
+                                 "network_interfaces": capture["network_interfaces"],
+                                 "network_routes": capture["network_routes"],
+                                 "network_namespace_isolated": capture["network_namespace_isolated"]},
                   "collection_trace_sha256": capture["artifacts"]["trace_sha256"],
                   "collected_test_ids": len(nodeids), "suite_sha256": suite_sha,
                   "profile_sha256": profile_sha, "profile": profile,
