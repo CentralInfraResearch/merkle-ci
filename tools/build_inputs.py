@@ -26,6 +26,7 @@ import zipfile
 from typing import Any
 
 from tools import collect_profile, dc_001 as dc
+from tools.cost_measure import CostRecorder
 
 
 SCHEMA = "CIR-01-DC-001/input-builder-v1"
@@ -367,27 +368,33 @@ def _materialize_and_verify_wheel(contents: dict[str, bytes], target: Path) -> N
 def build_input(project_root: Path, output_dir: Path, *, pytest_bin: str = "pytest",
                 strace_bin: str = "strace", bwrap_bin: str = "bwrap") -> dict[str, Any]:
     """Capture real pytest node IDs and derive DC-001 input from local bytes."""
-    root = project_root.resolve(strict=True)
-    if root.is_symlink() or not root.is_dir():
-        fail("project root must be a real directory")
-    if output_dir.exists():
-        fail("output directory already exists")
-    output_dir.mkdir(parents=True)
-    revision = _git(root, "rev-parse", "HEAD")
-    if not dc.HEX40.fullmatch(revision) or _git(root, "status", "--porcelain", "--untracked-files=all"):
-        fail("project must be a clean, committed Git checkout")
-    project, pyproject_raw = _project(root)
-    _assert_revision_file(root, revision, "pyproject.toml", pyproject_raw)
-    lock_info = _dependency_inputs(root, project, root, revision)
+    cost = CostRecorder()
+    with cost.measure("setup"):
+        root = project_root.resolve(strict=True)
+        if root.is_symlink() or not root.is_dir():
+            fail("project root must be a real directory")
+        if output_dir.exists():
+            fail("output directory already exists")
+        output_dir.mkdir(parents=True)
+    with cost.measure("checkout"):
+        revision = _git(root, "rev-parse", "HEAD")
+        if not dc.HEX40.fullmatch(revision) or _git(root, "status", "--porcelain", "--untracked-files=all"):
+            fail("project must be a clean, committed Git checkout")
+    with cost.measure("verification"):
+        project, pyproject_raw = _project(root)
+        _assert_revision_file(root, revision, "pyproject.toml", pyproject_raw)
     # Validate every present profile input before invoking pytest so malformed
     # configuration cannot be hidden behind a collection failure.
-    for relative in CONFIG_PATHS:
-        path = root / relative
-        if path.exists() or path.is_symlink():
-            config_raw = _read_regular(root, relative)
-            _assert_revision_file(root, revision, relative, config_raw)
-    capture = collect_profile.collect(root, output_dir / "capture", pytest_bin=pytest_bin,
-                                      strace_bin=strace_bin, bwrap_bin=bwrap_bin)
+        for relative in CONFIG_PATHS:
+            path = root / relative
+            if path.exists() or path.is_symlink():
+                config_raw = _read_regular(root, relative)
+                _assert_revision_file(root, revision, relative, config_raw)
+    with cost.measure("lock_resolution"):
+        lock_info = _dependency_inputs(root, project, root, revision)
+    with cost.measure("collection"):
+        capture = collect_profile.collect(root, output_dir / "capture", pytest_bin=pytest_bin,
+                                          strace_bin=strace_bin, bwrap_bin=bwrap_bin)
     if capture.get("collection_status") != "CAPTURED" or capture.get("source_commit") != revision:
         capture_dir = output_dir / "capture"
         diagnostics = {}
@@ -408,43 +415,45 @@ def build_input(project_root: Path, output_dir: Path, *, pytest_bin: str = "pyte
                 nodeids, ensure_ascii=False, separators=(",", ":")) + "\n").encode())):
         fail("pytest test inventory is missing, duplicate, or inconsistent")
 
-    package_files, source_paths = _source_files(root, project)
-    for member_path, source_path in source_paths.items():
-        _assert_revision_file(root, revision, source_path, package_files[member_path])
-    wheel_filename = f"{re.sub(r'[-_.]+', '_', project['name'])}-{project['version']}-py3-none-any.whl"
-    wheel_raw = _wheel_bytes(project["name"], project["version"], package_files)
-    wheel_path = output_dir / wheel_filename
-    wheel_path.write_bytes(wheel_raw)
-    actual_name, actual_version, wheel_contents = _verify_wheel(wheel_raw, wheel_filename)
-    if actual_name != project["name"] or actual_version != project["version"]:
-        fail("generated wheel identity disagrees with project metadata")
-    with tempfile.TemporaryDirectory(prefix="cir01-wheel-image-") as install_dir:
-        _materialize_and_verify_wheel(wheel_contents, Path(install_dir) / "site")
+    with cost.measure("child_build"):
+        package_files, source_paths = _source_files(root, project)
+        for member_path, source_path in source_paths.items():
+            _assert_revision_file(root, revision, source_path, package_files[member_path])
+        wheel_filename = f"{re.sub(r'[-_.]+', '_', project['name'])}-{project['version']}-py3-none-any.whl"
+        wheel_raw = _wheel_bytes(project["name"], project["version"], package_files)
+        wheel_path = output_dir / wheel_filename
+        wheel_path.write_bytes(wheel_raw)
+        actual_name, actual_version, wheel_contents = _verify_wheel(wheel_raw, wheel_filename)
+        if actual_name != project["name"] or actual_version != project["version"]:
+            fail("generated wheel identity disagrees with project metadata")
+        with tempfile.TemporaryDirectory(prefix="cir01-wheel-image-") as install_dir:
+            _materialize_and_verify_wheel(wheel_contents, Path(install_dir) / "site")
 
-    builder_digest = sha256(Path(__file__).read_bytes())
-    wheel_members = []
-    dist_prefix = f"{re.sub(r'[-_.]+', '_', project['name'])}-{project['version']}.dist-info/"
-    for member, data in sorted(wheel_contents.items(), key=lambda pair: pair[0].encode("utf-8")):
-        digest = sha256(data)
-        if member in source_paths:
-            source_rel = source_paths[member]
-            source_data = _read_regular(root, source_rel)
-            if source_data != data:
-                fail(f"wheel member is not byte-bound to source: {member}")
-            wheel_members.append({"path": member, "wheel_member_sha256": digest,
-                                  "installed_sha256": digest, "source_path": source_rel,
-                                  "source_sha256": sha256(source_data)})
-        elif member.startswith(dist_prefix):
-            wheel_members.append({"path": member, "wheel_member_sha256": digest,
-                                  "installed_sha256": digest,
-                                  "generated": {"producer": f"cir01-synthetic-wheel-builder/v1:{builder_digest}",
-                                                "inputs": [{"path": "pyproject.toml",
-                                                            "sha256": sha256(pyproject_raw)}]}})
-        else:
-            fail(f"wheel member lacks source or generated provenance: {member}")
-    manifest_body = {"artifact_sha256": sha256(wheel_raw), "inventory_complete": True,
-                     "members": wheel_members}
-    wheel_manifest = {**manifest_body, "manifest_sha256": dc.digest(manifest_body)}
+    with cost.measure("wheel_mapping"):
+        builder_digest = sha256(Path(__file__).read_bytes())
+        wheel_members = []
+        dist_prefix = f"{re.sub(r'[-_.]+', '_', project['name'])}-{project['version']}.dist-info/"
+        for member, data in sorted(wheel_contents.items(), key=lambda pair: pair[0].encode("utf-8")):
+            digest = sha256(data)
+            if member in source_paths:
+                source_rel = source_paths[member]
+                source_data = _read_regular(root, source_rel)
+                if source_data != data:
+                    fail(f"wheel member is not byte-bound to source: {member}")
+                wheel_members.append({"path": member, "wheel_member_sha256": digest,
+                                      "installed_sha256": digest, "source_path": source_rel,
+                                      "source_sha256": sha256(source_data)})
+            elif member.startswith(dist_prefix):
+                wheel_members.append({"path": member, "wheel_member_sha256": digest,
+                                      "installed_sha256": digest,
+                                      "generated": {"producer": f"cir01-synthetic-wheel-builder/v1:{builder_digest}",
+                                                    "inputs": [{"path": "pyproject.toml",
+                                                                "sha256": sha256(pyproject_raw)}]}})
+            else:
+                fail(f"wheel member lacks source or generated provenance: {member}")
+        manifest_body = {"artifact_sha256": sha256(wheel_raw), "inventory_complete": True,
+                         "members": wheel_members}
+        wheel_manifest = {**manifest_body, "manifest_sha256": dc.digest(manifest_body)}
 
     profile_files = {}
     for relative in CONFIG_PATHS:
@@ -481,31 +490,28 @@ def build_input(project_root: Path, output_dir: Path, *, pytest_bin: str = "pyte
 
     tests: dict[str, Any] = {}
     closure_report: dict[str, dict[str, Any]] = {}
-    for test_id in nodeids:
-        if type(test_id) is not str or "::" not in test_id:
-            fail(f"unsupported pytest node ID: {test_id!r}")
-        test_path = test_id.split("::", 1)[0]
-        closure = dc.static_closure(root, test_path, config_paths=CONFIG_PATHS)
-        for item in closure["files"]:
-            path = root / item["path"]
-            data = _read_regular(root, item["path"])
-            mode = 0o100755 if path.stat().st_mode & 0o111 else 0o100644
-            if sha256(data) != item["sha256"] or mode != item["mode"]:
-                fail(f"static closure changed while being read: {item['path']}")
-            _assert_revision_file(root, revision, item["path"], data, item["mode"])
-        members = [member for member, source in source_paths.items()
-                   if any(item["path"] == source for item in closure["files"])]
-        if not closure["supported"]:
-            # Preserve the input for diagnostics, while forcing DC-001 to fail closed.
-            supported = False
-        else:
-            supported = True
-        closure_report[test_id] = {"supported": supported,
-                                   "unsupported": closure["unsupported"],
-                                   "closure_sha256": dc.digest(closure["files"])}
-        tests[test_id] = {"test_id": test_id, "supported": supported,
-                          "files": closure["files"], "package_members": sorted(members),
-                          "pre_inputs": {}}
+    with cost.measure("static_resolution"):
+        for test_id in nodeids:
+            if type(test_id) is not str or "::" not in test_id:
+                fail(f"unsupported pytest node ID: {test_id!r}")
+            test_path = test_id.split("::", 1)[0]
+            closure = dc.static_closure(root, test_path, config_paths=CONFIG_PATHS)
+            for item in closure["files"]:
+                path = root / item["path"]
+                data = _read_regular(root, item["path"])
+                mode = 0o100755 if path.stat().st_mode & 0o111 else 0o100644
+                if sha256(data) != item["sha256"] or mode != item["mode"]:
+                    fail(f"static closure changed while being read: {item['path']}")
+                _assert_revision_file(root, revision, item["path"], data, item["mode"])
+            members = [member for member, source in source_paths.items()
+                       if any(item["path"] == source for item in closure["files"])]
+            supported = bool(closure["supported"])
+            closure_report[test_id] = {"supported": supported,
+                                       "unsupported": closure["unsupported"],
+                                       "closure_sha256": dc.digest(closure["files"])}
+            tests[test_id] = {"test_id": test_id, "supported": supported,
+                              "files": closure["files"], "package_members": sorted(members),
+                              "pre_inputs": {}}
 
     snapshot = {"schema": dc.SCHEMA, "revision": revision,
                 "suite_sha256": suite_sha, "profile_sha256": profile_sha,
@@ -538,10 +544,18 @@ def build_input(project_root: Path, output_dir: Path, *, pytest_bin: str = "pyte
                   "blocking_gaps": ["runtime-trace completeness and per-test attribution are not proven",
                                     "synthetic package builder is not a general PEP 517 build frontend",
                                     "generated metadata binding records its builder and pyproject, not a reproducible external build"]}
-    _assert_clean_revision(root, revision)
-    (output_dir / "decision-input.json").write_bytes(canonical(snapshot) + b"\n")
-    (output_dir / "input-provenance.json").write_text(
-        json.dumps(provenance, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+    with cost.measure("closure"):
+        provenance["input_snapshot_sha256"] = dc.digest(snapshot)
+    with cost.measure("serialization"):
+        _assert_clean_revision(root, revision)
+        (output_dir / "decision-input.json").write_bytes(canonical(snapshot) + b"\n")
+        (output_dir / "input-provenance.json").write_text(
+            json.dumps(provenance, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+    cost_report = cost.report()
+    CostRecorder.write(output_dir / "cost-observations.json", cost_report)
+    provenance["cost_observations"] = cost_report
+    provenance["cost_observations_file_sha256"] = sha256(
+        (output_dir / "cost-observations.json").read_bytes())
     return provenance
 
 
