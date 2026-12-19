@@ -1,8 +1,8 @@
 # CIR-01 P2.2 — verifiable synthetic decision-input construction
 
-**State:** implementation/conformance draft; synthetic Python projects only.  
-**Protocol:** CIR-01-EXP-001 v1.2.0 and CIR-01-DC-001 v1.1.0, unchanged.  
-**Predictor:** `tools/dc_001.py::predict`; unchanged by this work.  
+**State:** implementation/conformance draft; synthetic Python projects only.
+**Protocol:** CIR-01-EXP-001 v1.2.0 and CIR-01-DC-001 v1.1.0, unchanged.
+**Predictor:** `tools/dc_001.py::predict`; unchanged by this work.
 **Issue:** [merkle-ci #4](https://github.com/CentralInfraResearch/merkle-ci/issues/4), remains open.
 
 ## Scope and implementation
