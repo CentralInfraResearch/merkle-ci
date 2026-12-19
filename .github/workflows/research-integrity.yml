@@ -89,12 +89,22 @@ jobs:
         working-directory: topic
         env:
           CIR01_REQUIRE_COLLECTION_CAPTURE: "1"
+          CIR01_REQUIRE_POSITIVE_TRACE: "1"
           CIR01_NETWORK_ISOLATION: "docker-network-none"
           CIR01_COLLECTION_IMAGE: "cir01-collection-runtime:ci"
+          CIR01_P23_EVIDENCE_OUT: ${{ runner.temp }}/cir01-p23-evidence
           PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           python -m unittest -v tests.test_build_inputs
+      - name: Preserve synthetic P2.3 runtime evidence and cost bundle
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cir01-p23-runtime-evidence-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/cir01-p23-evidence
+          if-no-files-found: error
+          retention-days: 90
+          compression-level: 0
       - name: Validate topic and require executed tests
         working-directory: topic
         env:

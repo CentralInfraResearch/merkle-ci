@@ -6,12 +6,16 @@ import hashlib
 import io
 import json
 import os
+import platform
 from pathlib import Path
 import shutil
+import statistics
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
+import xml.etree.ElementTree as ET
 import zipfile
 from unittest.mock import patch
 
@@ -19,9 +23,18 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools import build_inputs as builder
 from tools import dc_001 as dc
+from tools import cost_measure, runtime_evidence, runtime_trace
 
 PYTEST_BIN = os.environ.get("CIR01_TEST_PYTEST", "pytest")
 ACCEPTED_PREDICT_AST_SHA256 = "424078b83d742ba8be08bfa4abf86cd41f19ad2e42153084123b10c2ad03da3f"
+P23_IMPLEMENTATION_FILES = (
+    ".github/workflows/research-integrity.yml",
+    "tools/build_inputs.py", "tools/collect_profile.py", "tools/cost_measure.py",
+    "tools/dc_001.py", "tools/runtime_evidence.py", "tools/runtime_trace.py",
+    "tests/test_build_inputs.py", "tests/test_dc_001.py", "tests/test_runtime_trace.py",
+    "experiments/protocols/CIR-01-DC-001.md",
+    "experiments/protocols/CIR-01-EXP-001-v1.2.md",
+)
 
 
 def sha(data: bytes) -> str:
@@ -45,7 +58,7 @@ class CollectedInputBuilderTests(unittest.TestCase):
     def project(self, name="p", *, value=7, irrelevant=1, with_dep=True,
                 uv_digest_mismatch=False, build_digest_mismatch=False,
                 initializer=None, value_module=None, test_source=None,
-                independent_test=False):
+                independent_test=False, runtime_fixture=False):
         root = self.base / name
         (root / "tests").mkdir(parents=True)
         (root / "demo_pkg").mkdir()
@@ -70,6 +83,25 @@ class CollectedInputBuilderTests(unittest.TestCase):
                 "from independent_pkg.worker import value\n"
                 "def test_unrelated(): assert value() == 1\n", encoding="utf-8")
             packages.append("independent_pkg")
+        if runtime_fixture:
+            (root / "pytest.ini").write_text("[pytest]\ntestpaths = tests\n", encoding="utf-8")
+            (root / "tests/conftest.py").write_text(
+                "import pytest\n"
+                "@pytest.fixture\n"
+                "def shared_config_text():\n"
+                "    with open('pytest.ini', 'r', encoding='utf-8') as stream:\n"
+                "        return stream.read()\n", encoding="utf-8")
+            (root / "tests/test_value.py").write_text(
+                "from demo_pkg import value\n"
+                "def test_value(shared_config_text):\n"
+                "    assert '[pytest]' in shared_config_text\n"
+                "    assert value() in (7, 8)\n", encoding="utf-8")
+            if independent_test:
+                (root / "tests/test_unrelated.py").write_text(
+                    "from independent_pkg.worker import value\n"
+                    "def test_unrelated(shared_config_text):\n"
+                    "    assert '[pytest]' in shared_config_text\n"
+                    "    assert value() == 1\n", encoding="utf-8")
         deps = ["synthetic-dep==1.0.0"] if with_dep else []
         dependencies_toml = "dependencies = [\"synthetic-dep==1.0.0\"]\n" if with_dep else ""
         (root / "pyproject.toml").write_text(
@@ -191,6 +223,19 @@ class CollectedInputBuilderTests(unittest.TestCase):
         snapshot = json.loads((out / "decision-input.json").read_text())
         return snapshot, provenance, out
 
+    def test_p23_cost_recorder_does_not_invent_unmeasured_categories(self):
+        recorder = cost_measure.CostRecorder()
+        with recorder.measure("setup"):
+            pass
+        report = recorder.report()
+        self.assertIn("collection", report["unmeasured_categories"])
+        self.assertNotIn("collection", report["measured_categories"])
+        with self.assertRaisesRegex(ValueError, "unmeasured preregistered cost categories"):
+            recorder.report(require_all=True)
+        with self.assertRaisesRegex(ValueError, "duplicate measured cost category"):
+            with recorder.measure("setup"):
+                pass
+
     @staticmethod
     def unisolated_synthetic_capture(root, output, *, pytest_bin="pytest", strace_bin="strace", bwrap_bin="bwrap"):
         """Test adapter for hosts whose kernel disables user namespaces.
@@ -299,6 +344,13 @@ class CollectedInputBuilderTests(unittest.TestCase):
             self.assertTrue(parent_prov["profile"]["collection_image_id"].startswith("sha256:"))
             self.assertTrue(parent_prov["profile"]["network"]["isolated"])
         self.assertFalse(parent_prov["prediction_eligible"])
+        measured = parent_prov["cost_observations"]
+        self.assertEqual(measured["schema"], cost_measure.SCHEMA)
+        self.assertTrue(measured["measured_categories"])
+        self.assertEqual(measured["trace_completeness"], "UNVERIFIABLE")
+        self.assertFalse(measured["prediction_eligible"])
+        self.assertTrue((parent_out / "cost-observations.json").is_file())
+        self.assertTrue(all(row["wall_ns"] > 0 for row in measured["measured_categories"].values()))
         self.assertEqual(len(parent["tests"]), 1)
         test_id = next(iter(parent["tests"]))
         self.assertEqual(test_id, "tests/test_value.py::test_value")
@@ -333,6 +385,468 @@ class CollectedInputBuilderTests(unittest.TestCase):
         self.assertEqual(hashlib.sha256(predictor_ast(current_source).encode()).hexdigest(),
                          ACCEPTED_PREDICT_AST_SHA256,
                          "predict() AST differs from the accepted main baseline")
+
+    @unittest.skipUnless(shutil.which("strace"), "strace unavailable")
+    def test_p23_synthetic_runtime_evidence_and_measured_cost_pipeline(self):
+        """Seal first; then bind three real synthetic runs without upgrading trace completeness."""
+        shared_setup_started = time.monotonic_ns()
+        parent_root = self.project("p23-parent", value=7, irrelevant=1)
+        child_root = self.project("p23-child", value=7, irrelevant=2)
+        shared_setup_seconds = (time.monotonic_ns() - shared_setup_started) / 1_000_000_000
+        parent, parent_prov, parent_out = self.build(parent_root)
+        child, child_prov, child_out = self.build(child_root)
+        test_id = "tests/test_value.py::test_value"
+        test_ids = {test_id}
+        self.assertEqual(set(parent["tests"]), test_ids)
+        self.assertEqual(set(child["tests"]), test_ids)
+        self.assertEqual({key: parent[key] for key in dc.GLOBAL_KEYS},
+                         {key: child[key] for key in dc.GLOBAL_KEYS})
+        self.assertEqual(parent["dependency_artifacts"], child["dependency_artifacts"])
+        self.assertEqual(parent["tests"][test_id]["files"], child["tests"][test_id]["files"])
+        self.assertNotIn("demo_pkg/unused.py",
+                         {item["path"] for item in child["tests"][test_id]["files"]})
+        self.assertNotEqual(parent["wheel"]["artifact_sha256"],
+                            child["wheel"]["artifact_sha256"])
+
+        # Parent outcomes and trace references come from raw synthetic captures.
+        # Those observations do not prove complete coverage, so prediction fails closed.
+        measured_runtime = cost_measure.CostRecorder()
+        parent_runtime = None
+        parent_capture_dirs, parent_captures = [], []
+        command = [sys.executable, "-m", "pytest", "-q", "-p", "tools.runtime_trace",
+                   "-p", "no:cacheprovider", "tests/test_value.py"]
+        with measured_runtime.measure("parent_trace_capture"):
+            parent_runtime = self._runtime_project_copy(parent_root, "p23-parent-runtime")
+            for index in range(1, dc.VALIDATION_REPETITIONS + 1):
+                capture_dir = self.base / f"p23-parent-capture-{index}"
+                captured = runtime_trace.capture_synthetic(
+                    parent_runtime, capture_dir, command, timeout_seconds=45)
+                if captured["capture_status"] != "CAPTURED_SYNTHETIC":
+                    if os.environ.get("CIR01_REQUIRE_POSITIVE_TRACE") == "1":
+                        self.fail(f"required P2.3 parent trace {index} was not captured: "
+                                  + json.dumps(captured, sort_keys=True))
+                    self.skipTest("host cannot provide the positive strace control; CI requires it")
+                parent_capture_dirs.append(capture_dir)
+                parent_captures.append(captured)
+        parent_closure = child["tests"][test_id]["files"]
+        parent_bindings = []
+        with measured_runtime.measure("trace_processing"):
+            for index, capture_dir in enumerate(parent_capture_dirs):
+                binding = runtime_evidence.bind_capture(
+                    parent_runtime, capture_dir,
+                    static_inputs={node_id: parent["tests"][node_id]["files"]
+                                   for node_id in test_ids}, phase="PARENT_EVIDENCE",
+                    source_revision=parent["revision"],
+                    input_snapshot=parent)
+                parent_bindings.append(binding)
+        parent_for_decision = json.loads(json.dumps(parent))
+        for node_id in test_ids:
+            parent_test = parent_for_decision["tests"][node_id]
+            parent_result_runs = [
+                {"run": index, "status": binding["tests"][node_id]["result"]["outcome"],
+                 "result_sha256": binding["tests"][node_id]["result_record_sha256"]}
+                for index, binding in enumerate(parent_bindings, start=1)]
+            parent_test.update({"complete": True,
+                                "status": parent_result_runs[0]["status"],
+                                "node_id": node_id,
+                                "result_runs": parent_result_runs,
+                                "result_sha256": dc.digest(parent_result_runs)})
+        parent_for_decision["evidence"] = {
+            "complete": True,
+            "sha256": dc.digest({"source_revision": parent["revision"],
+                                 "test_ids": sorted(test_ids),
+                                 "result_digests": {
+                                     node_id: parent_for_decision["tests"][node_id]["result_sha256"]
+                                     for node_id in sorted(test_ids)}})}
+        observed_trace_tests = {
+            node_id: [{"run": index,
+                       "binding_sha256": binding["binding_sha256"],
+                       "raw_artifacts": binding["raw_artifacts"],
+                       "audit_event_indices": binding["tests"][node_id]["audit_event_indices"],
+                       "shared_event_indices": binding["shared_event_indices"]}
+                      for index, binding in enumerate(parent_bindings, start=1)]
+            for node_id in sorted(test_ids)}
+        parent_trace_body = {"schema": "CIR-01-P2.3-observed-parent-trace-v1",
+                             "source_revision": parent["revision"],
+                             "tests": observed_trace_tests,
+                             "completeness": "UNVERIFIABLE"}
+        parent_for_decision["trace"] = {
+            "coverage": "unverifiable",
+            "sha256": dc.digest(parent_trace_body),
+            "policy_sha256": dc.digest({"tracer_schema": runtime_trace.SCHEMA,
+                                         "known_gaps": list(runtime_trace.PERMANENT_GAPS)}),
+            "observed_trace_record": parent_trace_body}
+        for binding, captured in zip(parent_bindings, parent_captures, strict=True):
+            self.assertEqual(binding["trace_completeness"], "UNVERIFIABLE")
+            self.assertFalse(binding["prediction_eligible"])
+            self.assertTrue(all(binding["tests"][node_id]["result"]["outcome"] == "PASSED"
+                                for node_id in test_ids))
+            self.assertEqual(binding["raw_os_trace_sha256"], captured["artifacts"]["os_trace_sha256"])
+            self.assertTrue(binding["shared_event_indices"],
+                            "pre-test import/collection observations should be retained as shared events")
+        altered_snapshot = json.loads(json.dumps(parent))
+        altered_snapshot["tests"][test_id]["files"][0]["sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "closures differ from the input snapshot"):
+            runtime_evidence.bind_capture(
+                parent_runtime, parent_capture_dirs[0],
+                static_inputs={node_id: parent["tests"][node_id]["files"]
+                               for node_id in test_ids}, phase="PARENT_EVIDENCE",
+                source_revision=parent["revision"], input_snapshot=altered_snapshot)
+        # A trace file changed after capture cannot be rebound under the old
+        # runtime report digest.
+        parent_capture_dir = parent_capture_dirs[0]
+        original_audit = (parent_capture_dir / "python-audit.json").read_bytes()
+        (parent_capture_dir / "python-audit.json").write_bytes(original_audit + b" ")
+        with self.assertRaisesRegex(ValueError, "raw artifact digest mismatch"):
+            runtime_evidence.bind_capture(
+                parent_runtime, parent_capture_dir,
+                static_inputs={node_id: parent["tests"][node_id]["files"]
+                               for node_id in test_ids}, phase="PARENT_EVIDENCE",
+                source_revision=parent["revision"], input_snapshot=parent)
+        (parent_capture_dir / "python-audit.json").write_bytes(original_audit)
+        changed_input = parent_runtime / parent_closure[0]["path"]
+        original_input = changed_input.read_bytes()
+        changed_input.write_bytes(original_input + b"\n")
+        with self.assertRaisesRegex(ValueError, "static input changed"):
+            runtime_evidence.bind_capture(
+                parent_runtime, parent_capture_dir,
+                static_inputs={node_id: parent["tests"][node_id]["files"]
+                               for node_id in test_ids}, phase="PARENT_EVIDENCE",
+                source_revision=parent["revision"], input_snapshot=parent)
+        changed_input.write_bytes(original_input)
+
+        packet_path = self.base / "p23-prediction.json"
+        with measured_runtime.measure("closure"):
+            packet = dc.predict(parent_for_decision, child)
+        self.assertTrue(all(packet["decisions"][node_id]["decision"] == "UNVERIFIABLE"
+                            for node_id in test_ids), packet["decisions"])
+        self.assertTrue(all("trace coverage is incomplete" in packet["decisions"][node_id]["reason"]
+                            for node_id in test_ids), packet["decisions"])
+        with measured_runtime.measure("serialization"):
+            dc.write_sealed_packet_once(packet_path, packet)
+        frozen_packet = packet_path.read_bytes()
+
+        # All six child executions occur only after the immutable decision seal:
+        # three full-suite cost baselines and three traced post-decision checks.
+        full_suite_seconds = []
+        full_test_seconds: dict[str, list[float]] = {node_id: [] for node_id in test_ids}
+        full_suite_raw_runs = []
+        env = {"PATH": os.environ.get("PATH", ""), "PYTHONPATH": str(child_root),
+               "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1", "PYTHONDONTWRITEBYTECODE": "1"}
+        for index in range(1, dc.VALIDATION_REPETITIONS + 1):
+            junit_path = self.base / f"p23-full-suite-{index}.xml"
+            full_command = [PYTEST_BIN, "-q", "-p", "no:cacheprovider",
+                            f"--junitxml={junit_path}", "tests"]
+            started = time.monotonic_ns()
+            completed = subprocess.run(full_command, cwd=child_root, env=env,
+                                       stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                       check=False)
+            full_suite_seconds.append((time.monotonic_ns() - started) / 1_000_000_000)
+            self.assertEqual(completed.returncode, 0,
+                             completed.stdout.decode("utf-8", "replace")
+                             + completed.stderr.decode("utf-8", "replace"))
+            suite_xml = ET.parse(junit_path).getroot()
+            cases = suite_xml.findall(".//testcase")
+            self.assertEqual(len(cases), len(test_ids), "synthetic full-suite result inventory must be exact")
+            seen = set()
+            for case in cases:
+                file_name = Path(case.get("file", "")).as_posix()
+                matching_ids = [candidate for candidate in test_ids
+                                if candidate.endswith(f"::{case.get('name')}")]
+                self.assertEqual(len(matching_ids), 1,
+                                 "JUnit test case name must map to exactly one collected node ID")
+                node_id = matching_ids[0]
+                if file_name != ".":
+                    self.assertTrue(node_id.startswith(file_name + "::"))
+                self.assertNotIn(node_id, seen)
+                seen.add(node_id)
+                self.assertIsNone(case.find("failure"), f"full-suite failure in {node_id}")
+                self.assertIsNone(case.find("error"), f"full-suite error in {node_id}")
+                self.assertIsNone(case.find("skipped"), f"full-suite skip in {node_id}")
+                full_test_seconds[node_id].append(float(case.get("time", "nan")))
+            self.assertEqual(seen, test_ids)
+            full_suite_raw_runs.append({
+                "run": index,
+                "elapsed_wall_seconds": full_suite_seconds[-1],
+                "returncode": completed.returncode,
+                "test_count": len(cases),
+                "per_test_status": {node_id: "PASSED" for node_id in sorted(test_ids)},
+                "per_test_seconds": {node_id: full_test_seconds[node_id][-1]
+                                     for node_id in sorted(test_ids)},
+                "junit_path": junit_path,
+                "stdout": completed.stdout,
+                "stderr": completed.stderr,
+            })
+
+        validation_wall_started = time.monotonic_ns()
+        runtime_child = self._runtime_project_copy(child_root, "p23-child-runtime")
+        child_capture_dirs, child_bindings = [], []
+        for run_number in range(1, dc.VALIDATION_REPETITIONS + 1):
+            capture_dir = self.base / f"p23-child-capture-{run_number}"
+            captured = runtime_trace.capture_synthetic(
+                runtime_child, capture_dir, command, timeout_seconds=45)
+            if captured["capture_status"] != "CAPTURED_SYNTHETIC":
+                if os.environ.get("CIR01_REQUIRE_POSITIVE_TRACE") == "1":
+                    self.fail(f"required P2.3 child trace {run_number} is not captured: "
+                              + json.dumps(captured, sort_keys=True))
+                self.skipTest("host cannot provide all positive strace controls; CI requires them")
+            binding = runtime_evidence.bind_capture(
+                runtime_child, capture_dir,
+                static_inputs={node_id: child["tests"][node_id]["files"] for node_id in test_ids},
+                phase="POST_DECISION_VALIDATION", source_revision=child["revision"],
+                input_snapshot=child, prediction_packet=packet)
+            child_capture_dirs.append(capture_dir)
+            child_bindings.append(binding)
+            self.assertTrue(all(binding["tests"][node_id]["result"]["outcome"] == "PASSED"
+                                for node_id in test_ids))
+            self.assertEqual(binding["prediction_packet_sha256"], packet["packet_sha256"])
+            self.assertEqual(binding["trace_completeness"], "UNVERIFIABLE")
+            self.assertFalse(binding["prediction_eligible"])
+
+        self.assertEqual(packet_path.read_bytes(), frozen_packet)
+        validation = {
+            "schema": dc.VALIDATION_SCHEMA, "child_revision": child["revision"],
+            "tests": {node_id: {
+                "trace_runs": [{"run": index, "trace_coverage": "unverifiable", "inputs": {}}
+                               for index in range(1, dc.VALIDATION_REPETITIONS + 1)],
+                "result_runs": [{"run": index,
+                                 "status": binding["tests"][node_id]["result"]["outcome"],
+                                 "result_sha256": binding["tests"][node_id]["result_record_sha256"]}
+                                          for index, binding in enumerate(child_bindings, start=1)]}
+                      for node_id in sorted(test_ids)}}
+        verdicts = dc.validate_prediction(packet, validation)
+        self.assertEqual(verdicts["verdicts"], {},
+                         "the validator must not evaluate reuse when the sealed prediction is UNVERIFIABLE")
+        outcome_comparison = {}
+        for node_id in test_ids:
+            parent_outcomes = [binding["tests"][node_id]["result"]["outcome"]
+                               for binding in parent_bindings]
+            child_outcomes = [binding["tests"][node_id]["result"]["outcome"]
+                              for binding in child_bindings]
+            outcome_comparison[node_id] = {
+                "parent_stable": len(set(parent_outcomes)) == 1,
+                "child_stable": len(set(child_outcomes)) == 1,
+                "observed_outcomes_agree": (len(set(parent_outcomes)) == 1
+                                             and len(set(child_outcomes)) == 1
+                                             and parent_outcomes[0] == child_outcomes[0]),
+                "evaluates_prediction": False,
+            }
+        post_validation_trace_bindings = {
+            node_id: [{"run": index,
+                       "binding_sha256": binding["binding_sha256"],
+                       "raw_artifacts": binding["raw_artifacts"],
+                       "audit_event_indices": binding["tests"][node_id]["audit_event_indices"],
+                       "shared_event_indices": binding["shared_event_indices"],
+                       "trace_completeness": "UNVERIFIABLE"}
+                      for index, binding in enumerate(child_bindings, start=1)]
+            for node_id in sorted(test_ids)}
+        validation_seconds = (time.monotonic_ns() - validation_wall_started) / 1_000_000_000
+
+        reused_seconds: dict[str, float] = {}
+        merged_cost = cost_measure.merge_reports(
+            parent_prov["cost_observations"], child_prov["cost_observations"],
+            measured_runtime.report(), require_all=True)
+        edge = f"{packet['parent_revision']}..{packet['child_revision']}"
+        row = cost_measure.cost_row(
+            merged_cost, edge=edge, prediction=packet,
+            shared_setup_allocated_seconds=shared_setup_seconds,
+            full_suite_seconds=statistics.median(full_suite_seconds),
+            validation_seconds=validation_seconds,
+            reused_test_seconds=reused_seconds)
+        summary = dc.summarize_cost([row], {edge: packet})
+        self.assertEqual(summary["edges"], 1)
+        self.assertEqual(summary["edge_denominator"], 1)
+        self.assertEqual(summary["validation_cost_seconds"], validation_seconds)
+
+        output = os.environ.get("CIR01_P23_EVIDENCE_OUT")
+        if output:
+            worktree_status = subprocess.check_output(
+                ["git", "-C", str(ROOT), "status", "--porcelain", "--untracked-files=all"],
+                text=True)
+            if worktree_status:
+                self.fail("P2.3 evidence bundle requires the exact clean checked-out implementation revision")
+            evidence_out = Path(output)
+            if evidence_out.exists():
+                allowed = {"runtime-attribution-control"}
+                if {path.name for path in evidence_out.iterdir()} - allowed:
+                    self.fail("P2.3 evidence output path contains unexpected files")
+            else:
+                evidence_out.mkdir(parents=True)
+            shutil.copytree(parent_out, evidence_out / "parent-input-build")
+            shutil.copytree(child_out, evidence_out / "child-input-build")
+            for index, capture_dir in enumerate(parent_capture_dirs, start=1):
+                shutil.copytree(capture_dir, evidence_out / f"parent-runtime-capture-{index}")
+            for index, capture_dir in enumerate(child_capture_dirs, start=1):
+                shutil.copytree(capture_dir, evidence_out / f"child-runtime-validation-{index}")
+            for run in full_suite_raw_runs:
+                run_dir = evidence_out / f"full-suite-baseline-{run['run']}"
+                run_dir.mkdir()
+                shutil.copyfile(run["junit_path"], run_dir / "junit.xml")
+                (run_dir / "stdout").write_bytes(run["stdout"])
+                (run_dir / "stderr").write_bytes(run["stderr"])
+            for index, binding in enumerate(parent_bindings, start=1):
+                (evidence_out / f"parent-runtime-binding-{index}.json").write_bytes(
+                    dc.canonical_bytes(binding) + b"\n")
+            for index, binding in enumerate(child_bindings, start=1):
+                (evidence_out / f"child-runtime-binding-{index}.json").write_bytes(
+                    dc.canonical_bytes(binding) + b"\n")
+            dc.write_sealed_packet_once(evidence_out / "prediction-packet.json", packet)
+            cost_measure.CostRecorder.write(evidence_out / "cost-observations.json", merged_cost)
+            parent_source_tar = subprocess.check_output(
+                ["git", "-C", str(parent_root), "archive", "--format=tar", parent["revision"]])
+            child_source_tar = subprocess.check_output(
+                ["git", "-C", str(child_root), "archive", "--format=tar", child["revision"]])
+            (evidence_out / "parent-source.tar").write_bytes(parent_source_tar)
+            (evidence_out / "child-source.tar").write_bytes(child_source_tar)
+            implementation_revision = subprocess.check_output(
+                ["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip()
+            implementation_source_tar = subprocess.check_output(
+                ["git", "-C", str(ROOT), "archive", "--format=tar", implementation_revision])
+            (evidence_out / "implementation-source.tar").write_bytes(implementation_source_tar)
+            implementation_files = {}
+            for relative in P23_IMPLEMENTATION_FILES:
+                path = ROOT / relative
+                if path.is_symlink() or not path.is_file():
+                    self.fail(f"missing or unsafe implementation source file: {relative}")
+                file_bytes = path.read_bytes()
+                implementation_files[relative] = {
+                    "sha256": sha(file_bytes), "bytes": len(file_bytes)}
+            implementation_manifest = {
+                "schema": "CIR-01-P2.3-implementation-file-manifest-v1",
+                "implementation_revision": implementation_revision,
+                "files": implementation_files,
+            }
+            (evidence_out / "implementation-file-manifest.json").write_bytes(
+                dc.canonical_bytes(implementation_manifest) + b"\n")
+            pytest_version = subprocess.check_output(
+                [PYTEST_BIN, "--version"], text=True, stderr=subprocess.STDOUT).strip()
+            (evidence_out / "measurement-profile.json").write_bytes(dc.canonical_bytes({
+                "scope": "synthetic-only",
+                "python_version": sys.version,
+                "python_implementation": platform.python_implementation(),
+                "host_platform": platform.platform(),
+                "host_machine": platform.machine(),
+                "pytest_executable": Path(PYTEST_BIN).name,
+                "pytest_version": pytest_version,
+                "strace_version": parent_captures[0]["strace_version"],
+                "collection_network_mode": parent_prov["profile"]["network"]["mode"],
+                "collection_image_id": parent_prov["profile"]["collection_image_id"],
+                "implementation_revision": implementation_revision,
+                "tracer_schema": runtime_trace.SCHEMA,
+                "deterministic_command": [
+                    "python", "-m", "unittest", "-v",
+                    "tests.test_build_inputs.CollectedInputBuilderTests.test_p23_runtime_binds_per_test_and_shared_events_without_completeness_claim",
+                    "tests.test_build_inputs.CollectedInputBuilderTests.test_p23_synthetic_runtime_evidence_and_measured_cost_pipeline"],
+            }) + b"\n")
+            (evidence_out / "cost-ledger.json").write_bytes(
+                dc.canonical_bytes({"schema": "CIR-01-EXP-001/synthetic-cost-ledger-v1",
+                                    "row": row, "summary": summary,
+                                    "full_suite_repetitions": [
+                                        {key: value for key, value in run.items()
+                                         if key not in {"junit_path", "stdout", "stderr"}}
+                                        for run in full_suite_raw_runs],
+                                    "shared_setup_observation": {
+                                        "measured_wall_seconds": shared_setup_seconds,
+                                        "allocation_rule": "one synthetic registered edge; full amount allocated to this edge"},
+                                    "raw_outcome_comparison_not_prediction_validation": outcome_comparison,
+                                    "utility_claim": "NOT_ESTABLISHED; trace completeness UNVERIFIABLE"}) + b"\n")
+            (evidence_out / "post-validation.json").write_bytes(
+                dc.canonical_bytes({"validation": validation, "dc_validator_output": verdicts,
+                                    "observed_outcome_comparison": outcome_comparison,
+                                    "raw_trace_binding_refs": post_validation_trace_bindings,
+                                    "prediction_packet_sha256": packet["packet_sha256"],
+                                    "trace_completeness": "UNVERIFIABLE"}) + b"\n")
+            files = {}
+            for path in sorted(evidence_out.rglob("*"), key=lambda item: item.as_posix().encode("utf-8")):
+                if path.is_file() and path.name != "evidence-index.json":
+                    relative = path.relative_to(evidence_out).as_posix()
+                    files[relative] = {"sha256": sha(path.read_bytes()), "bytes": path.stat().st_size}
+            (evidence_out / "evidence-index.json").write_bytes(
+                dc.canonical_bytes({"schema": "CIR-01-P2.3-synthetic-evidence-index-v1",
+                                    "scope": "synthetic-only",
+                                    "parent_revision": parent["revision"],
+                                    "child_revision": child["revision"],
+                                    "implementation_revision": implementation_revision,
+                                    "parent_source_tar_sha256": sha(parent_source_tar),
+                                    "child_source_tar_sha256": sha(child_source_tar),
+                                    "implementation_source_tar_sha256": sha(implementation_source_tar),
+                                    "implementation_file_manifest_sha256": sha(
+                                        (evidence_out / "implementation-file-manifest.json").read_bytes()),
+                                    "prediction_packet_sha256": packet["packet_sha256"],
+                                    "trace_completeness": "UNVERIFIABLE",
+                                    "files": files}) + b"\n")
+
+    @unittest.skipUnless(shutil.which("strace"), "strace unavailable")
+    def test_p23_runtime_binds_per_test_and_shared_events_without_completeness_claim(self):
+        root = self.project("p23-attribution", independent_test=True, runtime_fixture=True)
+        revision = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"],
+                                           text=True).strip()
+        test_paths = ("tests/test_value.py", "tests/test_unrelated.py")
+        static_inputs = {
+            f"{test_path}::{test_path.rsplit('/', 1)[-1][:-3]}":
+                dc.static_closure(root, test_path)["files"]
+            for test_path in test_paths}
+        snapshot = {"schema": dc.SCHEMA, "revision": revision,
+                    "tests": {node_id: {"files": files} for node_id, files in static_inputs.items()}}
+        runtime_root = self._runtime_project_copy(root, "p23-attribution-runtime")
+        test_ids = sorted(static_inputs)
+        command = [sys.executable, "-m", "pytest", "-q", "-p", "tools.runtime_trace",
+                   "-p", "no:cacheprovider", "tests"]
+        capture_dir = self.base / "p23-attribution-capture"
+        captured = runtime_trace.capture_synthetic(runtime_root, capture_dir, command,
+                                                   timeout_seconds=45)
+        if captured["capture_status"] != "CAPTURED_SYNTHETIC":
+            if os.environ.get("CIR01_REQUIRE_POSITIVE_TRACE") == "1":
+                self.fail(f"required P2.3 attribution trace was not captured: "
+                          + json.dumps(captured, sort_keys=True))
+            self.skipTest("host cannot provide positive trace; CI requires it")
+        binding = runtime_evidence.bind_capture(
+            runtime_root, capture_dir, static_inputs=static_inputs, phase="PARENT_EVIDENCE",
+            source_revision=revision, input_snapshot=snapshot)
+        self.assertEqual(set(binding["tests"]), set(test_ids))
+        self.assertTrue(binding["shared_event_indices"])
+        self.assertEqual(binding["trace_completeness"], "UNVERIFIABLE")
+        self.assertFalse(binding["prediction_eligible"])
+        for node_id in test_ids:
+            test_binding = binding["tests"][node_id]
+            self.assertTrue(test_binding["audit_event_indices"],
+                            f"runtime fixture event missing attribution to {node_id}")
+            self.assertTrue(any(event["path"] == "pytest.ini"
+                                for event in test_binding["observed_project_paths"]))
+        output = os.environ.get("CIR01_P23_EVIDENCE_OUT")
+        if output:
+            attribution_out = Path(output) / "runtime-attribution-control"
+            if attribution_out.exists():
+                self.fail("P2.3 attribution evidence output already exists")
+            attribution_out.mkdir(parents=True, exist_ok=False)
+            shutil.copytree(capture_dir, attribution_out / "capture")
+            (attribution_out / "binding.json").write_bytes(dc.canonical_bytes(binding) + b"\n")
+            index_path = Path(output) / "evidence-index.json"
+            if index_path.is_file():
+                index = json.loads(index_path.read_text(encoding="utf-8"))
+                index["files"] = {
+                    path.relative_to(Path(output)).as_posix(): {
+                        "sha256": sha(path.read_bytes()), "bytes": path.stat().st_size}
+                    for path in sorted(Path(output).rglob("*"),
+                                       key=lambda item: item.as_posix().encode("utf-8"))
+                    if path.is_file() and path != index_path}
+                index_path.write_bytes(dc.canonical_bytes(index) + b"\n")
+
+    def _runtime_project_copy(self, source: Path, name: str) -> Path:
+        target = self.base / name
+        target.mkdir()
+        tracked = subprocess.check_output(["git", "-C", str(source), "ls-files", "-z"]).split(b"\0")
+        for raw in tracked:
+            if not raw:
+                continue
+            relative = raw.decode("utf-8")
+            source_path = source / relative
+            target_path = target / relative
+            target_path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source_path, target_path)
+        (target / runtime_trace.SYNTHETIC_MARKER).write_text(
+            runtime_trace.SYNTHETIC_MARKER_CONTENT, encoding="utf-8")
+        return target
 
     def test_wheel_record_detects_byte_mutation_and_duplicate_members(self):
         root = self.project("wheel")
