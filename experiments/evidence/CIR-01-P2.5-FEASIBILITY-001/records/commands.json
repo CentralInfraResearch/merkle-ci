@@ -1,0 +1,38 @@
+{
+  "schema": "cir-01-p2.5-command-record/v1",
+  "source_revision": "0ddf1cafafd0e899b24b22c18cfdeb5b380ffd35",
+  "commands": [
+    {
+      "id": "direct-vdso-clock-filtered",
+      "argv": ["strace", "-f", "-qq", "-e", "trace=clock_gettime,clock_gettime64,gettimeofday,time,nanosleep,clock_nanosleep", "-o", "<archive>/raw/direct-vdso-clock.filtered.strace", "python3", "-c", "import time; print(time.clock_gettime(time.CLOCK_REALTIME)); print(time.monotonic_ns())"],
+      "exit_code": 0,
+      "stdout_file": "../raw/direct-vdso-clock.stdout.txt",
+      "stderr_file": "../raw/direct-vdso-clock.stderr.txt",
+      "trace_file": "../raw/direct-vdso-clock.filtered.strace",
+      "trace_bytes": 0,
+      "interpretation": "Both clock APIs returned values while the selected strace stream remained empty. The mechanism supplying the values is not proven by this trace."
+    },
+    {
+      "id": "bubblewrap-vdso-clock-filtered",
+      "argv": ["bwrap", "--unshare-net", "--ro-bind", "/", "/", "--tmpfs", "/tmp", "--dev", "/dev", "--proc", "/proc", "strace", "-f", "-qq", "-e", "trace=clock_gettime,clock_gettime64,gettimeofday,time,nanosleep,clock_nanosleep", "-o", "/dev/stderr", "python3", "-c", "import time; print(time.clock_gettime(time.CLOCK_REALTIME)); print(time.monotonic_ns())"],
+      "exit_code": 0,
+      "stdout_file": "../raw/bubblewrap-vdso-clock.stdout.txt",
+      "trace_and_stderr_file": "../raw/bubblewrap-vdso-clock.filtered.strace",
+      "trace_bytes": 0,
+      "interpretation": "Both clock APIs returned values in a network-unshared namespace while the selected syscall stream remained empty. This does not establish broader sandbox properties."
+    },
+    {
+      "id": "original-unfiltered-direct-trace",
+      "argv": null,
+      "acquisition_time_utc": "UNKNOWN",
+      "raw_file": "../raw/direct-clock-unfiltered-original.strace",
+      "interpretation": "Retained original trace bytes; the exact invocation and timestamp were not preserved. Not used to claim complete observation."
+    },
+    {
+      "id": "bubblewrap-setup-error",
+      "argv": null,
+      "raw_file": "../raw/bubblewrap-setup.stderr.txt",
+      "interpretation": "Earlier setup attempt failed before target execution; excluded from the runtime control result."
+    }
+  ]
+}

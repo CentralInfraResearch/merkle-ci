@@ -1,0 +1,20 @@
+{
+  "schema": "cir-01-p2.5-control-record/v1",
+  "protocol": "CIR-01-EXP-001 v1.2.0",
+  "algorithm": "CIR-01-DC-001 v1.1.0",
+  "source_revision": "0ddf1cafafd0e899b24b22c18cfdeb5b380ffd35",
+  "candidate_data_accessed": false,
+  "candidate_tests_run": false,
+  "criterion_1_full_bounded_trace_pass": false,
+  "controls": [
+    {"id": "P25-NEG-CLOCK-DIRECT", "operation": "Python wall-clock and monotonic-clock reads", "environment": "direct host process", "observed": "Both calls returned numeric values; filtered strace output was 0 bytes.", "result": "FAIL_FOR_OBSERVER_COMPLETENESS", "reason": "A successful input read was not represented in the selected syscall stream."},
+    {"id": "P25-NEG-CLOCK-NET-UNSHARED", "operation": "Python wall-clock and monotonic-clock reads", "environment": "bubblewrap namespace with --unshare-net", "observed": "Both calls returned numeric values; filtered strace output was 0 bytes.", "result": "FAIL_FOR_OBSERVER_COMPLETENESS", "reason": "Network unsharing did not ensure that clock reads were absent or observable."},
+    {"id": "P25-EXISTING-SOURCE-CONTROL", "source": "tests/test_runtime_trace.py::test_module_import_preopened_fd_and_clock_calls_are_declared_blind_spots", "observed": "The test asserts real pre-opened-FD, mmap and clock operations are not completely attributed and that prediction_eligible is false.", "result": "SOURCE_CONTROL_PRESENT", "qualification": "Source-level test presence is not a fresh P2.5 execution or a full completeness pass."},
+    {"id": "P25-SETUP-FAILURE", "raw": "raw/bubblewrap-setup.stderr.txt", "observed": "An earlier bubblewrap setup invocation failed before target execution.", "result": "EXCLUDED_FROM_TARGET_CONTROL"}
+  ],
+  "decision": "NO-GO",
+  "decision_reason": "The first P2.5 acceptance condition was not met. No test passed all unchanged DC-001 runtime-completeness gates.",
+  "claim_status_change": false,
+  "protocol_change": false,
+  "registered_sample_change": false
+}
