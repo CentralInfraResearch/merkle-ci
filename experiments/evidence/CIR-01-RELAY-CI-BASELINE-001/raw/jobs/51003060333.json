@@ -1,0 +1,142 @@
+[
+  {
+    "check_run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/check-runs/157460562505",
+    "completed_at": "2026-12-22T07:53:56Z",
+    "conclusion": "success",
+    "created_at": "2026-12-22T07:43:50Z",
+    "head_branch": "feature/adaptive-mutation-sharding",
+    "head_sha": "8428f8f0066b1514e4849dde5b18b088f493b0e8",
+    "html_url": "https://github.com/CentralInfraCore/CIC_Relay/actions/runs/51003060333/job/157460562505",
+    "id": 157460562505,
+    "labels": [
+      "ubuntu-latest"
+    ],
+    "name": "object-evidence",
+    "node_id": "CR_kwDOOMX6mc8AAAAkqWGCSQ",
+    "run_attempt": 1,
+    "run_id": 51003060333,
+    "run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/runs/51003060333",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions",
+    "runner_id": 1000037536,
+    "runner_name": "GitHub Actions 1000037536",
+    "started_at": "2026-12-22T07:51:54Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completed_at": "2026-12-22T07:51:57Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "started_at": "2026-12-22T07:51:55Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:51:58Z",
+        "conclusion": "success",
+        "name": "Checkout",
+        "number": 2,
+        "started_at": "2026-12-22T07:51:57Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:52:01Z",
+        "conclusion": "success",
+        "name": "Setup Go",
+        "number": 3,
+        "started_at": "2026-12-22T07:51:58Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:52:11Z",
+        "conclusion": "success",
+        "name": "Install pinned Rust toolchain (rust-toolchain.toml)",
+        "number": 4,
+        "started_at": "2026-12-22T07:52:01Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:52:11Z",
+        "conclusion": "success",
+        "name": "Install cargo-llvm-cov and cargo-mutants",
+        "number": 5,
+        "started_at": "2026-12-22T07:52:11Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:53:47Z",
+        "conclusion": "success",
+        "name": "Measure (real tools, one directory of inputs)",
+        "number": 6,
+        "started_at": "2026-12-22T07:52:11Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:53:47Z",
+        "conclusion": "success",
+        "name": "Build the evidence record",
+        "number": 7,
+        "started_at": "2026-12-22T07:53:47Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:53:50Z",
+        "conclusion": "success",
+        "name": "Resolve the measurement reference (pins from the base, not the pull request)",
+        "number": 8,
+        "started_at": "2026-12-22T07:53:47Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:53:51Z",
+        "conclusion": "success",
+        "name": "Verify the record (L1 integrity, L2 binding to the inputs, L3 completeness)",
+        "number": 9,
+        "started_at": "2026-12-22T07:53:50Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:53:52Z",
+        "conclusion": "success",
+        "name": "Seeded defects on the real record (the verifier must turn red when it has to)",
+        "number": 10,
+        "started_at": "2026-12-22T07:53:51Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:53:53Z",
+        "conclusion": "success",
+        "name": "Keep the record",
+        "number": 11,
+        "started_at": "2026-12-22T07:53:52Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:53:53Z",
+        "conclusion": "success",
+        "name": "Post Setup Go",
+        "number": 21,
+        "started_at": "2026-12-22T07:53:53Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:53:54Z",
+        "conclusion": "success",
+        "name": "Post Checkout",
+        "number": 22,
+        "started_at": "2026-12-22T07:53:53Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:53:54Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 23,
+        "started_at": "2026-12-22T07:53:54Z",
+        "status": "completed"
+      }
+    ],
+    "url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/jobs/157460562505",
+    "workflow_name": "object-evidence"
+  }
+]

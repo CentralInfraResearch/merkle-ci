@@ -1,0 +1,3154 @@
+[
+  {
+    "check_run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/check-runs/157460562311",
+    "completed_at": "2026-12-22T07:49:09Z",
+    "conclusion": "success",
+    "created_at": "2026-12-22T07:43:50Z",
+    "head_branch": "feature/adaptive-mutation-sharding",
+    "head_sha": "8428f8f0066b1514e4849dde5b18b088f493b0e8",
+    "html_url": "https://github.com/CentralInfraCore/CIC_Relay/actions/runs/51003060466/job/157460562311",
+    "id": 157460562311,
+    "labels": [
+      "ubuntu-latest"
+    ],
+    "name": "baseline-guard",
+    "node_id": "CR_kwDOOMX6mc8AAAAkqWGBhw",
+    "run_attempt": 1,
+    "run_id": 51003060466,
+    "run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/runs/51003060466",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions",
+    "runner_id": 1000037527,
+    "runner_name": "GitHub Actions 1000037527",
+    "started_at": "2026-12-22T07:49:04Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completed_at": "2026-12-22T07:49:06Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "started_at": "2026-12-22T07:49:04Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:49:07Z",
+        "conclusion": "success",
+        "name": "Checkout (full history for the base)",
+        "number": 2,
+        "started_at": "2026-12-22T07:49:06Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:49:08Z",
+        "conclusion": "success",
+        "name": "The baseline is not weaker than the base's",
+        "number": 3,
+        "started_at": "2026-12-22T07:49:07Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:49:08Z",
+        "conclusion": "success",
+        "name": "Post Checkout (full history for the base)",
+        "number": 6,
+        "started_at": "2026-12-22T07:49:08Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:49:08Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 7,
+        "started_at": "2026-12-22T07:49:08Z",
+        "status": "completed"
+      }
+    ],
+    "url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/jobs/157460562311",
+    "workflow_name": "mutation-pr"
+  },
+  {
+    "check_run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/check-runs/157460562833",
+    "completed_at": "2026-12-22T07:56:49Z",
+    "conclusion": "success",
+    "created_at": "2026-12-22T07:43:50Z",
+    "head_branch": "feature/adaptive-mutation-sharding",
+    "head_sha": "8428f8f0066b1514e4849dde5b18b088f493b0e8",
+    "html_url": "https://github.com/CentralInfraCore/CIC_Relay/actions/runs/51003060466/job/157460562833",
+    "id": 157460562833,
+    "labels": [
+      "ubuntu-latest"
+    ],
+    "name": "plan",
+    "node_id": "CR_kwDOOMX6mc8AAAAkqWGDkQ",
+    "run_attempt": 1,
+    "run_id": 51003060466,
+    "run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/runs/51003060466",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions",
+    "runner_id": 1000037541,
+    "runner_name": "GitHub Actions 1000037541",
+    "started_at": "2026-12-22T07:54:02Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completed_at": "2026-12-22T07:54:05Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "started_at": "2026-12-22T07:54:03Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:54:07Z",
+        "conclusion": "success",
+        "name": "Checkout (full history for the diff)",
+        "number": 2,
+        "started_at": "2026-12-22T07:54:05Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:54:07Z",
+        "conclusion": "success",
+        "name": "Plan from the diff",
+        "number": 3,
+        "started_at": "2026-12-22T07:54:07Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:54:18Z",
+        "conclusion": "success",
+        "name": "Install pinned Rust toolchain (rust-toolchain.toml)",
+        "number": 4,
+        "started_at": "2026-12-22T07:54:07Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:54:19Z",
+        "conclusion": "success",
+        "name": "Install cargo-mutants",
+        "number": 5,
+        "started_at": "2026-12-22T07:54:18Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:54:20Z",
+        "conclusion": "success",
+        "name": "Resolve the measurement reference (pins from the base, not the pull request)",
+        "number": 6,
+        "started_at": "2026-12-22T07:54:19Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:54:20Z",
+        "conclusion": "success",
+        "name": "Check the measuring tools (fail closed)",
+        "number": 7,
+        "started_at": "2026-12-22T07:54:20Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:54:20Z",
+        "conclusion": "success",
+        "name": "Count the Rust mutants in the diff",
+        "number": 8,
+        "started_at": "2026-12-22T07:54:20Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:54:21Z",
+        "conclusion": "success",
+        "name": "Record the Rust plan",
+        "number": 9,
+        "started_at": "2026-12-22T07:54:20Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:54:24Z",
+        "conclusion": "success",
+        "name": "Setup Go (to list the mutants of the planned packages)",
+        "number": 10,
+        "started_at": "2026-12-22T07:54:21Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:54:38Z",
+        "conclusion": "success",
+        "name": "Install gremlins",
+        "number": 11,
+        "started_at": "2026-12-22T07:54:24Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:54:38Z",
+        "conclusion": "success",
+        "name": "Check the measuring tools of the Go plan (fail closed)",
+        "number": 12,
+        "started_at": "2026-12-22T07:54:38Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:56:45Z",
+        "conclusion": "success",
+        "name": "Plan the Go shards",
+        "number": 13,
+        "started_at": "2026-12-22T07:54:38Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:56:47Z",
+        "conclusion": "success",
+        "name": "Keep the plan",
+        "number": 14,
+        "started_at": "2026-12-22T07:56:45Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:56:47Z",
+        "conclusion": "success",
+        "name": "Post Setup Go (to list the mutants of the planned packages)",
+        "number": 27,
+        "started_at": "2026-12-22T07:56:47Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:56:47Z",
+        "conclusion": "success",
+        "name": "Post Checkout (full history for the diff)",
+        "number": 28,
+        "started_at": "2026-12-22T07:56:47Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:56:47Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 29,
+        "started_at": "2026-12-22T07:56:47Z",
+        "status": "completed"
+      }
+    ],
+    "url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/jobs/157460562833",
+    "workflow_name": "mutation-pr"
+  },
+  {
+    "check_run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/check-runs/157467715511",
+    "completed_at": "2026-12-22T08:08:11Z",
+    "conclusion": "success",
+    "created_at": "2026-12-22T07:56:49Z",
+    "head_branch": "feature/adaptive-mutation-sharding",
+    "head_sha": "8428f8f0066b1514e4849dde5b18b088f493b0e8",
+    "html_url": "https://github.com/CentralInfraCore/CIC_Relay/actions/runs/51003060466/job/157467715511",
+    "id": 157467715511,
+    "labels": [
+      "ubuntu-latest"
+    ],
+    "name": "rust (shard 0/8)",
+    "node_id": "CR_kwDOOMX6mc8AAAAkqc6ntw",
+    "run_attempt": 1,
+    "run_id": 51003060466,
+    "run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/runs/51003060466",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions",
+    "runner_id": 1000037574,
+    "runner_name": "GitHub Actions 1000037574",
+    "started_at": "2026-12-22T08:07:16Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completed_at": "2026-12-22T08:07:19Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "started_at": "2026-12-22T08:07:17Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:07:21Z",
+        "conclusion": "success",
+        "name": "Checkout (full history for the diff)",
+        "number": 2,
+        "started_at": "2026-12-22T08:07:19Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:07:31Z",
+        "conclusion": "success",
+        "name": "Install pinned Rust toolchain (rust-toolchain.toml)",
+        "number": 3,
+        "started_at": "2026-12-22T08:07:21Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:07:31Z",
+        "conclusion": "success",
+        "name": "Install cargo-mutants",
+        "number": 4,
+        "started_at": "2026-12-22T08:07:31Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:07:34Z",
+        "conclusion": "success",
+        "name": "Resolve the measurement reference (pins from the base, not the pull request)",
+        "number": 5,
+        "started_at": "2026-12-22T08:07:31Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:07:34Z",
+        "conclusion": "success",
+        "name": "Check the measuring tools (fail closed)",
+        "number": 6,
+        "started_at": "2026-12-22T08:07:34Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:08:08Z",
+        "conclusion": "success",
+        "name": "Mutation of the changed Rust lines, or of every mutant when the plan escalated (no surviving mutants)",
+        "number": 7,
+        "started_at": "2026-12-22T08:07:34Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:08:09Z",
+        "conclusion": "success",
+        "name": "Bind the shard verdicts to the plan",
+        "number": 8,
+        "started_at": "2026-12-22T08:08:08Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:08:09Z",
+        "conclusion": "success",
+        "name": "Hand in the shard report",
+        "number": 9,
+        "started_at": "2026-12-22T08:08:09Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:08:09Z",
+        "conclusion": "success",
+        "name": "Post Checkout (full history for the diff)",
+        "number": 18,
+        "started_at": "2026-12-22T08:08:09Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:08:09Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 19,
+        "started_at": "2026-12-22T08:08:09Z",
+        "status": "completed"
+      }
+    ],
+    "url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/jobs/157467715511",
+    "workflow_name": "mutation-pr"
+  },
+  {
+    "check_run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/check-runs/157467715531",
+    "completed_at": "2026-12-22T08:08:42Z",
+    "conclusion": "success",
+    "created_at": "2026-12-22T07:56:49Z",
+    "head_branch": "feature/adaptive-mutation-sharding",
+    "head_sha": "8428f8f0066b1514e4849dde5b18b088f493b0e8",
+    "html_url": "https://github.com/CentralInfraCore/CIC_Relay/actions/runs/51003060466/job/157467715531",
+    "id": 157467715531,
+    "labels": [
+      "ubuntu-latest"
+    ],
+    "name": "rust (shard 4/8)",
+    "node_id": "CR_kwDOOMX6mc8AAAAkqc6nyw",
+    "run_attempt": 1,
+    "run_id": 51003060466,
+    "run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/runs/51003060466",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions",
+    "runner_id": 1000037573,
+    "runner_name": "GitHub Actions 1000037573",
+    "started_at": "2026-12-22T08:06:38Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completed_at": "2026-12-22T08:06:40Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "started_at": "2026-12-22T08:06:39Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:06:42Z",
+        "conclusion": "success",
+        "name": "Checkout (full history for the diff)",
+        "number": 2,
+        "started_at": "2026-12-22T08:06:40Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:06:53Z",
+        "conclusion": "success",
+        "name": "Install pinned Rust toolchain (rust-toolchain.toml)",
+        "number": 3,
+        "started_at": "2026-12-22T08:06:42Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:06:54Z",
+        "conclusion": "success",
+        "name": "Install cargo-mutants",
+        "number": 4,
+        "started_at": "2026-12-22T08:06:53Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:06:55Z",
+        "conclusion": "success",
+        "name": "Resolve the measurement reference (pins from the base, not the pull request)",
+        "number": 5,
+        "started_at": "2026-12-22T08:06:54Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:06:55Z",
+        "conclusion": "success",
+        "name": "Check the measuring tools (fail closed)",
+        "number": 6,
+        "started_at": "2026-12-22T08:06:55Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:08:38Z",
+        "conclusion": "success",
+        "name": "Mutation of the changed Rust lines, or of every mutant when the plan escalated (no surviving mutants)",
+        "number": 7,
+        "started_at": "2026-12-22T08:06:55Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:08:39Z",
+        "conclusion": "success",
+        "name": "Bind the shard verdicts to the plan",
+        "number": 8,
+        "started_at": "2026-12-22T08:08:38Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:08:40Z",
+        "conclusion": "success",
+        "name": "Hand in the shard report",
+        "number": 9,
+        "started_at": "2026-12-22T08:08:39Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:08:40Z",
+        "conclusion": "success",
+        "name": "Post Checkout (full history for the diff)",
+        "number": 18,
+        "started_at": "2026-12-22T08:08:40Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:08:40Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 19,
+        "started_at": "2026-12-22T08:08:40Z",
+        "status": "completed"
+      }
+    ],
+    "url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/jobs/157467715531",
+    "workflow_name": "mutation-pr"
+  },
+  {
+    "check_run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/check-runs/157467715568",
+    "completed_at": "2026-12-22T08:08:11Z",
+    "conclusion": "success",
+    "created_at": "2026-12-22T07:56:49Z",
+    "head_branch": "feature/adaptive-mutation-sharding",
+    "head_sha": "8428f8f0066b1514e4849dde5b18b088f493b0e8",
+    "html_url": "https://github.com/CentralInfraCore/CIC_Relay/actions/runs/51003060466/job/157467715568",
+    "id": 157467715568,
+    "labels": [
+      "ubuntu-latest"
+    ],
+    "name": "rust (shard 6/8)",
+    "node_id": "CR_kwDOOMX6mc8AAAAkqc6n8A",
+    "run_attempt": 1,
+    "run_id": 51003060466,
+    "run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/runs/51003060466",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions",
+    "runner_id": 1000037572,
+    "runner_name": "GitHub Actions 1000037572",
+    "started_at": "2026-12-22T08:06:09Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completed_at": "2026-12-22T08:06:11Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "started_at": "2026-12-22T08:06:10Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:06:13Z",
+        "conclusion": "success",
+        "name": "Checkout (full history for the diff)",
+        "number": 2,
+        "started_at": "2026-12-22T08:06:11Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:06:23Z",
+        "conclusion": "success",
+        "name": "Install pinned Rust toolchain (rust-toolchain.toml)",
+        "number": 3,
+        "started_at": "2026-12-22T08:06:13Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:06:24Z",
+        "conclusion": "success",
+        "name": "Install cargo-mutants",
+        "number": 4,
+        "started_at": "2026-12-22T08:06:23Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:06:25Z",
+        "conclusion": "success",
+        "name": "Resolve the measurement reference (pins from the base, not the pull request)",
+        "number": 5,
+        "started_at": "2026-12-22T08:06:24Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:06:26Z",
+        "conclusion": "success",
+        "name": "Check the measuring tools (fail closed)",
+        "number": 6,
+        "started_at": "2026-12-22T08:06:25Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:08:06Z",
+        "conclusion": "success",
+        "name": "Mutation of the changed Rust lines, or of every mutant when the plan escalated (no surviving mutants)",
+        "number": 7,
+        "started_at": "2026-12-22T08:06:26Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:08:06Z",
+        "conclusion": "success",
+        "name": "Bind the shard verdicts to the plan",
+        "number": 8,
+        "started_at": "2026-12-22T08:08:06Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:08:08Z",
+        "conclusion": "success",
+        "name": "Hand in the shard report",
+        "number": 9,
+        "started_at": "2026-12-22T08:08:06Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:08:08Z",
+        "conclusion": "success",
+        "name": "Post Checkout (full history for the diff)",
+        "number": 18,
+        "started_at": "2026-12-22T08:08:08Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:08:08Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 19,
+        "started_at": "2026-12-22T08:08:08Z",
+        "status": "completed"
+      }
+    ],
+    "url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/jobs/157467715568",
+    "workflow_name": "mutation-pr"
+  },
+  {
+    "check_run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/check-runs/157467715585",
+    "completed_at": "2026-12-22T08:05:32Z",
+    "conclusion": "success",
+    "created_at": "2026-12-22T07:56:49Z",
+    "head_branch": "feature/adaptive-mutation-sharding",
+    "head_sha": "8428f8f0066b1514e4849dde5b18b088f493b0e8",
+    "html_url": "https://github.com/CentralInfraCore/CIC_Relay/actions/runs/51003060466/job/157467715585",
+    "id": 157467715585,
+    "labels": [
+      "ubuntu-latest"
+    ],
+    "name": "rust (shard 1/8)",
+    "node_id": "CR_kwDOOMX6mc8AAAAkqc6oAQ",
+    "run_attempt": 1,
+    "run_id": 51003060466,
+    "run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/runs/51003060466",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions",
+    "runner_id": 1000037570,
+    "runner_name": "GitHub Actions 1000037570",
+    "started_at": "2026-12-22T08:04:27Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completed_at": "2026-12-22T08:04:29Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "started_at": "2026-12-22T08:04:27Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:04:31Z",
+        "conclusion": "success",
+        "name": "Checkout (full history for the diff)",
+        "number": 2,
+        "started_at": "2026-12-22T08:04:29Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:04:41Z",
+        "conclusion": "success",
+        "name": "Install pinned Rust toolchain (rust-toolchain.toml)",
+        "number": 3,
+        "started_at": "2026-12-22T08:04:31Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:04:41Z",
+        "conclusion": "success",
+        "name": "Install cargo-mutants",
+        "number": 4,
+        "started_at": "2026-12-22T08:04:41Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:04:43Z",
+        "conclusion": "success",
+        "name": "Resolve the measurement reference (pins from the base, not the pull request)",
+        "number": 5,
+        "started_at": "2026-12-22T08:04:41Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:04:43Z",
+        "conclusion": "success",
+        "name": "Check the measuring tools (fail closed)",
+        "number": 6,
+        "started_at": "2026-12-22T08:04:43Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:05:28Z",
+        "conclusion": "success",
+        "name": "Mutation of the changed Rust lines, or of every mutant when the plan escalated (no surviving mutants)",
+        "number": 7,
+        "started_at": "2026-12-22T08:04:43Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:05:28Z",
+        "conclusion": "success",
+        "name": "Bind the shard verdicts to the plan",
+        "number": 8,
+        "started_at": "2026-12-22T08:05:28Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:05:29Z",
+        "conclusion": "success",
+        "name": "Hand in the shard report",
+        "number": 9,
+        "started_at": "2026-12-22T08:05:28Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:05:30Z",
+        "conclusion": "success",
+        "name": "Post Checkout (full history for the diff)",
+        "number": 18,
+        "started_at": "2026-12-22T08:05:29Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:05:30Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 19,
+        "started_at": "2026-12-22T08:05:30Z",
+        "status": "completed"
+      }
+    ],
+    "url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/jobs/157467715585",
+    "workflow_name": "mutation-pr"
+  },
+  {
+    "check_run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/check-runs/157467715592",
+    "completed_at": "2026-12-22T08:03:25Z",
+    "conclusion": "success",
+    "created_at": "2026-12-22T07:56:49Z",
+    "head_branch": "feature/adaptive-mutation-sharding",
+    "head_sha": "8428f8f0066b1514e4849dde5b18b088f493b0e8",
+    "html_url": "https://github.com/CentralInfraCore/CIC_Relay/actions/runs/51003060466/job/157467715592",
+    "id": 157467715592,
+    "labels": [
+      "ubuntu-latest"
+    ],
+    "name": "rust (shard 5/8)",
+    "node_id": "CR_kwDOOMX6mc8AAAAkqc6oCA",
+    "run_attempt": 1,
+    "run_id": 51003060466,
+    "run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/runs/51003060466",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions",
+    "runner_id": 1000037562,
+    "runner_name": "GitHub Actions 1000037562",
+    "started_at": "2026-12-22T08:01:14Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completed_at": "2026-12-22T08:01:15Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "started_at": "2026-12-22T08:01:14Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:01:17Z",
+        "conclusion": "success",
+        "name": "Checkout (full history for the diff)",
+        "number": 2,
+        "started_at": "2026-12-22T08:01:15Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:01:28Z",
+        "conclusion": "success",
+        "name": "Install pinned Rust toolchain (rust-toolchain.toml)",
+        "number": 3,
+        "started_at": "2026-12-22T08:01:17Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:01:28Z",
+        "conclusion": "success",
+        "name": "Install cargo-mutants",
+        "number": 4,
+        "started_at": "2026-12-22T08:01:28Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:01:29Z",
+        "conclusion": "success",
+        "name": "Resolve the measurement reference (pins from the base, not the pull request)",
+        "number": 5,
+        "started_at": "2026-12-22T08:01:28Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:01:30Z",
+        "conclusion": "success",
+        "name": "Check the measuring tools (fail closed)",
+        "number": 6,
+        "started_at": "2026-12-22T08:01:29Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:03:22Z",
+        "conclusion": "success",
+        "name": "Mutation of the changed Rust lines, or of every mutant when the plan escalated (no surviving mutants)",
+        "number": 7,
+        "started_at": "2026-12-22T08:01:30Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:03:22Z",
+        "conclusion": "success",
+        "name": "Bind the shard verdicts to the plan",
+        "number": 8,
+        "started_at": "2026-12-22T08:03:22Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:03:23Z",
+        "conclusion": "success",
+        "name": "Hand in the shard report",
+        "number": 9,
+        "started_at": "2026-12-22T08:03:22Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:03:23Z",
+        "conclusion": "success",
+        "name": "Post Checkout (full history for the diff)",
+        "number": 18,
+        "started_at": "2026-12-22T08:03:23Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:03:23Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 19,
+        "started_at": "2026-12-22T08:03:23Z",
+        "status": "completed"
+      }
+    ],
+    "url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/jobs/157467715592",
+    "workflow_name": "mutation-pr"
+  },
+  {
+    "check_run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/check-runs/157467715594",
+    "completed_at": "2026-12-22T08:07:59Z",
+    "conclusion": "success",
+    "created_at": "2026-12-22T07:56:49Z",
+    "head_branch": "feature/adaptive-mutation-sharding",
+    "head_sha": "8428f8f0066b1514e4849dde5b18b088f493b0e8",
+    "html_url": "https://github.com/CentralInfraCore/CIC_Relay/actions/runs/51003060466/job/157467715594",
+    "id": 157467715594,
+    "labels": [
+      "ubuntu-latest"
+    ],
+    "name": "rust (shard 7/8)",
+    "node_id": "CR_kwDOOMX6mc8AAAAkqc6oCg",
+    "run_attempt": 1,
+    "run_id": 51003060466,
+    "run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/runs/51003060466",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions",
+    "runner_id": 1000037571,
+    "runner_name": "GitHub Actions 1000037571",
+    "started_at": "2026-12-22T08:05:38Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completed_at": "2026-12-22T08:05:40Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "started_at": "2026-12-22T08:05:39Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:05:42Z",
+        "conclusion": "success",
+        "name": "Checkout (full history for the diff)",
+        "number": 2,
+        "started_at": "2026-12-22T08:05:40Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:05:52Z",
+        "conclusion": "success",
+        "name": "Install pinned Rust toolchain (rust-toolchain.toml)",
+        "number": 3,
+        "started_at": "2026-12-22T08:05:42Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:05:53Z",
+        "conclusion": "success",
+        "name": "Install cargo-mutants",
+        "number": 4,
+        "started_at": "2026-12-22T08:05:52Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:05:54Z",
+        "conclusion": "success",
+        "name": "Resolve the measurement reference (pins from the base, not the pull request)",
+        "number": 5,
+        "started_at": "2026-12-22T08:05:53Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:05:54Z",
+        "conclusion": "success",
+        "name": "Check the measuring tools (fail closed)",
+        "number": 6,
+        "started_at": "2026-12-22T08:05:54Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:07:55Z",
+        "conclusion": "success",
+        "name": "Mutation of the changed Rust lines, or of every mutant when the plan escalated (no surviving mutants)",
+        "number": 7,
+        "started_at": "2026-12-22T08:05:54Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:07:55Z",
+        "conclusion": "success",
+        "name": "Bind the shard verdicts to the plan",
+        "number": 8,
+        "started_at": "2026-12-22T08:07:55Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:07:56Z",
+        "conclusion": "success",
+        "name": "Hand in the shard report",
+        "number": 9,
+        "started_at": "2026-12-22T08:07:55Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:07:57Z",
+        "conclusion": "success",
+        "name": "Post Checkout (full history for the diff)",
+        "number": 18,
+        "started_at": "2026-12-22T08:07:56Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:07:57Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 19,
+        "started_at": "2026-12-22T08:07:57Z",
+        "status": "completed"
+      }
+    ],
+    "url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/jobs/157467715594",
+    "workflow_name": "mutation-pr"
+  },
+  {
+    "check_run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/check-runs/157467715628",
+    "completed_at": "2026-12-22T08:10:08Z",
+    "conclusion": "success",
+    "created_at": "2026-12-22T07:56:49Z",
+    "head_branch": "feature/adaptive-mutation-sharding",
+    "head_sha": "8428f8f0066b1514e4849dde5b18b088f493b0e8",
+    "html_url": "https://github.com/CentralInfraCore/CIC_Relay/actions/runs/51003060466/job/157467715628",
+    "id": 157467715628,
+    "labels": [
+      "ubuntu-latest"
+    ],
+    "name": "rust (shard 3/8)",
+    "node_id": "CR_kwDOOMX6mc8AAAAkqc6oLA",
+    "run_attempt": 1,
+    "run_id": 51003060466,
+    "run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/runs/51003060466",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions",
+    "runner_id": 1000037579,
+    "runner_name": "GitHub Actions 1000037579",
+    "started_at": "2026-12-22T08:08:18Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completed_at": "2026-12-22T08:08:20Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "started_at": "2026-12-22T08:08:19Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:08:23Z",
+        "conclusion": "success",
+        "name": "Checkout (full history for the diff)",
+        "number": 2,
+        "started_at": "2026-12-22T08:08:20Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:08:35Z",
+        "conclusion": "success",
+        "name": "Install pinned Rust toolchain (rust-toolchain.toml)",
+        "number": 3,
+        "started_at": "2026-12-22T08:08:23Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:08:35Z",
+        "conclusion": "success",
+        "name": "Install cargo-mutants",
+        "number": 4,
+        "started_at": "2026-12-22T08:08:35Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:08:36Z",
+        "conclusion": "success",
+        "name": "Resolve the measurement reference (pins from the base, not the pull request)",
+        "number": 5,
+        "started_at": "2026-12-22T08:08:35Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:08:37Z",
+        "conclusion": "success",
+        "name": "Check the measuring tools (fail closed)",
+        "number": 6,
+        "started_at": "2026-12-22T08:08:36Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:10:04Z",
+        "conclusion": "success",
+        "name": "Mutation of the changed Rust lines, or of every mutant when the plan escalated (no surviving mutants)",
+        "number": 7,
+        "started_at": "2026-12-22T08:08:37Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:10:04Z",
+        "conclusion": "success",
+        "name": "Bind the shard verdicts to the plan",
+        "number": 8,
+        "started_at": "2026-12-22T08:10:04Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:10:05Z",
+        "conclusion": "success",
+        "name": "Hand in the shard report",
+        "number": 9,
+        "started_at": "2026-12-22T08:10:04Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:10:06Z",
+        "conclusion": "success",
+        "name": "Post Checkout (full history for the diff)",
+        "number": 18,
+        "started_at": "2026-12-22T08:10:05Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:10:06Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 19,
+        "started_at": "2026-12-22T08:10:06Z",
+        "status": "completed"
+      }
+    ],
+    "url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/jobs/157467715628",
+    "workflow_name": "mutation-pr"
+  },
+  {
+    "check_run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/check-runs/157467715633",
+    "completed_at": "2026-12-22T08:03:36Z",
+    "conclusion": "success",
+    "created_at": "2026-12-22T07:56:49Z",
+    "head_branch": "feature/adaptive-mutation-sharding",
+    "head_sha": "8428f8f0066b1514e4849dde5b18b088f493b0e8",
+    "html_url": "https://github.com/CentralInfraCore/CIC_Relay/actions/runs/51003060466/job/157467715633",
+    "id": 157467715633,
+    "labels": [
+      "ubuntu-latest"
+    ],
+    "name": "rust (shard 2/8)",
+    "node_id": "CR_kwDOOMX6mc8AAAAkqc6oMQ",
+    "run_attempt": 1,
+    "run_id": 51003060466,
+    "run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/runs/51003060466",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions",
+    "runner_id": 1000037563,
+    "runner_name": "GitHub Actions 1000037563",
+    "started_at": "2026-12-22T08:03:04Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completed_at": "2026-12-22T08:03:06Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "started_at": "2026-12-22T08:03:05Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:03:08Z",
+        "conclusion": "success",
+        "name": "Checkout (full history for the diff)",
+        "number": 2,
+        "started_at": "2026-12-22T08:03:06Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:03:18Z",
+        "conclusion": "success",
+        "name": "Install pinned Rust toolchain (rust-toolchain.toml)",
+        "number": 3,
+        "started_at": "2026-12-22T08:03:08Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:03:19Z",
+        "conclusion": "success",
+        "name": "Install cargo-mutants",
+        "number": 4,
+        "started_at": "2026-12-22T08:03:18Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:03:20Z",
+        "conclusion": "success",
+        "name": "Resolve the measurement reference (pins from the base, not the pull request)",
+        "number": 5,
+        "started_at": "2026-12-22T08:03:19Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:03:20Z",
+        "conclusion": "success",
+        "name": "Check the measuring tools (fail closed)",
+        "number": 6,
+        "started_at": "2026-12-22T08:03:20Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:03:33Z",
+        "conclusion": "success",
+        "name": "Mutation of the changed Rust lines, or of every mutant when the plan escalated (no surviving mutants)",
+        "number": 7,
+        "started_at": "2026-12-22T08:03:20Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:03:33Z",
+        "conclusion": "success",
+        "name": "Bind the shard verdicts to the plan",
+        "number": 8,
+        "started_at": "2026-12-22T08:03:33Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:03:34Z",
+        "conclusion": "success",
+        "name": "Hand in the shard report",
+        "number": 9,
+        "started_at": "2026-12-22T08:03:33Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:03:34Z",
+        "conclusion": "success",
+        "name": "Post Checkout (full history for the diff)",
+        "number": 18,
+        "started_at": "2026-12-22T08:03:34Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:03:34Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 19,
+        "started_at": "2026-12-22T08:03:34Z",
+        "status": "completed"
+      }
+    ],
+    "url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/jobs/157467715633",
+    "workflow_name": "mutation-pr"
+  },
+  {
+    "check_run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/check-runs/157467715669",
+    "completed_at": "2026-12-22T08:06:55Z",
+    "conclusion": "success",
+    "created_at": "2026-12-22T07:56:49Z",
+    "head_branch": "feature/adaptive-mutation-sharding",
+    "head_sha": "8428f8f0066b1514e4849dde5b18b088f493b0e8",
+    "html_url": "https://github.com/CentralInfraCore/CIC_Relay/actions/runs/51003060466/job/157467715669",
+    "id": 157467715669,
+    "labels": [
+      "ubuntu-latest"
+    ],
+    "name": "go (shard 1/14)",
+    "node_id": "CR_kwDOOMX6mc8AAAAkqc6oVQ",
+    "run_attempt": 1,
+    "run_id": 51003060466,
+    "run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/runs/51003060466",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions",
+    "runner_id": 1000037558,
+    "runner_name": "GitHub Actions 1000037558",
+    "started_at": "2026-12-22T07:58:31Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completed_at": "2026-12-22T07:58:33Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "started_at": "2026-12-22T07:58:32Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:58:34Z",
+        "conclusion": "success",
+        "name": "Checkout",
+        "number": 2,
+        "started_at": "2026-12-22T07:58:33Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:58:36Z",
+        "conclusion": "success",
+        "name": "Setup Go",
+        "number": 3,
+        "started_at": "2026-12-22T07:58:34Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:58:37Z",
+        "conclusion": "success",
+        "name": "Go mod download",
+        "number": 4,
+        "started_at": "2026-12-22T07:58:36Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:58:50Z",
+        "conclusion": "success",
+        "name": "Install gremlins",
+        "number": 5,
+        "started_at": "2026-12-22T07:58:37Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:58:52Z",
+        "conclusion": "success",
+        "name": "Resolve the measurement reference (pins from the base, not the pull request)",
+        "number": 6,
+        "started_at": "2026-12-22T07:58:50Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:58:52Z",
+        "conclusion": "success",
+        "name": "Check the measuring tools (fail closed)",
+        "number": 7,
+        "started_at": "2026-12-22T07:58:52Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:58:53Z",
+        "conclusion": "success",
+        "name": "Download the plan",
+        "number": 8,
+        "started_at": "2026-12-22T07:58:52Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:06:52Z",
+        "conclusion": "success",
+        "name": "Mutation of this shard of the planned Go mutants",
+        "number": 9,
+        "started_at": "2026-12-22T07:58:53Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:06:53Z",
+        "conclusion": "success",
+        "name": "Hand in the shard report",
+        "number": 10,
+        "started_at": "2026-12-22T08:06:52Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:06:53Z",
+        "conclusion": "success",
+        "name": "Post Setup Go",
+        "number": 19,
+        "started_at": "2026-12-22T08:06:53Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:06:53Z",
+        "conclusion": "success",
+        "name": "Post Checkout",
+        "number": 20,
+        "started_at": "2026-12-22T08:06:53Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:06:53Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 21,
+        "started_at": "2026-12-22T08:06:53Z",
+        "status": "completed"
+      }
+    ],
+    "url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/jobs/157467715669",
+    "workflow_name": "mutation-pr"
+  },
+  {
+    "check_run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/check-runs/157467715689",
+    "completed_at": "2026-12-22T08:10:04Z",
+    "conclusion": "success",
+    "created_at": "2026-12-22T07:56:49Z",
+    "head_branch": "feature/adaptive-mutation-sharding",
+    "head_sha": "8428f8f0066b1514e4849dde5b18b088f493b0e8",
+    "html_url": "https://github.com/CentralInfraCore/CIC_Relay/actions/runs/51003060466/job/157467715689",
+    "id": 157467715689,
+    "labels": [
+      "ubuntu-latest"
+    ],
+    "name": "go (shard 2/14)",
+    "node_id": "CR_kwDOOMX6mc8AAAAkqc6oaQ",
+    "run_attempt": 1,
+    "run_id": 51003060466,
+    "run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/runs/51003060466",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions",
+    "runner_id": 1000037559,
+    "runner_name": "GitHub Actions 1000037559",
+    "started_at": "2026-12-22T07:58:35Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completed_at": "2026-12-22T07:58:37Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "started_at": "2026-12-22T07:58:36Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:58:38Z",
+        "conclusion": "success",
+        "name": "Checkout",
+        "number": 2,
+        "started_at": "2026-12-22T07:58:37Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:58:41Z",
+        "conclusion": "success",
+        "name": "Setup Go",
+        "number": 3,
+        "started_at": "2026-12-22T07:58:38Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:58:42Z",
+        "conclusion": "success",
+        "name": "Go mod download",
+        "number": 4,
+        "started_at": "2026-12-22T07:58:41Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:58:56Z",
+        "conclusion": "success",
+        "name": "Install gremlins",
+        "number": 5,
+        "started_at": "2026-12-22T07:58:42Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:58:58Z",
+        "conclusion": "success",
+        "name": "Resolve the measurement reference (pins from the base, not the pull request)",
+        "number": 6,
+        "started_at": "2026-12-22T07:58:56Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:58:58Z",
+        "conclusion": "success",
+        "name": "Check the measuring tools (fail closed)",
+        "number": 7,
+        "started_at": "2026-12-22T07:58:58Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:58:59Z",
+        "conclusion": "success",
+        "name": "Download the plan",
+        "number": 8,
+        "started_at": "2026-12-22T07:58:58Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:10:01Z",
+        "conclusion": "success",
+        "name": "Mutation of this shard of the planned Go mutants",
+        "number": 9,
+        "started_at": "2026-12-22T07:58:59Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:10:02Z",
+        "conclusion": "success",
+        "name": "Hand in the shard report",
+        "number": 10,
+        "started_at": "2026-12-22T08:10:01Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:10:02Z",
+        "conclusion": "success",
+        "name": "Post Setup Go",
+        "number": 19,
+        "started_at": "2026-12-22T08:10:02Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:10:02Z",
+        "conclusion": "success",
+        "name": "Post Checkout",
+        "number": 20,
+        "started_at": "2026-12-22T08:10:02Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:10:02Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 21,
+        "started_at": "2026-12-22T08:10:02Z",
+        "status": "completed"
+      }
+    ],
+    "url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/jobs/157467715689",
+    "workflow_name": "mutation-pr"
+  },
+  {
+    "check_run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/check-runs/157467715720",
+    "completed_at": "2026-12-22T08:19:05Z",
+    "conclusion": "success",
+    "created_at": "2026-12-22T07:56:49Z",
+    "head_branch": "feature/adaptive-mutation-sharding",
+    "head_sha": "8428f8f0066b1514e4849dde5b18b088f493b0e8",
+    "html_url": "https://github.com/CentralInfraCore/CIC_Relay/actions/runs/51003060466/job/157467715720",
+    "id": 157467715720,
+    "labels": [
+      "ubuntu-latest"
+    ],
+    "name": "go (shard 5/14)",
+    "node_id": "CR_kwDOOMX6mc8AAAAkqc6oiA",
+    "run_attempt": 1,
+    "run_id": 51003060466,
+    "run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/runs/51003060466",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions",
+    "runner_id": 1000037584,
+    "runner_name": "GitHub Actions 1000037584",
+    "started_at": "2026-12-22T08:09:04Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completed_at": "2026-12-22T08:09:06Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "started_at": "2026-12-22T08:09:05Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:09:08Z",
+        "conclusion": "success",
+        "name": "Checkout",
+        "number": 2,
+        "started_at": "2026-12-22T08:09:06Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:09:11Z",
+        "conclusion": "success",
+        "name": "Setup Go",
+        "number": 3,
+        "started_at": "2026-12-22T08:09:08Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:09:13Z",
+        "conclusion": "success",
+        "name": "Go mod download",
+        "number": 4,
+        "started_at": "2026-12-22T08:09:11Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:09:27Z",
+        "conclusion": "success",
+        "name": "Install gremlins",
+        "number": 5,
+        "started_at": "2026-12-22T08:09:13Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:09:29Z",
+        "conclusion": "success",
+        "name": "Resolve the measurement reference (pins from the base, not the pull request)",
+        "number": 6,
+        "started_at": "2026-12-22T08:09:27Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:09:29Z",
+        "conclusion": "success",
+        "name": "Check the measuring tools (fail closed)",
+        "number": 7,
+        "started_at": "2026-12-22T08:09:29Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:09:30Z",
+        "conclusion": "success",
+        "name": "Download the plan",
+        "number": 8,
+        "started_at": "2026-12-22T08:09:29Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:19:01Z",
+        "conclusion": "success",
+        "name": "Mutation of this shard of the planned Go mutants",
+        "number": 9,
+        "started_at": "2026-12-22T08:09:30Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:19:02Z",
+        "conclusion": "success",
+        "name": "Hand in the shard report",
+        "number": 10,
+        "started_at": "2026-12-22T08:19:01Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:19:02Z",
+        "conclusion": "success",
+        "name": "Post Setup Go",
+        "number": 19,
+        "started_at": "2026-12-22T08:19:02Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:19:03Z",
+        "conclusion": "success",
+        "name": "Post Checkout",
+        "number": 20,
+        "started_at": "2026-12-22T08:19:02Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:19:03Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 21,
+        "started_at": "2026-12-22T08:19:03Z",
+        "status": "completed"
+      }
+    ],
+    "url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/jobs/157467715720",
+    "workflow_name": "mutation-pr"
+  },
+  {
+    "check_run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/check-runs/157467715748",
+    "completed_at": "2026-12-22T08:20:12Z",
+    "conclusion": "success",
+    "created_at": "2026-12-22T07:56:49Z",
+    "head_branch": "feature/adaptive-mutation-sharding",
+    "head_sha": "8428f8f0066b1514e4849dde5b18b088f493b0e8",
+    "html_url": "https://github.com/CentralInfraCore/CIC_Relay/actions/runs/51003060466/job/157467715748",
+    "id": 157467715748,
+    "labels": [
+      "ubuntu-latest"
+    ],
+    "name": "go (shard 3/14)",
+    "node_id": "CR_kwDOOMX6mc8AAAAkqc6opA",
+    "run_attempt": 1,
+    "run_id": 51003060466,
+    "run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/runs/51003060466",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions",
+    "runner_id": 1000037590,
+    "runner_name": "GitHub Actions 1000037590",
+    "started_at": "2026-12-22T08:10:30Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completed_at": "2026-12-22T08:10:33Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "started_at": "2026-12-22T08:10:31Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:10:35Z",
+        "conclusion": "success",
+        "name": "Checkout",
+        "number": 2,
+        "started_at": "2026-12-22T08:10:33Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:10:39Z",
+        "conclusion": "success",
+        "name": "Setup Go",
+        "number": 3,
+        "started_at": "2026-12-22T08:10:35Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:10:40Z",
+        "conclusion": "success",
+        "name": "Go mod download",
+        "number": 4,
+        "started_at": "2026-12-22T08:10:39Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:10:50Z",
+        "conclusion": "success",
+        "name": "Install gremlins",
+        "number": 5,
+        "started_at": "2026-12-22T08:10:40Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:10:55Z",
+        "conclusion": "success",
+        "name": "Resolve the measurement reference (pins from the base, not the pull request)",
+        "number": 6,
+        "started_at": "2026-12-22T08:10:50Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:10:55Z",
+        "conclusion": "success",
+        "name": "Check the measuring tools (fail closed)",
+        "number": 7,
+        "started_at": "2026-12-22T08:10:55Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:10:56Z",
+        "conclusion": "success",
+        "name": "Download the plan",
+        "number": 8,
+        "started_at": "2026-12-22T08:10:55Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:20:07Z",
+        "conclusion": "success",
+        "name": "Mutation of this shard of the planned Go mutants",
+        "number": 9,
+        "started_at": "2026-12-22T08:10:56Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:20:09Z",
+        "conclusion": "success",
+        "name": "Hand in the shard report",
+        "number": 10,
+        "started_at": "2026-12-22T08:20:07Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:20:09Z",
+        "conclusion": "success",
+        "name": "Post Setup Go",
+        "number": 19,
+        "started_at": "2026-12-22T08:20:09Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:20:09Z",
+        "conclusion": "success",
+        "name": "Post Checkout",
+        "number": 20,
+        "started_at": "2026-12-22T08:20:09Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:20:09Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 21,
+        "started_at": "2026-12-22T08:20:09Z",
+        "status": "completed"
+      }
+    ],
+    "url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/jobs/157467715748",
+    "workflow_name": "mutation-pr"
+  },
+  {
+    "check_run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/check-runs/157467715779",
+    "completed_at": "2026-12-22T08:29:49Z",
+    "conclusion": "success",
+    "created_at": "2026-12-22T07:56:49Z",
+    "head_branch": "feature/adaptive-mutation-sharding",
+    "head_sha": "8428f8f0066b1514e4849dde5b18b088f493b0e8",
+    "html_url": "https://github.com/CentralInfraCore/CIC_Relay/actions/runs/51003060466/job/157467715779",
+    "id": 157467715779,
+    "labels": [
+      "ubuntu-latest"
+    ],
+    "name": "go (shard 0/14)",
+    "node_id": "CR_kwDOOMX6mc8AAAAkqc6oww",
+    "run_attempt": 1,
+    "run_id": 51003060466,
+    "run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/runs/51003060466",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions",
+    "runner_id": 1000037594,
+    "runner_name": "GitHub Actions 1000037594",
+    "started_at": "2026-12-22T08:11:36Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completed_at": "2026-12-22T08:11:38Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "started_at": "2026-12-22T08:11:37Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:11:39Z",
+        "conclusion": "success",
+        "name": "Checkout",
+        "number": 2,
+        "started_at": "2026-12-22T08:11:38Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:11:43Z",
+        "conclusion": "success",
+        "name": "Setup Go",
+        "number": 3,
+        "started_at": "2026-12-22T08:11:39Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:11:44Z",
+        "conclusion": "success",
+        "name": "Go mod download",
+        "number": 4,
+        "started_at": "2026-12-22T08:11:43Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:11:57Z",
+        "conclusion": "success",
+        "name": "Install gremlins",
+        "number": 5,
+        "started_at": "2026-12-22T08:11:44Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:11:59Z",
+        "conclusion": "success",
+        "name": "Resolve the measurement reference (pins from the base, not the pull request)",
+        "number": 6,
+        "started_at": "2026-12-22T08:11:57Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:11:59Z",
+        "conclusion": "success",
+        "name": "Check the measuring tools (fail closed)",
+        "number": 7,
+        "started_at": "2026-12-22T08:11:59Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:12:00Z",
+        "conclusion": "success",
+        "name": "Download the plan",
+        "number": 8,
+        "started_at": "2026-12-22T08:11:59Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:29:45Z",
+        "conclusion": "success",
+        "name": "Mutation of this shard of the planned Go mutants",
+        "number": 9,
+        "started_at": "2026-12-22T08:12:00Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:29:46Z",
+        "conclusion": "success",
+        "name": "Hand in the shard report",
+        "number": 10,
+        "started_at": "2026-12-22T08:29:45Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:29:46Z",
+        "conclusion": "success",
+        "name": "Post Setup Go",
+        "number": 19,
+        "started_at": "2026-12-22T08:29:46Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:29:47Z",
+        "conclusion": "success",
+        "name": "Post Checkout",
+        "number": 20,
+        "started_at": "2026-12-22T08:29:46Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:29:47Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 21,
+        "started_at": "2026-12-22T08:29:47Z",
+        "status": "completed"
+      }
+    ],
+    "url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/jobs/157467715779",
+    "workflow_name": "mutation-pr"
+  },
+  {
+    "check_run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/check-runs/157467715817",
+    "completed_at": "2026-12-22T08:20:22Z",
+    "conclusion": "success",
+    "created_at": "2026-12-22T07:56:49Z",
+    "head_branch": "feature/adaptive-mutation-sharding",
+    "head_sha": "8428f8f0066b1514e4849dde5b18b088f493b0e8",
+    "html_url": "https://github.com/CentralInfraCore/CIC_Relay/actions/runs/51003060466/job/157467715817",
+    "id": 157467715817,
+    "labels": [
+      "ubuntu-latest"
+    ],
+    "name": "go (shard 10/14)",
+    "node_id": "CR_kwDOOMX6mc8AAAAkqc6o6Q",
+    "run_attempt": 1,
+    "run_id": 51003060466,
+    "run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/runs/51003060466",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions",
+    "runner_id": 1000037589,
+    "runner_name": "GitHub Actions 1000037589",
+    "started_at": "2026-12-22T08:10:11Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completed_at": "2026-12-22T08:10:12Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "started_at": "2026-12-22T08:10:11Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:10:14Z",
+        "conclusion": "success",
+        "name": "Checkout",
+        "number": 2,
+        "started_at": "2026-12-22T08:10:12Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:10:16Z",
+        "conclusion": "success",
+        "name": "Setup Go",
+        "number": 3,
+        "started_at": "2026-12-22T08:10:14Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:10:17Z",
+        "conclusion": "success",
+        "name": "Go mod download",
+        "number": 4,
+        "started_at": "2026-12-22T08:10:16Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:10:29Z",
+        "conclusion": "success",
+        "name": "Install gremlins",
+        "number": 5,
+        "started_at": "2026-12-22T08:10:17Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:10:34Z",
+        "conclusion": "success",
+        "name": "Resolve the measurement reference (pins from the base, not the pull request)",
+        "number": 6,
+        "started_at": "2026-12-22T08:10:29Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:10:34Z",
+        "conclusion": "success",
+        "name": "Check the measuring tools (fail closed)",
+        "number": 7,
+        "started_at": "2026-12-22T08:10:34Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:10:34Z",
+        "conclusion": "success",
+        "name": "Download the plan",
+        "number": 8,
+        "started_at": "2026-12-22T08:10:34Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:20:19Z",
+        "conclusion": "success",
+        "name": "Mutation of this shard of the planned Go mutants",
+        "number": 9,
+        "started_at": "2026-12-22T08:10:34Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:20:20Z",
+        "conclusion": "success",
+        "name": "Hand in the shard report",
+        "number": 10,
+        "started_at": "2026-12-22T08:20:19Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:20:20Z",
+        "conclusion": "success",
+        "name": "Post Setup Go",
+        "number": 19,
+        "started_at": "2026-12-22T08:20:20Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:20:21Z",
+        "conclusion": "success",
+        "name": "Post Checkout",
+        "number": 20,
+        "started_at": "2026-12-22T08:20:20Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:20:21Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 21,
+        "started_at": "2026-12-22T08:20:21Z",
+        "status": "completed"
+      }
+    ],
+    "url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/jobs/157467715817",
+    "workflow_name": "mutation-pr"
+  },
+  {
+    "check_run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/check-runs/157467715830",
+    "completed_at": "2026-12-22T08:21:23Z",
+    "conclusion": "success",
+    "created_at": "2026-12-22T07:56:49Z",
+    "head_branch": "feature/adaptive-mutation-sharding",
+    "head_sha": "8428f8f0066b1514e4849dde5b18b088f493b0e8",
+    "html_url": "https://github.com/CentralInfraCore/CIC_Relay/actions/runs/51003060466/job/157467715830",
+    "id": 157467715830,
+    "labels": [
+      "ubuntu-latest"
+    ],
+    "name": "go (shard 7/14)",
+    "node_id": "CR_kwDOOMX6mc8AAAAkqc6o9g",
+    "run_attempt": 1,
+    "run_id": 51003060466,
+    "run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/runs/51003060466",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions",
+    "runner_id": 1000037588,
+    "runner_name": "GitHub Actions 1000037588",
+    "started_at": "2026-12-22T08:10:09Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completed_at": "2026-12-22T08:10:11Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "started_at": "2026-12-22T08:10:10Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:10:13Z",
+        "conclusion": "success",
+        "name": "Checkout",
+        "number": 2,
+        "started_at": "2026-12-22T08:10:11Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:10:14Z",
+        "conclusion": "success",
+        "name": "Setup Go",
+        "number": 3,
+        "started_at": "2026-12-22T08:10:13Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:10:15Z",
+        "conclusion": "success",
+        "name": "Go mod download",
+        "number": 4,
+        "started_at": "2026-12-22T08:10:14Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:10:32Z",
+        "conclusion": "success",
+        "name": "Install gremlins",
+        "number": 5,
+        "started_at": "2026-12-22T08:10:15Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:10:35Z",
+        "conclusion": "success",
+        "name": "Resolve the measurement reference (pins from the base, not the pull request)",
+        "number": 6,
+        "started_at": "2026-12-22T08:10:32Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:10:35Z",
+        "conclusion": "success",
+        "name": "Check the measuring tools (fail closed)",
+        "number": 7,
+        "started_at": "2026-12-22T08:10:35Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:10:36Z",
+        "conclusion": "success",
+        "name": "Download the plan",
+        "number": 8,
+        "started_at": "2026-12-22T08:10:35Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:21:21Z",
+        "conclusion": "success",
+        "name": "Mutation of this shard of the planned Go mutants",
+        "number": 9,
+        "started_at": "2026-12-22T08:10:36Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:21:22Z",
+        "conclusion": "success",
+        "name": "Hand in the shard report",
+        "number": 10,
+        "started_at": "2026-12-22T08:21:21Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:21:22Z",
+        "conclusion": "success",
+        "name": "Post Setup Go",
+        "number": 19,
+        "started_at": "2026-12-22T08:21:22Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:21:22Z",
+        "conclusion": "success",
+        "name": "Post Checkout",
+        "number": 20,
+        "started_at": "2026-12-22T08:21:22Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:21:22Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 21,
+        "started_at": "2026-12-22T08:21:22Z",
+        "status": "completed"
+      }
+    ],
+    "url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/jobs/157467715830",
+    "workflow_name": "mutation-pr"
+  },
+  {
+    "check_run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/check-runs/157467715846",
+    "completed_at": "2026-12-22T08:21:03Z",
+    "conclusion": "success",
+    "created_at": "2026-12-22T07:56:49Z",
+    "head_branch": "feature/adaptive-mutation-sharding",
+    "head_sha": "8428f8f0066b1514e4849dde5b18b088f493b0e8",
+    "html_url": "https://github.com/CentralInfraCore/CIC_Relay/actions/runs/51003060466/job/157467715846",
+    "id": 157467715846,
+    "labels": [
+      "ubuntu-latest"
+    ],
+    "name": "go (shard 11/14)",
+    "node_id": "CR_kwDOOMX6mc8AAAAkqc6pBg",
+    "run_attempt": 1,
+    "run_id": 51003060466,
+    "run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/runs/51003060466",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions",
+    "runner_id": 1000037580,
+    "runner_name": "GitHub Actions 1000037580",
+    "started_at": "2026-12-22T08:08:18Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completed_at": "2026-12-22T08:08:20Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "started_at": "2026-12-22T08:08:19Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:08:21Z",
+        "conclusion": "success",
+        "name": "Checkout",
+        "number": 2,
+        "started_at": "2026-12-22T08:08:20Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:08:25Z",
+        "conclusion": "success",
+        "name": "Setup Go",
+        "number": 3,
+        "started_at": "2026-12-22T08:08:21Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:08:26Z",
+        "conclusion": "success",
+        "name": "Go mod download",
+        "number": 4,
+        "started_at": "2026-12-22T08:08:25Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:08:38Z",
+        "conclusion": "success",
+        "name": "Install gremlins",
+        "number": 5,
+        "started_at": "2026-12-22T08:08:26Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:08:40Z",
+        "conclusion": "success",
+        "name": "Resolve the measurement reference (pins from the base, not the pull request)",
+        "number": 6,
+        "started_at": "2026-12-22T08:08:38Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:08:40Z",
+        "conclusion": "success",
+        "name": "Check the measuring tools (fail closed)",
+        "number": 7,
+        "started_at": "2026-12-22T08:08:40Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:08:41Z",
+        "conclusion": "success",
+        "name": "Download the plan",
+        "number": 8,
+        "started_at": "2026-12-22T08:08:40Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:20:58Z",
+        "conclusion": "success",
+        "name": "Mutation of this shard of the planned Go mutants",
+        "number": 9,
+        "started_at": "2026-12-22T08:08:41Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:20:59Z",
+        "conclusion": "success",
+        "name": "Hand in the shard report",
+        "number": 10,
+        "started_at": "2026-12-22T08:20:58Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:20:59Z",
+        "conclusion": "success",
+        "name": "Post Setup Go",
+        "number": 19,
+        "started_at": "2026-12-22T08:20:59Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:21:00Z",
+        "conclusion": "success",
+        "name": "Post Checkout",
+        "number": 20,
+        "started_at": "2026-12-22T08:20:59Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:21:00Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 21,
+        "started_at": "2026-12-22T08:21:00Z",
+        "status": "completed"
+      }
+    ],
+    "url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/jobs/157467715846",
+    "workflow_name": "mutation-pr"
+  },
+  {
+    "check_run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/check-runs/157467715853",
+    "completed_at": "2026-12-22T08:20:55Z",
+    "conclusion": "success",
+    "created_at": "2026-12-22T07:56:49Z",
+    "head_branch": "feature/adaptive-mutation-sharding",
+    "head_sha": "8428f8f0066b1514e4849dde5b18b088f493b0e8",
+    "html_url": "https://github.com/CentralInfraCore/CIC_Relay/actions/runs/51003060466/job/157467715853",
+    "id": 157467715853,
+    "labels": [
+      "ubuntu-latest"
+    ],
+    "name": "go (shard 13/14)",
+    "node_id": "CR_kwDOOMX6mc8AAAAkqc6pDQ",
+    "run_attempt": 1,
+    "run_id": 51003060466,
+    "run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/runs/51003060466",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions",
+    "runner_id": 1000037591,
+    "runner_name": "GitHub Actions 1000037591",
+    "started_at": "2026-12-22T08:10:21Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completed_at": "2026-12-22T08:10:24Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "started_at": "2026-12-22T08:10:22Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:10:26Z",
+        "conclusion": "success",
+        "name": "Checkout",
+        "number": 2,
+        "started_at": "2026-12-22T08:10:24Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:10:29Z",
+        "conclusion": "success",
+        "name": "Setup Go",
+        "number": 3,
+        "started_at": "2026-12-22T08:10:26Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:10:30Z",
+        "conclusion": "success",
+        "name": "Go mod download",
+        "number": 4,
+        "started_at": "2026-12-22T08:10:29Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:10:42Z",
+        "conclusion": "success",
+        "name": "Install gremlins",
+        "number": 5,
+        "started_at": "2026-12-22T08:10:30Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:10:44Z",
+        "conclusion": "success",
+        "name": "Resolve the measurement reference (pins from the base, not the pull request)",
+        "number": 6,
+        "started_at": "2026-12-22T08:10:42Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:10:45Z",
+        "conclusion": "success",
+        "name": "Check the measuring tools (fail closed)",
+        "number": 7,
+        "started_at": "2026-12-22T08:10:44Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:10:46Z",
+        "conclusion": "success",
+        "name": "Download the plan",
+        "number": 8,
+        "started_at": "2026-12-22T08:10:45Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:20:50Z",
+        "conclusion": "success",
+        "name": "Mutation of this shard of the planned Go mutants",
+        "number": 9,
+        "started_at": "2026-12-22T08:10:46Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:20:52Z",
+        "conclusion": "success",
+        "name": "Hand in the shard report",
+        "number": 10,
+        "started_at": "2026-12-22T08:20:50Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:20:52Z",
+        "conclusion": "success",
+        "name": "Post Setup Go",
+        "number": 19,
+        "started_at": "2026-12-22T08:20:52Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:20:52Z",
+        "conclusion": "success",
+        "name": "Post Checkout",
+        "number": 20,
+        "started_at": "2026-12-22T08:20:52Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:20:52Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 21,
+        "started_at": "2026-12-22T08:20:52Z",
+        "status": "completed"
+      }
+    ],
+    "url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/jobs/157467715853",
+    "workflow_name": "mutation-pr"
+  },
+  {
+    "check_run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/check-runs/157467715868",
+    "completed_at": "2026-12-22T08:20:36Z",
+    "conclusion": "success",
+    "created_at": "2026-12-22T07:56:49Z",
+    "head_branch": "feature/adaptive-mutation-sharding",
+    "head_sha": "8428f8f0066b1514e4849dde5b18b088f493b0e8",
+    "html_url": "https://github.com/CentralInfraCore/CIC_Relay/actions/runs/51003060466/job/157467715868",
+    "id": 157467715868,
+    "labels": [
+      "ubuntu-latest"
+    ],
+    "name": "go (shard 6/14)",
+    "node_id": "CR_kwDOOMX6mc8AAAAkqc6pHA",
+    "run_attempt": 1,
+    "run_id": 51003060466,
+    "run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/runs/51003060466",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions",
+    "runner_id": 1000037596,
+    "runner_name": "GitHub Actions 1000037596",
+    "started_at": "2026-12-22T08:12:17Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completed_at": "2026-12-22T08:12:21Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "started_at": "2026-12-22T08:12:18Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:12:23Z",
+        "conclusion": "success",
+        "name": "Checkout",
+        "number": 2,
+        "started_at": "2026-12-22T08:12:21Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:12:27Z",
+        "conclusion": "success",
+        "name": "Setup Go",
+        "number": 3,
+        "started_at": "2026-12-22T08:12:23Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:12:28Z",
+        "conclusion": "success",
+        "name": "Go mod download",
+        "number": 4,
+        "started_at": "2026-12-22T08:12:27Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:12:40Z",
+        "conclusion": "success",
+        "name": "Install gremlins",
+        "number": 5,
+        "started_at": "2026-12-22T08:12:28Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:12:45Z",
+        "conclusion": "success",
+        "name": "Resolve the measurement reference (pins from the base, not the pull request)",
+        "number": 6,
+        "started_at": "2026-12-22T08:12:40Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:12:45Z",
+        "conclusion": "success",
+        "name": "Check the measuring tools (fail closed)",
+        "number": 7,
+        "started_at": "2026-12-22T08:12:45Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:12:46Z",
+        "conclusion": "success",
+        "name": "Download the plan",
+        "number": 8,
+        "started_at": "2026-12-22T08:12:45Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:20:31Z",
+        "conclusion": "success",
+        "name": "Mutation of this shard of the planned Go mutants",
+        "number": 9,
+        "started_at": "2026-12-22T08:12:46Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:20:32Z",
+        "conclusion": "success",
+        "name": "Hand in the shard report",
+        "number": 10,
+        "started_at": "2026-12-22T08:20:31Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:20:32Z",
+        "conclusion": "success",
+        "name": "Post Setup Go",
+        "number": 19,
+        "started_at": "2026-12-22T08:20:32Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:20:33Z",
+        "conclusion": "success",
+        "name": "Post Checkout",
+        "number": 20,
+        "started_at": "2026-12-22T08:20:32Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:20:33Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 21,
+        "started_at": "2026-12-22T08:20:33Z",
+        "status": "completed"
+      }
+    ],
+    "url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/jobs/157467715868",
+    "workflow_name": "mutation-pr"
+  },
+  {
+    "check_run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/check-runs/157467715881",
+    "completed_at": "2026-12-22T08:17:32Z",
+    "conclusion": "success",
+    "created_at": "2026-12-22T07:56:49Z",
+    "head_branch": "feature/adaptive-mutation-sharding",
+    "head_sha": "8428f8f0066b1514e4849dde5b18b088f493b0e8",
+    "html_url": "https://github.com/CentralInfraCore/CIC_Relay/actions/runs/51003060466/job/157467715881",
+    "id": 157467715881,
+    "labels": [
+      "ubuntu-latest"
+    ],
+    "name": "go (shard 9/14)",
+    "node_id": "CR_kwDOOMX6mc8AAAAkqc6pKQ",
+    "run_attempt": 1,
+    "run_id": 51003060466,
+    "run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/runs/51003060466",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions",
+    "runner_id": 1000037581,
+    "runner_name": "GitHub Actions 1000037581",
+    "started_at": "2026-12-22T08:08:44Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completed_at": "2026-12-22T08:08:47Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "started_at": "2026-12-22T08:08:45Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:08:49Z",
+        "conclusion": "success",
+        "name": "Checkout",
+        "number": 2,
+        "started_at": "2026-12-22T08:08:47Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:08:58Z",
+        "conclusion": "success",
+        "name": "Setup Go",
+        "number": 3,
+        "started_at": "2026-12-22T08:08:49Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:08:59Z",
+        "conclusion": "success",
+        "name": "Go mod download",
+        "number": 4,
+        "started_at": "2026-12-22T08:08:58Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:09:12Z",
+        "conclusion": "success",
+        "name": "Install gremlins",
+        "number": 5,
+        "started_at": "2026-12-22T08:08:59Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:09:14Z",
+        "conclusion": "success",
+        "name": "Resolve the measurement reference (pins from the base, not the pull request)",
+        "number": 6,
+        "started_at": "2026-12-22T08:09:12Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:09:14Z",
+        "conclusion": "success",
+        "name": "Check the measuring tools (fail closed)",
+        "number": 7,
+        "started_at": "2026-12-22T08:09:14Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:09:15Z",
+        "conclusion": "success",
+        "name": "Download the plan",
+        "number": 8,
+        "started_at": "2026-12-22T08:09:14Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:17:28Z",
+        "conclusion": "success",
+        "name": "Mutation of this shard of the planned Go mutants",
+        "number": 9,
+        "started_at": "2026-12-22T08:09:15Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:17:29Z",
+        "conclusion": "success",
+        "name": "Hand in the shard report",
+        "number": 10,
+        "started_at": "2026-12-22T08:17:28Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:17:29Z",
+        "conclusion": "success",
+        "name": "Post Setup Go",
+        "number": 19,
+        "started_at": "2026-12-22T08:17:29Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:17:29Z",
+        "conclusion": "success",
+        "name": "Post Checkout",
+        "number": 20,
+        "started_at": "2026-12-22T08:17:29Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:17:29Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 21,
+        "started_at": "2026-12-22T08:17:29Z",
+        "status": "completed"
+      }
+    ],
+    "url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/jobs/157467715881",
+    "workflow_name": "mutation-pr"
+  },
+  {
+    "check_run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/check-runs/157467715889",
+    "completed_at": "2026-12-22T08:16:42Z",
+    "conclusion": "success",
+    "created_at": "2026-12-22T07:56:49Z",
+    "head_branch": "feature/adaptive-mutation-sharding",
+    "head_sha": "8428f8f0066b1514e4849dde5b18b088f493b0e8",
+    "html_url": "https://github.com/CentralInfraCore/CIC_Relay/actions/runs/51003060466/job/157467715889",
+    "id": 157467715889,
+    "labels": [
+      "ubuntu-latest"
+    ],
+    "name": "go (shard 12/14)",
+    "node_id": "CR_kwDOOMX6mc8AAAAkqc6pMQ",
+    "run_attempt": 1,
+    "run_id": 51003060466,
+    "run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/runs/51003060466",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions",
+    "runner_id": 1000037583,
+    "runner_name": "GitHub Actions 1000037583",
+    "started_at": "2026-12-22T08:08:48Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completed_at": "2026-12-22T08:08:50Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "started_at": "2026-12-22T08:08:49Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:08:51Z",
+        "conclusion": "success",
+        "name": "Checkout",
+        "number": 2,
+        "started_at": "2026-12-22T08:08:50Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:08:54Z",
+        "conclusion": "success",
+        "name": "Setup Go",
+        "number": 3,
+        "started_at": "2026-12-22T08:08:51Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:08:55Z",
+        "conclusion": "success",
+        "name": "Go mod download",
+        "number": 4,
+        "started_at": "2026-12-22T08:08:54Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:09:07Z",
+        "conclusion": "success",
+        "name": "Install gremlins",
+        "number": 5,
+        "started_at": "2026-12-22T08:08:55Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:09:09Z",
+        "conclusion": "success",
+        "name": "Resolve the measurement reference (pins from the base, not the pull request)",
+        "number": 6,
+        "started_at": "2026-12-22T08:09:07Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:09:09Z",
+        "conclusion": "success",
+        "name": "Check the measuring tools (fail closed)",
+        "number": 7,
+        "started_at": "2026-12-22T08:09:09Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:09:09Z",
+        "conclusion": "success",
+        "name": "Download the plan",
+        "number": 8,
+        "started_at": "2026-12-22T08:09:09Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:16:40Z",
+        "conclusion": "success",
+        "name": "Mutation of this shard of the planned Go mutants",
+        "number": 9,
+        "started_at": "2026-12-22T08:09:09Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:16:41Z",
+        "conclusion": "success",
+        "name": "Hand in the shard report",
+        "number": 10,
+        "started_at": "2026-12-22T08:16:40Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:16:41Z",
+        "conclusion": "success",
+        "name": "Post Setup Go",
+        "number": 19,
+        "started_at": "2026-12-22T08:16:41Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:16:41Z",
+        "conclusion": "success",
+        "name": "Post Checkout",
+        "number": 20,
+        "started_at": "2026-12-22T08:16:41Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:16:41Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 21,
+        "started_at": "2026-12-22T08:16:41Z",
+        "status": "completed"
+      }
+    ],
+    "url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/jobs/157467715889",
+    "workflow_name": "mutation-pr"
+  },
+  {
+    "check_run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/check-runs/157467715900",
+    "completed_at": "2026-12-22T08:20:55Z",
+    "conclusion": "success",
+    "created_at": "2026-12-22T07:56:49Z",
+    "head_branch": "feature/adaptive-mutation-sharding",
+    "head_sha": "8428f8f0066b1514e4849dde5b18b088f493b0e8",
+    "html_url": "https://github.com/CentralInfraCore/CIC_Relay/actions/runs/51003060466/job/157467715900",
+    "id": 157467715900,
+    "labels": [
+      "ubuntu-latest"
+    ],
+    "name": "go (shard 8/14)",
+    "node_id": "CR_kwDOOMX6mc8AAAAkqc6pPA",
+    "run_attempt": 1,
+    "run_id": 51003060466,
+    "run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/runs/51003060466",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions",
+    "runner_id": 1000037595,
+    "runner_name": "GitHub Actions 1000037595",
+    "started_at": "2026-12-22T08:11:40Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completed_at": "2026-12-22T08:11:42Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "started_at": "2026-12-22T08:11:41Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:11:44Z",
+        "conclusion": "success",
+        "name": "Checkout",
+        "number": 2,
+        "started_at": "2026-12-22T08:11:42Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:11:47Z",
+        "conclusion": "success",
+        "name": "Setup Go",
+        "number": 3,
+        "started_at": "2026-12-22T08:11:44Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:11:47Z",
+        "conclusion": "success",
+        "name": "Go mod download",
+        "number": 4,
+        "started_at": "2026-12-22T08:11:47Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:12:01Z",
+        "conclusion": "success",
+        "name": "Install gremlins",
+        "number": 5,
+        "started_at": "2026-12-22T08:11:47Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:12:06Z",
+        "conclusion": "success",
+        "name": "Resolve the measurement reference (pins from the base, not the pull request)",
+        "number": 6,
+        "started_at": "2026-12-22T08:12:01Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:12:06Z",
+        "conclusion": "success",
+        "name": "Check the measuring tools (fail closed)",
+        "number": 7,
+        "started_at": "2026-12-22T08:12:06Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:12:06Z",
+        "conclusion": "success",
+        "name": "Download the plan",
+        "number": 8,
+        "started_at": "2026-12-22T08:12:06Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:20:52Z",
+        "conclusion": "success",
+        "name": "Mutation of this shard of the planned Go mutants",
+        "number": 9,
+        "started_at": "2026-12-22T08:12:06Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:20:52Z",
+        "conclusion": "success",
+        "name": "Hand in the shard report",
+        "number": 10,
+        "started_at": "2026-12-22T08:20:52Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:20:53Z",
+        "conclusion": "success",
+        "name": "Post Setup Go",
+        "number": 19,
+        "started_at": "2026-12-22T08:20:52Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:20:53Z",
+        "conclusion": "success",
+        "name": "Post Checkout",
+        "number": 20,
+        "started_at": "2026-12-22T08:20:53Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:20:53Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 21,
+        "started_at": "2026-12-22T08:20:53Z",
+        "status": "completed"
+      }
+    ],
+    "url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/jobs/157467715900",
+    "workflow_name": "mutation-pr"
+  },
+  {
+    "check_run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/check-runs/157467715987",
+    "completed_at": "2026-12-22T08:17:38Z",
+    "conclusion": "success",
+    "created_at": "2026-12-22T07:56:49Z",
+    "head_branch": "feature/adaptive-mutation-sharding",
+    "head_sha": "8428f8f0066b1514e4849dde5b18b088f493b0e8",
+    "html_url": "https://github.com/CentralInfraCore/CIC_Relay/actions/runs/51003060466/job/157467715987",
+    "id": 157467715987,
+    "labels": [
+      "ubuntu-latest"
+    ],
+    "name": "go (shard 4/14)",
+    "node_id": "CR_kwDOOMX6mc8AAAAkqc6pkw",
+    "run_attempt": 1,
+    "run_id": 51003060466,
+    "run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/runs/51003060466",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions",
+    "runner_id": 1000037598,
+    "runner_name": "GitHub Actions 1000037598",
+    "started_at": "2026-12-22T08:12:44Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completed_at": "2026-12-22T08:12:46Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "started_at": "2026-12-22T08:12:44Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:12:48Z",
+        "conclusion": "success",
+        "name": "Checkout",
+        "number": 2,
+        "started_at": "2026-12-22T08:12:46Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:12:51Z",
+        "conclusion": "success",
+        "name": "Setup Go",
+        "number": 3,
+        "started_at": "2026-12-22T08:12:48Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:12:53Z",
+        "conclusion": "success",
+        "name": "Go mod download",
+        "number": 4,
+        "started_at": "2026-12-22T08:12:51Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:13:03Z",
+        "conclusion": "success",
+        "name": "Install gremlins",
+        "number": 5,
+        "started_at": "2026-12-22T08:12:53Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:13:07Z",
+        "conclusion": "success",
+        "name": "Resolve the measurement reference (pins from the base, not the pull request)",
+        "number": 6,
+        "started_at": "2026-12-22T08:13:03Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:13:07Z",
+        "conclusion": "success",
+        "name": "Check the measuring tools (fail closed)",
+        "number": 7,
+        "started_at": "2026-12-22T08:13:07Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:13:08Z",
+        "conclusion": "success",
+        "name": "Download the plan",
+        "number": 8,
+        "started_at": "2026-12-22T08:13:07Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:17:34Z",
+        "conclusion": "success",
+        "name": "Mutation of this shard of the planned Go mutants",
+        "number": 9,
+        "started_at": "2026-12-22T08:13:08Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:17:35Z",
+        "conclusion": "success",
+        "name": "Hand in the shard report",
+        "number": 10,
+        "started_at": "2026-12-22T08:17:34Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:17:35Z",
+        "conclusion": "success",
+        "name": "Post Setup Go",
+        "number": 19,
+        "started_at": "2026-12-22T08:17:35Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:17:36Z",
+        "conclusion": "success",
+        "name": "Post Checkout",
+        "number": 20,
+        "started_at": "2026-12-22T08:17:35Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:17:36Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 21,
+        "started_at": "2026-12-22T08:17:36Z",
+        "status": "completed"
+      }
+    ],
+    "url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/jobs/157467715987",
+    "workflow_name": "mutation-pr"
+  },
+  {
+    "check_run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/check-runs/157487438662",
+    "completed_at": "2026-12-22T08:30:24Z",
+    "conclusion": "success",
+    "created_at": "2026-12-22T08:29:49Z",
+    "head_branch": "feature/adaptive-mutation-sharding",
+    "head_sha": "8428f8f0066b1514e4849dde5b18b088f493b0e8",
+    "html_url": "https://github.com/CentralInfraCore/CIC_Relay/actions/runs/51003060466/job/157487438662",
+    "id": 157487438662,
+    "labels": [
+      "ubuntu-latest"
+    ],
+    "name": "completeness",
+    "node_id": "CR_kwDOOMX6mc8AAAAkqvubRg",
+    "run_attempt": 1,
+    "run_id": 51003060466,
+    "run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/runs/51003060466",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions",
+    "runner_id": 1000037661,
+    "runner_name": "GitHub Actions 1000037661",
+    "started_at": "2026-12-22T08:30:12Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completed_at": "2026-12-22T08:30:15Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "started_at": "2026-12-22T08:30:13Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:30:17Z",
+        "conclusion": "success",
+        "name": "Checkout",
+        "number": 2,
+        "started_at": "2026-12-22T08:30:15Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:30:18Z",
+        "conclusion": "success",
+        "name": "Download the plan",
+        "number": 3,
+        "started_at": "2026-12-22T08:30:17Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:30:19Z",
+        "conclusion": "success",
+        "name": "Download the Rust shard reports",
+        "number": 4,
+        "started_at": "2026-12-22T08:30:18Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:30:20Z",
+        "conclusion": "success",
+        "name": "Download the Go shard reports",
+        "number": 5,
+        "started_at": "2026-12-22T08:30:19Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:30:21Z",
+        "conclusion": "success",
+        "name": "Planned equals measured",
+        "number": 6,
+        "started_at": "2026-12-22T08:30:20Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:30:21Z",
+        "conclusion": "success",
+        "name": "Post Checkout",
+        "number": 12,
+        "started_at": "2026-12-22T08:30:21Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:30:21Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 13,
+        "started_at": "2026-12-22T08:30:21Z",
+        "status": "completed"
+      }
+    ],
+    "url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/jobs/157487438662",
+    "workflow_name": "mutation-pr"
+  },
+  {
+    "check_run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/check-runs/157487837942",
+    "completed_at": "2026-12-22T08:30:37Z",
+    "conclusion": "success",
+    "created_at": "2026-12-22T08:30:26Z",
+    "head_branch": "feature/adaptive-mutation-sharding",
+    "head_sha": "8428f8f0066b1514e4849dde5b18b088f493b0e8",
+    "html_url": "https://github.com/CentralInfraCore/CIC_Relay/actions/runs/51003060466/job/157487837942",
+    "id": 157487837942,
+    "labels": [
+      "ubuntu-latest"
+    ],
+    "name": "mutation-pr",
+    "node_id": "CR_kwDOOMX6mc8AAAAkqwGy9g",
+    "run_attempt": 1,
+    "run_id": 51003060466,
+    "run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/runs/51003060466",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions",
+    "runner_id": 1000037662,
+    "runner_name": "GitHub Actions 1000037662",
+    "started_at": "2026-12-22T08:30:33Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completed_at": "2026-12-22T08:30:34Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "started_at": "2026-12-22T08:30:34Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:30:35Z",
+        "conclusion": "success",
+        "name": "Everything planned passed",
+        "number": 2,
+        "started_at": "2026-12-22T08:30:34Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T08:30:35Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 3,
+        "started_at": "2026-12-22T08:30:35Z",
+        "status": "completed"
+      }
+    ],
+    "url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/jobs/157487837942",
+    "workflow_name": "mutation-pr"
+  }
+]

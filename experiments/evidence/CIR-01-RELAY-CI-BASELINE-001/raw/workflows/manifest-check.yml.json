@@ -1,0 +1,18 @@
+{
+  "_links": {
+    "git": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/git/blobs/8d45c2931c948752e91b1e4430ea7ee05c7d340b",
+    "html": "https://github.com/CentralInfraCore/CIC_Relay/blob/0854798cbb4d72a4a3a91dbe937ccd8d0ac2881a/.github/workflows/manifest-check.yml",
+    "self": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/contents/.github/workflows/manifest-check.yml?ref=0854798cbb4d72a4a3a91dbe937ccd8d0ac2881a"
+  },
+  "content": "bmFtZTogbWFuaWZlc3QtY2hlY2sKCm9uOgogICMgU2VlIHZlcmlmeS55bWw6\nIHB1bGxfcmVxdWVzdCBhbHJlYWR5IGNvdmVycyBldmVyeSBicmFuY2gsIHNv\nIHB1c2ggaXMKICAjIHNjb3BlZCB0byBtYWluIHRvIGF2b2lkIHJ1bm5pbmcg\ndGhlIGlkZW50aWNhbCBjaGVjayB0d2ljZSBwZXIgY29tbWl0LgogIHB1bGxf\ncmVxdWVzdDoKICAgIGJyYW5jaGVzOiBbIioqIl0KICBwdXNoOgogICAgYnJh\nbmNoZXM6IFsibWFpbiJdCgpqb2JzOgogIG1hbmlmZXN0OgogICAgcnVucy1v\nbjogdWJ1bnR1LWxhdGVzdAogICAgc3RlcHM6CiAgICAgIC0gbmFtZTogQ2hl\nY2tvdXQKICAgICAgICB1c2VzOiBhY3Rpb25zL2NoZWNrb3V0QHY0CgogICAg\nICAtIG5hbWU6IEdlbmVyYXRlIG1hbmlmZXN0CiAgICAgICAgcnVuOiB8CiAg\nICAgICAgICBjaG1vZCAreCBzY3JpcHRzL2dlbl9tYW5pZmVzdC5zaCB8fCB0\ncnVlCiAgICAgICAgICBzY3JpcHRzL2dlbl9tYW5pZmVzdC5zaCAuIC90bXAv\nTUFOSUZFU1Quc2hhMjU2CgogICAgICAtIG5hbWU6IERpZmYgd2l0aCBjb21t\naXR0ZWQgTUFOSUZFU1QKICAgICAgICBydW46IHwKICAgICAgICAgIGlmICEg\nZGlmZiAtdSBNQU5JRkVTVC5zaGEyNTYgL3RtcC9NQU5JRkVTVC5zaGEyNTY7\nIHRoZW4KICAgICAgICAgICAgZWNobyAiTUFOSUZFU1QgZHJpZnQgZGV0ZWN0\nZWQuIFJ1bjogc2NyaXB0cy9nZW5fbWFuaWZlc3Quc2ggLiBNQU5JRkVTVC5z\naGEyNTYiCiAgICAgICAgICAgIGV4aXQgMQogICAgICAgICAgZmkK\n",
+  "download_url": "https://raw.githubusercontent.com/CentralInfraCore/CIC_Relay/0854798cbb4d72a4a3a91dbe937ccd8d0ac2881a/.github/workflows/manifest-check.yml",
+  "encoding": "base64",
+  "git_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/git/blobs/8d45c2931c948752e91b1e4430ea7ee05c7d340b",
+  "html_url": "https://github.com/CentralInfraCore/CIC_Relay/blob/0854798cbb4d72a4a3a91dbe937ccd8d0ac2881a/.github/workflows/manifest-check.yml",
+  "name": "manifest-check.yml",
+  "path": ".github/workflows/manifest-check.yml",
+  "sha": "8d45c2931c948752e91b1e4430ea7ee05c7d340b",
+  "size": 759,
+  "type": "file",
+  "url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/contents/.github/workflows/manifest-check.yml?ref=0854798cbb4d72a4a3a91dbe937ccd8d0ac2881a"
+}

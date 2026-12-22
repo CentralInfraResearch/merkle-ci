@@ -1,0 +1,9 @@
+{
+  "baseline": "0854798cbb4d72a4a3a91dbe937ccd8d0ac2881a",
+  "collected_at_utc": "2026-12-22T08:38:16Z",
+  "gh_version": "gh version 2.46.0 (2025-12-13 Ubuntu 2.46.0-4)",
+  "org": "CentralInfraCore",
+  "pr_head": "8428f8f0066b1514e4849dde5b18b088f493b0e8",
+  "push_head": "0854798cbb4d72a4a3a91dbe937ccd8d0ac2881a",
+  "repository": "CentralInfraCore/CIC_Relay"
+}

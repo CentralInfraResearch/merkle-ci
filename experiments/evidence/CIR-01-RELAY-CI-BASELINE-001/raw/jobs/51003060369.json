@@ -1,0 +1,78 @@
+[
+  {
+    "check_run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/check-runs/157460561270",
+    "completed_at": "2026-12-22T07:47:34Z",
+    "conclusion": "success",
+    "created_at": "2026-12-22T07:43:50Z",
+    "head_branch": "feature/adaptive-mutation-sharding",
+    "head_sha": "8428f8f0066b1514e4849dde5b18b088f493b0e8",
+    "html_url": "https://github.com/CentralInfraCore/CIC_Relay/actions/runs/51003060369/job/157460561270",
+    "id": 157460561270,
+    "labels": [
+      "ubuntu-latest"
+    ],
+    "name": "manifest",
+    "node_id": "CR_kwDOOMX6mc8AAAAkqWF9dg",
+    "run_attempt": 1,
+    "run_id": 51003060369,
+    "run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/runs/51003060369",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions",
+    "runner_id": 1000037525,
+    "runner_name": "GitHub Actions 1000037525",
+    "started_at": "2026-12-22T07:47:29Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completed_at": "2026-12-22T07:47:31Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "started_at": "2026-12-22T07:47:30Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:47:33Z",
+        "conclusion": "success",
+        "name": "Checkout",
+        "number": 2,
+        "started_at": "2026-12-22T07:47:31Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:47:33Z",
+        "conclusion": "success",
+        "name": "Generate manifest",
+        "number": 3,
+        "started_at": "2026-12-22T07:47:33Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:47:33Z",
+        "conclusion": "success",
+        "name": "Diff with committed MANIFEST",
+        "number": 4,
+        "started_at": "2026-12-22T07:47:33Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:47:33Z",
+        "conclusion": "success",
+        "name": "Post Checkout",
+        "number": 8,
+        "started_at": "2026-12-22T07:47:33Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:47:33Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 9,
+        "started_at": "2026-12-22T07:47:33Z",
+        "status": "completed"
+      }
+    ],
+    "url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/jobs/157460561270",
+    "workflow_name": "manifest-check"
+  }
+]
