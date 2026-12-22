@@ -1,0 +1,58 @@
+[
+  {
+    "ruleset_id": 26873807,
+    "ruleset_source": "CentralInfraCore/CIC_Relay",
+    "ruleset_source_type": "Repository",
+    "type": "deletion"
+  },
+  {
+    "ruleset_id": 26873807,
+    "ruleset_source": "CentralInfraCore/CIC_Relay",
+    "ruleset_source_type": "Repository",
+    "type": "non_fast_forward"
+  },
+  {
+    "parameters": {
+      "do_not_enforce_on_create": false,
+      "required_status_checks": [
+        {
+          "context": "verify",
+          "integration_id": 15368
+        },
+        {
+          "context": "coverage",
+          "integration_id": 15368
+        },
+        {
+          "context": "python",
+          "integration_id": 15368
+        },
+        {
+          "context": "rust",
+          "integration_id": 15368
+        },
+        {
+          "context": "ffi",
+          "integration_id": 15368
+        },
+        {
+          "context": "manifest",
+          "integration_id": 15368
+        },
+        {
+          "context": "mutation-pr",
+          "integration_id": 15368
+        },
+        {
+          "context": "wp4-acceptance",
+          "integration_id": 15368
+        }
+      ],
+      "strict_required_status_checks_policy": false
+    },
+    "ruleset_id": 26873807,
+    "ruleset_source": "CentralInfraCore/CIC_Relay",
+    "ruleset_source_type": "Repository",
+    "type": "required_status_checks"
+  }
+]

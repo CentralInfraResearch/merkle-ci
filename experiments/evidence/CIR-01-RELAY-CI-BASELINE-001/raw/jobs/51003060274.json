@@ -1,0 +1,94 @@
+[
+  {
+    "check_run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/check-runs/157460561661",
+    "completed_at": "2026-12-22T07:51:18Z",
+    "conclusion": "success",
+    "created_at": "2026-12-22T07:43:50Z",
+    "head_branch": "feature/adaptive-mutation-sharding",
+    "head_sha": "8428f8f0066b1514e4849dde5b18b088f493b0e8",
+    "html_url": "https://github.com/CentralInfraCore/CIC_Relay/actions/runs/51003060274/job/157460561661",
+    "id": 157460561661,
+    "labels": [
+      "ubuntu-latest"
+    ],
+    "name": "evaluator-boundary",
+    "node_id": "CR_kwDOOMX6mc8AAAAkqWF-_Q",
+    "run_attempt": 1,
+    "run_id": 51003060274,
+    "run_url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/runs/51003060274",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions",
+    "runner_id": 1000037532,
+    "runner_name": "GitHub Actions 1000037532",
+    "started_at": "2026-12-22T07:50:42Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completed_at": "2026-12-22T07:50:44Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "started_at": "2026-12-22T07:50:43Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:50:46Z",
+        "conclusion": "success",
+        "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+        "number": 2,
+        "started_at": "2026-12-22T07:50:44Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:50:46Z",
+        "conclusion": "success",
+        "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+        "number": 3,
+        "started_at": "2026-12-22T07:50:46Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:50:47Z",
+        "conclusion": "success",
+        "name": "Both commits are the pinned ones",
+        "number": 4,
+        "started_at": "2026-12-22T07:50:46Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:51:15Z",
+        "conclusion": "success",
+        "name": "Real evaluator binary, real client",
+        "number": 5,
+        "started_at": "2026-12-22T07:50:47Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:51:15Z",
+        "conclusion": "success",
+        "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+        "number": 9,
+        "started_at": "2026-12-22T07:51:15Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:51:15Z",
+        "conclusion": "success",
+        "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+        "number": 10,
+        "started_at": "2026-12-22T07:51:15Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T07:51:15Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 11,
+        "started_at": "2026-12-22T07:51:15Z",
+        "status": "completed"
+      }
+    ],
+    "url": "https://api.github.com/repos/CentralInfraCore/CIC_Relay/actions/jobs/157460561661",
+    "workflow_name": "engine-cross-repo"
+  }
+]

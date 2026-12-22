@@ -1,0 +1,1314 @@
+{
+  "baseline": "0854798cbb4d72a4a3a91dbe937ccd8d0ac2881a",
+  "collected_at_utc": "2026-12-22T08:38:16Z",
+  "events": [
+    {
+      "billable_min": 202,
+      "critical_path": [
+        {
+          "job": "plan",
+          "queue_s": 612,
+          "run_s": 167
+        },
+        {
+          "job": "go (shard 0/14)",
+          "queue_s": 887,
+          "run_s": 1093
+        },
+        {
+          "job": "completeness",
+          "queue_s": 23,
+          "run_s": 12
+        },
+        {
+          "job": "mutation-pr",
+          "queue_s": 7,
+          "run_s": 4
+        }
+      ],
+      "critical_workflow": "mutation-pr",
+      "event": "pull_request",
+      "first_run_created_at": "2026-12-22T07:43:49Z",
+      "head_sha": "8428f8f0066b1514e4849dde5b18b088f493b0e8",
+      "jobs_created_while_org_at_20": 14,
+      "jobs_not_run": 0,
+      "jobs_ran": 38,
+      "last_job_completed_at": "2026-12-22T08:30:37Z",
+      "mergeable_s": 2808,
+      "own_peak_at": "2026-12-22T08:12:44Z",
+      "own_peak_concurrency": 12,
+      "queue_s": {
+        "max": 955,
+        "median": 600.5,
+        "p90": 887,
+        "sum": 20698
+      },
+      "required_checks_missing": [],
+      "required_checks_seen": [
+        "coverage",
+        "ffi",
+        "manifest",
+        "mutation-pr",
+        "python",
+        "rust",
+        "verify",
+        "wp4-acceptance"
+      ],
+      "runner_s": 10826,
+      "runs": [
+        {
+          "completed_at": "2026-12-22T07:52:16Z",
+          "conclusion": "success",
+          "created_at": "2026-12-22T07:43:49Z",
+          "critical_path": [
+            {
+              "job": "docgate",
+              "queue_s": 440,
+              "run_s": 66
+            }
+          ],
+          "jobs": [
+            {
+              "completed_at": "2026-12-22T07:52:16Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T07:43:50Z",
+              "job_id": "docgate",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "docgate",
+              "queue_s": 440,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 66,
+              "runner_name": "GitHub Actions 1000037533",
+              "started_at": "2026-12-22T07:51:10Z"
+            }
+          ],
+          "jobs_not_run": 0,
+          "jobs_ran": 1,
+          "path": ".github/workflows/docgate.yml",
+          "run_attempt": 1,
+          "run_id": 51003060300,
+          "runner_s": 66,
+          "wall_s": 507,
+          "workflow": "docgate"
+        },
+        {
+          "completed_at": "2026-12-22T07:51:18Z",
+          "conclusion": "success",
+          "created_at": "2026-12-22T07:43:49Z",
+          "critical_path": [
+            {
+              "job": "evaluator-boundary",
+              "queue_s": 412,
+              "run_s": 36
+            }
+          ],
+          "jobs": [
+            {
+              "completed_at": "2026-12-22T07:51:18Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T07:43:50Z",
+              "job_id": "evaluator-boundary",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "evaluator-boundary",
+              "queue_s": 412,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 36,
+              "runner_name": "GitHub Actions 1000037532",
+              "started_at": "2026-12-22T07:50:42Z"
+            }
+          ],
+          "jobs_not_run": 0,
+          "jobs_ran": 1,
+          "path": ".github/workflows/engine-cross-repo.yml",
+          "run_attempt": 1,
+          "run_id": 51003060274,
+          "runner_s": 36,
+          "wall_s": 449,
+          "workflow": "engine-cross-repo"
+        },
+        {
+          "completed_at": "2026-12-22T07:45:06Z",
+          "conclusion": "success",
+          "created_at": "2026-12-22T07:43:49Z",
+          "critical_path": [
+            {
+              "job": "evaluator-boundary-v2",
+              "queue_s": 25,
+              "run_s": 51
+            }
+          ],
+          "jobs": [
+            {
+              "completed_at": "2026-12-22T07:45:06Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T07:43:50Z",
+              "job_id": "evaluator-boundary-v2",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "evaluator-boundary-v2",
+              "queue_s": 25,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 51,
+              "runner_name": "GitHub Actions 1000037521",
+              "started_at": "2026-12-22T07:44:15Z"
+            }
+          ],
+          "jobs_not_run": 0,
+          "jobs_ran": 1,
+          "path": ".github/workflows/engine-cross-repo-v2.yml",
+          "run_attempt": 1,
+          "run_id": 51003060405,
+          "runner_s": 51,
+          "wall_s": 77,
+          "workflow": "engine-cross-repo-v2"
+        },
+        {
+          "completed_at": "2026-12-22T07:47:34Z",
+          "conclusion": "success",
+          "created_at": "2026-12-22T07:43:49Z",
+          "critical_path": [
+            {
+              "job": "manifest",
+              "queue_s": 219,
+              "run_s": 5
+            }
+          ],
+          "jobs": [
+            {
+              "completed_at": "2026-12-22T07:47:34Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T07:43:50Z",
+              "job_id": "manifest",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "manifest",
+              "queue_s": 219,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 5,
+              "runner_name": "GitHub Actions 1000037525",
+              "started_at": "2026-12-22T07:47:29Z"
+            }
+          ],
+          "jobs_not_run": 0,
+          "jobs_ran": 1,
+          "path": ".github/workflows/manifest-check.yml",
+          "run_attempt": 1,
+          "run_id": 51003060369,
+          "runner_s": 5,
+          "wall_s": 225,
+          "workflow": "manifest-check"
+        },
+        {
+          "completed_at": "2026-12-22T08:30:37Z",
+          "conclusion": "success",
+          "created_at": "2026-12-22T07:43:49Z",
+          "critical_path": [
+            {
+              "job": "plan",
+              "queue_s": 612,
+              "run_s": 167
+            },
+            {
+              "job": "go (shard 0/14)",
+              "queue_s": 887,
+              "run_s": 1093
+            },
+            {
+              "job": "completeness",
+              "queue_s": 23,
+              "run_s": 12
+            },
+            {
+              "job": "mutation-pr",
+              "queue_s": 7,
+              "run_s": 4
+            }
+          ],
+          "jobs": [
+            {
+              "completed_at": "2026-12-22T07:49:09Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T07:43:50Z",
+              "job_id": "baseline-guard",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "baseline-guard",
+              "queue_s": 314,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 5,
+              "runner_name": "GitHub Actions 1000037527",
+              "started_at": "2026-12-22T07:49:04Z"
+            },
+            {
+              "completed_at": "2026-12-22T07:56:49Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T07:43:50Z",
+              "job_id": "plan",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "plan",
+              "queue_s": 612,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 167,
+              "runner_name": "GitHub Actions 1000037541",
+              "started_at": "2026-12-22T07:54:02Z"
+            },
+            {
+              "completed_at": "2026-12-22T08:08:11Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T07:56:49Z",
+              "job_id": "rust",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "rust (shard 0/8)",
+              "queue_s": 627,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 55,
+              "runner_name": "GitHub Actions 1000037574",
+              "started_at": "2026-12-22T08:07:16Z"
+            },
+            {
+              "completed_at": "2026-12-22T08:08:42Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T07:56:49Z",
+              "job_id": "rust",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "rust (shard 4/8)",
+              "queue_s": 589,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 124,
+              "runner_name": "GitHub Actions 1000037573",
+              "started_at": "2026-12-22T08:06:38Z"
+            },
+            {
+              "completed_at": "2026-12-22T08:08:11Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T07:56:49Z",
+              "job_id": "rust",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "rust (shard 6/8)",
+              "queue_s": 560,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 122,
+              "runner_name": "GitHub Actions 1000037572",
+              "started_at": "2026-12-22T08:06:09Z"
+            },
+            {
+              "completed_at": "2026-12-22T08:05:32Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T07:56:49Z",
+              "job_id": "rust",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "rust (shard 1/8)",
+              "queue_s": 458,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 65,
+              "runner_name": "GitHub Actions 1000037570",
+              "started_at": "2026-12-22T08:04:27Z"
+            },
+            {
+              "completed_at": "2026-12-22T08:03:25Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T07:56:49Z",
+              "job_id": "rust",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "rust (shard 5/8)",
+              "queue_s": 265,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 131,
+              "runner_name": "GitHub Actions 1000037562",
+              "started_at": "2026-12-22T08:01:14Z"
+            },
+            {
+              "completed_at": "2026-12-22T08:07:59Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T07:56:49Z",
+              "job_id": "rust",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "rust (shard 7/8)",
+              "queue_s": 529,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 141,
+              "runner_name": "GitHub Actions 1000037571",
+              "started_at": "2026-12-22T08:05:38Z"
+            },
+            {
+              "completed_at": "2026-12-22T08:10:08Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T07:56:49Z",
+              "job_id": "rust",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "rust (shard 3/8)",
+              "queue_s": 689,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 110,
+              "runner_name": "GitHub Actions 1000037579",
+              "started_at": "2026-12-22T08:08:18Z"
+            },
+            {
+              "completed_at": "2026-12-22T08:03:36Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T07:56:49Z",
+              "job_id": "rust",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "rust (shard 2/8)",
+              "queue_s": 375,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 32,
+              "runner_name": "GitHub Actions 1000037563",
+              "started_at": "2026-12-22T08:03:04Z"
+            },
+            {
+              "completed_at": "2026-12-22T08:06:55Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T07:56:49Z",
+              "job_id": "go",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "go (shard 1/14)",
+              "queue_s": 102,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 504,
+              "runner_name": "GitHub Actions 1000037558",
+              "started_at": "2026-12-22T07:58:31Z"
+            },
+            {
+              "completed_at": "2026-12-22T08:10:04Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T07:56:49Z",
+              "job_id": "go",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "go (shard 2/14)",
+              "queue_s": 106,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 689,
+              "runner_name": "GitHub Actions 1000037559",
+              "started_at": "2026-12-22T07:58:35Z"
+            },
+            {
+              "completed_at": "2026-12-22T08:19:05Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T07:56:49Z",
+              "job_id": "go",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "go (shard 5/14)",
+              "queue_s": 735,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 601,
+              "runner_name": "GitHub Actions 1000037584",
+              "started_at": "2026-12-22T08:09:04Z"
+            },
+            {
+              "completed_at": "2026-12-22T08:20:12Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T07:56:49Z",
+              "job_id": "go",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "go (shard 3/14)",
+              "queue_s": 821,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 582,
+              "runner_name": "GitHub Actions 1000037590",
+              "started_at": "2026-12-22T08:10:30Z"
+            },
+            {
+              "completed_at": "2026-12-22T08:29:49Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T07:56:49Z",
+              "job_id": "go",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "go (shard 0/14)",
+              "queue_s": 887,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 1093,
+              "runner_name": "GitHub Actions 1000037594",
+              "started_at": "2026-12-22T08:11:36Z"
+            },
+            {
+              "completed_at": "2026-12-22T08:20:22Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T07:56:49Z",
+              "job_id": "go",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "go (shard 10/14)",
+              "queue_s": 802,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 611,
+              "runner_name": "GitHub Actions 1000037589",
+              "started_at": "2026-12-22T08:10:11Z"
+            },
+            {
+              "completed_at": "2026-12-22T08:21:23Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T07:56:49Z",
+              "job_id": "go",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "go (shard 7/14)",
+              "queue_s": 800,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 674,
+              "runner_name": "GitHub Actions 1000037588",
+              "started_at": "2026-12-22T08:10:09Z"
+            },
+            {
+              "completed_at": "2026-12-22T08:21:03Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T07:56:49Z",
+              "job_id": "go",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "go (shard 11/14)",
+              "queue_s": 689,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 765,
+              "runner_name": "GitHub Actions 1000037580",
+              "started_at": "2026-12-22T08:08:18Z"
+            },
+            {
+              "completed_at": "2026-12-22T08:20:55Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T07:56:49Z",
+              "job_id": "go",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "go (shard 13/14)",
+              "queue_s": 812,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 634,
+              "runner_name": "GitHub Actions 1000037591",
+              "started_at": "2026-12-22T08:10:21Z"
+            },
+            {
+              "completed_at": "2026-12-22T08:20:36Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T07:56:49Z",
+              "job_id": "go",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "go (shard 6/14)",
+              "queue_s": 928,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 499,
+              "runner_name": "GitHub Actions 1000037596",
+              "started_at": "2026-12-22T08:12:17Z"
+            },
+            {
+              "completed_at": "2026-12-22T08:17:32Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T07:56:49Z",
+              "job_id": "go",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "go (shard 9/14)",
+              "queue_s": 715,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 528,
+              "runner_name": "GitHub Actions 1000037581",
+              "started_at": "2026-12-22T08:08:44Z"
+            },
+            {
+              "completed_at": "2026-12-22T08:16:42Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T07:56:49Z",
+              "job_id": "go",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "go (shard 12/14)",
+              "queue_s": 719,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 474,
+              "runner_name": "GitHub Actions 1000037583",
+              "started_at": "2026-12-22T08:08:48Z"
+            },
+            {
+              "completed_at": "2026-12-22T08:20:55Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T07:56:49Z",
+              "job_id": "go",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "go (shard 8/14)",
+              "queue_s": 891,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 555,
+              "runner_name": "GitHub Actions 1000037595",
+              "started_at": "2026-12-22T08:11:40Z"
+            },
+            {
+              "completed_at": "2026-12-22T08:17:38Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T07:56:49Z",
+              "job_id": "go",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "go (shard 4/14)",
+              "queue_s": 955,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 294,
+              "runner_name": "GitHub Actions 1000037598",
+              "started_at": "2026-12-22T08:12:44Z"
+            },
+            {
+              "completed_at": "2026-12-22T08:30:24Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T08:29:49Z",
+              "job_id": "completeness",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "completeness",
+              "queue_s": 23,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 12,
+              "runner_name": "GitHub Actions 1000037661",
+              "started_at": "2026-12-22T08:30:12Z"
+            },
+            {
+              "completed_at": "2026-12-22T08:30:37Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T08:30:26Z",
+              "job_id": "gate",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "mutation-pr",
+              "queue_s": 7,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 4,
+              "runner_name": "GitHub Actions 1000037662",
+              "started_at": "2026-12-22T08:30:33Z"
+            }
+          ],
+          "jobs_not_run": 0,
+          "jobs_ran": 26,
+          "path": ".github/workflows/mutation-pr.yml",
+          "run_attempt": 1,
+          "run_id": 51003060466,
+          "runner_s": 9471,
+          "wall_s": 2808,
+          "workflow": "mutation-pr"
+        },
+        {
+          "completed_at": "2026-12-22T07:51:03Z",
+          "conclusion": "success",
+          "created_at": "2026-12-22T07:43:49Z",
+          "critical_path": [
+            {
+              "job": "producer-to-admission",
+              "queue_s": 317,
+              "run_s": 116
+            }
+          ],
+          "jobs": [
+            {
+              "completed_at": "2026-12-22T07:51:03Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T07:43:50Z",
+              "job_id": "producer-to-admission",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "producer-to-admission",
+              "queue_s": 317,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 116,
+              "runner_name": "GitHub Actions 1000037528",
+              "started_at": "2026-12-22T07:49:07Z"
+            }
+          ],
+          "jobs_not_run": 0,
+          "jobs_ran": 1,
+          "path": ".github/workflows/o1-cross-repo.yml",
+          "run_attempt": 1,
+          "run_id": 51003060315,
+          "runner_s": 116,
+          "wall_s": 434,
+          "workflow": "o1-cross-repo"
+        },
+        {
+          "completed_at": "2026-12-22T07:53:56Z",
+          "conclusion": "success",
+          "created_at": "2026-12-22T07:43:49Z",
+          "critical_path": [
+            {
+              "job": "object-evidence",
+              "queue_s": 484,
+              "run_s": 122
+            }
+          ],
+          "jobs": [
+            {
+              "completed_at": "2026-12-22T07:53:56Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T07:43:50Z",
+              "job_id": "object-evidence",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "object-evidence",
+              "queue_s": 484,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 122,
+              "runner_name": "GitHub Actions 1000037536",
+              "started_at": "2026-12-22T07:51:54Z"
+            }
+          ],
+          "jobs_not_run": 0,
+          "jobs_ran": 1,
+          "path": ".github/workflows/object-evidence.yml",
+          "run_attempt": 1,
+          "run_id": 51003060333,
+          "runner_s": 122,
+          "wall_s": 607,
+          "workflow": "object-evidence"
+        },
+        {
+          "completed_at": "2026-12-22T08:01:07Z",
+          "conclusion": "success",
+          "created_at": "2026-12-22T07:43:49Z",
+          "critical_path": [
+            {
+              "job": "rust",
+              "queue_s": 777,
+              "run_s": 260
+            }
+          ],
+          "jobs": [
+            {
+              "completed_at": "2026-12-22T07:56:23Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T07:43:50Z",
+              "job_id": "coverage",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "coverage",
+              "queue_s": 494,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 259,
+              "runner_name": "GitHub Actions 1000037537",
+              "started_at": "2026-12-22T07:52:04Z"
+            },
+            {
+              "completed_at": "2026-12-22T07:56:15Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T07:43:50Z",
+              "job_id": "verify",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "verify",
+              "queue_s": 673,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 72,
+              "runner_name": "GitHub Actions 1000037544",
+              "started_at": "2026-12-22T07:55:03Z"
+            },
+            {
+              "completed_at": "2026-12-22T08:01:07Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T07:43:50Z",
+              "job_id": "rust",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "rust",
+              "queue_s": 777,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 260,
+              "runner_name": "GitHub Actions 1000037552",
+              "started_at": "2026-12-22T07:56:47Z"
+            },
+            {
+              "completed_at": "2026-12-22T07:55:01Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T07:43:50Z",
+              "job_id": "ffi",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "ffi",
+              "queue_s": 613,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 58,
+              "runner_name": "GitHub Actions 1000037542",
+              "started_at": "2026-12-22T07:54:03Z"
+            },
+            {
+              "completed_at": "2026-12-22T07:58:10Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T07:43:50Z",
+              "job_id": "python",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "python",
+              "queue_s": 780,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 80,
+              "runner_name": "GitHub Actions 1000037553",
+              "started_at": "2026-12-22T07:56:50Z"
+            }
+          ],
+          "jobs_not_run": 0,
+          "jobs_ran": 5,
+          "path": ".github/workflows/verify.yml",
+          "run_attempt": 1,
+          "run_id": 51003060396,
+          "runner_s": 729,
+          "wall_s": 1038,
+          "workflow": "verify"
+        },
+        {
+          "completed_at": "2026-12-22T07:55:14Z",
+          "conclusion": "success",
+          "created_at": "2026-12-22T07:43:49Z",
+          "critical_path": [
+            {
+              "job": "wp4-acceptance",
+              "queue_s": 454,
+              "run_s": 230
+            }
+          ],
+          "jobs": [
+            {
+              "completed_at": "2026-12-22T07:55:14Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T07:43:50Z",
+              "job_id": "wp4-acceptance",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "wp4-acceptance",
+              "queue_s": 454,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 230,
+              "runner_name": "GitHub Actions 1000037534",
+              "started_at": "2026-12-22T07:51:24Z"
+            }
+          ],
+          "jobs_not_run": 0,
+          "jobs_ran": 1,
+          "path": ".github/workflows/wp4-acceptance.yml",
+          "run_attempt": 1,
+          "run_id": 51003060302,
+          "runner_s": 230,
+          "wall_s": 685,
+          "workflow": "wp4-acceptance"
+        }
+      ],
+      "wall_s": 2808,
+      "workflows": 9
+    },
+    {
+      "billable_min": 20,
+      "critical_path": [
+        {
+          "job": "rust",
+          "queue_s": 5,
+          "run_s": 252
+        }
+      ],
+      "critical_workflow": "verify",
+      "event": "push",
+      "first_run_created_at": "2026-12-22T08:31:44Z",
+      "head_sha": "0854798cbb4d72a4a3a91dbe937ccd8d0ac2881a",
+      "jobs_created_while_org_at_20": 0,
+      "jobs_not_run": 0,
+      "jobs_ran": 11,
+      "last_job_completed_at": "2026-12-22T08:36:02Z",
+      "mergeable_s": 258,
+      "own_peak_at": "2026-12-22T08:32:06Z",
+      "own_peak_concurrency": 10,
+      "queue_s": {
+        "max": 21,
+        "median": 7,
+        "p90": 14,
+        "sum": 93
+      },
+      "required_checks_missing": [
+        "mutation-pr"
+      ],
+      "required_checks_seen": [
+        "coverage",
+        "ffi",
+        "manifest",
+        "python",
+        "rust",
+        "verify",
+        "wp4-acceptance"
+      ],
+      "runner_s": 931,
+      "runs": [
+        {
+          "completed_at": "2026-12-22T08:32:40Z",
+          "conclusion": "success",
+          "created_at": "2026-12-22T08:31:44Z",
+          "critical_path": [
+            {
+              "job": "docgate",
+              "queue_s": 6,
+              "run_s": 49
+            }
+          ],
+          "jobs": [
+            {
+              "completed_at": "2026-12-22T08:32:40Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T08:31:45Z",
+              "job_id": "docgate",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "docgate",
+              "queue_s": 6,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 49,
+              "runner_name": "GitHub Actions 1000037663",
+              "started_at": "2026-12-22T08:31:51Z"
+            }
+          ],
+          "jobs_not_run": 0,
+          "jobs_ran": 1,
+          "path": ".github/workflows/docgate.yml",
+          "run_attempt": 1,
+          "run_id": 51011498620,
+          "runner_s": 49,
+          "wall_s": 56,
+          "workflow": "docgate"
+        },
+        {
+          "completed_at": "2026-12-22T08:32:38Z",
+          "conclusion": "success",
+          "created_at": "2026-12-22T08:31:44Z",
+          "critical_path": [
+            {
+              "job": "evaluator-boundary",
+              "queue_s": 7,
+              "run_s": 46
+            }
+          ],
+          "jobs": [
+            {
+              "completed_at": "2026-12-22T08:32:38Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T08:31:45Z",
+              "job_id": "evaluator-boundary",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "evaluator-boundary",
+              "queue_s": 7,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 46,
+              "runner_name": "GitHub Actions 1000037667",
+              "started_at": "2026-12-22T08:31:52Z"
+            }
+          ],
+          "jobs_not_run": 0,
+          "jobs_ran": 1,
+          "path": ".github/workflows/engine-cross-repo.yml",
+          "run_attempt": 1,
+          "run_id": 51011498976,
+          "runner_s": 46,
+          "wall_s": 54,
+          "workflow": "engine-cross-repo"
+        },
+        {
+          "completed_at": "2026-12-22T08:32:36Z",
+          "conclusion": "success",
+          "created_at": "2026-12-22T08:31:44Z",
+          "critical_path": [
+            {
+              "job": "evaluator-boundary-v2",
+              "queue_s": 7,
+              "run_s": 44
+            }
+          ],
+          "jobs": [
+            {
+              "completed_at": "2026-12-22T08:32:36Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T08:31:45Z",
+              "job_id": "evaluator-boundary-v2",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "evaluator-boundary-v2",
+              "queue_s": 7,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 44,
+              "runner_name": "GitHub Actions 1000037669",
+              "started_at": "2026-12-22T08:31:52Z"
+            }
+          ],
+          "jobs_not_run": 0,
+          "jobs_ran": 1,
+          "path": ".github/workflows/engine-cross-repo-v2.yml",
+          "run_attempt": 1,
+          "run_id": 51011498961,
+          "runner_s": 44,
+          "wall_s": 52,
+          "workflow": "engine-cross-repo-v2"
+        },
+        {
+          "completed_at": "2026-12-22T08:31:59Z",
+          "conclusion": "success",
+          "created_at": "2026-12-22T08:31:44Z",
+          "critical_path": [
+            {
+              "job": "manifest",
+              "queue_s": 7,
+              "run_s": 7
+            }
+          ],
+          "jobs": [
+            {
+              "completed_at": "2026-12-22T08:31:59Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T08:31:45Z",
+              "job_id": "manifest",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "manifest",
+              "queue_s": 7,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 7,
+              "runner_name": "GitHub Actions 1000037664",
+              "started_at": "2026-12-22T08:31:52Z"
+            }
+          ],
+          "jobs_not_run": 0,
+          "jobs_ran": 1,
+          "path": ".github/workflows/manifest-check.yml",
+          "run_attempt": 1,
+          "run_id": 51011498550,
+          "runner_s": 7,
+          "wall_s": 15,
+          "workflow": "manifest-check"
+        },
+        {
+          "completed_at": "2026-12-22T08:31:45Z",
+          "conclusion": null,
+          "created_at": "2026-12-22T08:31:44Z",
+          "critical_path": [],
+          "jobs": [],
+          "jobs_not_run": 0,
+          "jobs_ran": 0,
+          "path": ".github/workflows/nightly.yml",
+          "run_attempt": 1,
+          "run_id": 51011498535,
+          "runner_s": 0,
+          "wall_s": null,
+          "workflow": "nightly"
+        },
+        {
+          "completed_at": "2026-12-22T08:33:37Z",
+          "conclusion": "success",
+          "created_at": "2026-12-22T08:31:44Z",
+          "critical_path": [
+            {
+              "job": "producer-to-admission",
+              "queue_s": 5,
+              "run_s": 107
+            }
+          ],
+          "jobs": [
+            {
+              "completed_at": "2026-12-22T08:33:37Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T08:31:45Z",
+              "job_id": "producer-to-admission",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "producer-to-admission",
+              "queue_s": 5,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 107,
+              "runner_name": "GitHub Actions 1000037666",
+              "started_at": "2026-12-22T08:31:50Z"
+            }
+          ],
+          "jobs_not_run": 0,
+          "jobs_ran": 1,
+          "path": ".github/workflows/o1-cross-repo.yml",
+          "run_attempt": 1,
+          "run_id": 51011498567,
+          "runner_s": 107,
+          "wall_s": 113,
+          "workflow": "o1-cross-repo"
+        },
+        {
+          "completed_at": "2026-12-22T08:36:02Z",
+          "conclusion": "success",
+          "created_at": "2026-12-22T08:31:44Z",
+          "critical_path": [
+            {
+              "job": "rust",
+              "queue_s": 5,
+              "run_s": 252
+            }
+          ],
+          "jobs": [
+            {
+              "completed_at": "2026-12-22T08:33:04Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T08:31:45Z",
+              "job_id": "verify",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "verify",
+              "queue_s": 14,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 65,
+              "runner_name": "GitHub Actions 1000037665",
+              "started_at": "2026-12-22T08:31:59Z"
+            },
+            {
+              "completed_at": "2026-12-22T08:32:49Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T08:31:45Z",
+              "job_id": "python",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "python",
+              "queue_s": 5,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 59,
+              "runner_name": "GitHub Actions 1000037671",
+              "started_at": "2026-12-22T08:31:50Z"
+            },
+            {
+              "completed_at": "2026-12-22T08:33:00Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T08:31:45Z",
+              "job_id": "ffi",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "ffi",
+              "queue_s": 21,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 54,
+              "runner_name": "GitHub Actions 1000037670",
+              "started_at": "2026-12-22T08:32:06Z"
+            },
+            {
+              "completed_at": "2026-12-22T08:36:02Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T08:31:45Z",
+              "job_id": "rust",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "rust",
+              "queue_s": 5,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 252,
+              "runner_name": "GitHub Actions 1000037672",
+              "started_at": "2026-12-22T08:31:50Z"
+            },
+            {
+              "completed_at": "2026-12-22T08:32:08Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T08:31:45Z",
+              "job_id": "coverage",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "coverage",
+              "queue_s": 10,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 13,
+              "runner_name": "GitHub Actions 1000037673",
+              "started_at": "2026-12-22T08:31:55Z"
+            }
+          ],
+          "jobs_not_run": 0,
+          "jobs_ran": 5,
+          "path": ".github/workflows/verify.yml",
+          "run_attempt": 1,
+          "run_id": 51011498991,
+          "runner_s": 443,
+          "wall_s": 258,
+          "workflow": "verify"
+        },
+        {
+          "completed_at": "2026-12-22T08:35:46Z",
+          "conclusion": "success",
+          "created_at": "2026-12-22T08:31:44Z",
+          "critical_path": [
+            {
+              "job": "wp4-acceptance",
+              "queue_s": 6,
+              "run_s": 235
+            }
+          ],
+          "jobs": [
+            {
+              "completed_at": "2026-12-22T08:35:46Z",
+              "conclusion": "success",
+              "created_at": "2026-12-22T08:31:45Z",
+              "job_id": "wp4-acceptance",
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "name": "wp4-acceptance",
+              "queue_s": 6,
+              "ran": true,
+              "run_attempt": 1,
+              "run_s": 235,
+              "runner_name": "GitHub Actions 1000037668",
+              "started_at": "2026-12-22T08:31:51Z"
+            }
+          ],
+          "jobs_not_run": 0,
+          "jobs_ran": 1,
+          "path": ".github/workflows/wp4-acceptance.yml",
+          "run_attempt": 1,
+          "run_id": 51011498866,
+          "runner_s": 235,
+          "wall_s": 242,
+          "workflow": "wp4-acceptance"
+        }
+      ],
+      "wall_s": 258,
+      "workflows": 8
+    }
+  ],
+  "org": {
+    "name": "CentralInfraCore",
+    "peak_at": "2026-12-22T07:43:49Z",
+    "peak_concurrency": 20,
+    "runner_s_by_repository_workflow": {
+      "CIC_Relay docgate": 115,
+      "CIC_Relay engine-cross-repo": 82,
+      "CIC_Relay engine-cross-repo-v2": 95,
+      "CIC_Relay gate-selftest": 183,
+      "CIC_Relay manifest-check": 12,
+      "CIC_Relay mutation-pr": 9498,
+      "CIC_Relay nightly": 3602,
+      "CIC_Relay o1-cross-repo": 223,
+      "CIC_Relay object-evidence": 294,
+      "CIC_Relay verify": 2411,
+      "CIC_Relay wp4-acceptance": 465,
+      "cic-primitive-forms corpus": 282,
+      "cic-primitive-forms docgate": 135,
+      "cic-primitive-forms l2-engine": 66,
+      "cic-primitive-forms nightly": 60049,
+      "cic-primitive-forms p1": 2786,
+      "cic-primitive-forms p1-proof": 3713,
+      "cic-primitive-forms proof-plan": 496
+    },
+    "seconds_at_20_or_more": 903,
+    "window_end": "2026-12-22T08:36:03+00:00",
+    "window_start": "2026-12-22T07:43:49+00:00"
+  },
+  "repository": "CentralInfraCore/CIC_Relay",
+  "required_checks_main": [
+    "coverage",
+    "ffi",
+    "manifest",
+    "mutation-pr",
+    "python",
+    "rust",
+    "verify",
+    "wp4-acceptance"
+  ],
+  "schema": "cir-01-relay-ci-baseline-metrics/v1"
+}
