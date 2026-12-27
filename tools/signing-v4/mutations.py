@@ -22,7 +22,7 @@ MUTATIONS = {
         "    verify_signer(message, policy, root_bytes, intermediate_bytes)\n",
         "    pass  # mutation: skip signer trust\n",
         "tools/signing-v4/verify_range.py",
-        "test_unauthorized_signer_key_is_rejected",
+        "test_authorized_key_with_other_subject_is_rejected",
     ),
     "M03_V4_DIGEST": (
         'if proc.returncode:\n        raise VerificationError(f\"CIC v4 manifest/signature verification failed for {commit}: {proc.stdout.strip()}\")',
@@ -43,7 +43,7 @@ MUTATIONS = {
         "test_shallow_history_is_rejected",
     ),
     "M06_HOOK_PROVENANCE": (
-        "results = verifier.verify_commits(ROOT, sorted(commits), SIGNING.parent.parent / \"trust\" / \"cic-2026\")",
+        "results = verifier.verify_commits(ROOT, sorted(commits), SIGNING.parent.parent / \"trust\")",
         'results = {commit: "v4" for commit in commits}  # mutation: skip verification',
         "tools/signing-v4/pre_push.py",
         "test_failed_pre_push_leaves_remote_ref_unchanged",
@@ -53,6 +53,30 @@ MUTATIONS = {
         'if false; then',
         "tools/check-hook-provenance.sh",
         "test_modified_hook_implementation_is_rejected_after_install",
+    ),
+    "M08_AMBIGUOUS_BUNDLE": (
+        "    if len(hits) != 1:\n",
+        "    if len(hits) < 1:\n",
+        "tools/signing-v4/verify_range.py",
+        "test_ambiguous_signer_in_two_bundles_is_rejected",
+    ),
+    "M09_MISSING_BUNDLE": (
+        "    if len(hits) != 1:\n",
+        "    if len(hits) > 1:\n",
+        "tools/signing-v4/verify_range.py",
+        "test_missing_bundle_for_signer_is_rejected",
+    ),
+    "M10_OWN_ROOT_PER_BUNDLE": (
+        "    return hits[0]\n",
+        "    return bundles[0]\n",
+        "tools/signing-v4/verify_range.py",
+        "test_two_bundles_verify_both_eras",
+    ),
+    "M11_STRAY_TRUST_ENTRY": (
+        "    for entry in sorted(trust_root.iterdir()):\n        bundles.append(read_trust(entry))\n",
+        "    for entry in sorted(trust_root.iterdir()):\n        if entry.is_dir():\n            bundles.append(read_trust(entry))\n",
+        "tools/signing-v4/verify_range.py",
+        "test_stray_entry_in_trust_root_is_rejected",
     ),
 }
 
